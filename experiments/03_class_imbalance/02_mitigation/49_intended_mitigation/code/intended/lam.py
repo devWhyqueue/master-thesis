@@ -24,6 +24,9 @@ from scipy.special import log_softmax
 
 from breadth import LAMBDAS, MAX_ITER, TIE_TOLERANCE, TOLERANCE
 
+GRADIENT_TOL = 1e-8
+RESTARTS = 5
+
 __all__ = [
     "fit_lambda_path",
     "fit_offset_logistic",
@@ -119,14 +122,19 @@ def fit_offset_logistic(
         grad = np.concatenate([(residual.T @ x + lam * coef).ravel(), residual.sum(0)])
         return loss, grad
 
-    result = minimize(
-        objective,
-        np.zeros(k * dim + k),
-        jac=True,
-        method="L-BFGS-B",
-        options={"gtol": 1e-10, "ftol": 0.0, "maxiter": MAX_ITER},
-    )
-    return result.x[: k * dim].reshape(k, dim), result.x[k * dim :]
+    theta = np.zeros(k * dim + k)
+    for _ in range(RESTARTS + 1):
+        result = minimize(
+            objective,
+            theta,
+            jac=True,
+            method="L-BFGS-B",
+            options={"gtol": 1e-10, "ftol": 0.0, "maxiter": MAX_ITER},
+        )
+        theta = result.x
+        if float(np.abs(result.jac).max()) <= GRADIENT_TOL:
+            break
+    return theta[: k * dim].reshape(k, dim), theta[k * dim :]
 
 
 def save_path(path: Path, fits: list[LinearFitResult]) -> None:
