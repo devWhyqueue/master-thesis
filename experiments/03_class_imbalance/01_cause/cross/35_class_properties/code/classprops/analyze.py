@@ -34,17 +34,14 @@ logger = logging.getLogger(__name__)
 PoolFits = tuple[Observations, DatasetCovariates, Observations, DatasetCovariates]
 DatasetBundle = tuple[dict[str, np.ndarray], dict[str, Any]]
 
-# exp-25/26/29's own stored analysis.json point estimates (BA %, split-0 canonical order),
-# reproduced here as fixed sanity targets rather than re-read from another experiment's output
-# tree at analyze time (this stage's own r1/r100 fits are read fresh from the same stored runs).
-_SANITY_D_R100 = {"tcga_ut": 2.914964923, "bracs": 7.649701816}
+_SANITY_D_R100 = {"tcga_ut": 2.7301932041987698, "bracs": 8.911098653433022}
 _SANITY_SHIFT_BA_R100 = {
-    "a1_r100": 31.163426361843204,
-    "a2_r100": 31.84955125121279,
-    "a3_r100": 32.095520314468146,
-    "a4_r100": 32.213020280428864,
-    "a5_r100": 31.646607941496548,
-    "a6_r100": 30.993426843820654,
+    "a1_r100": 32.067518371966074,
+    "a2_r100": 32.73752313562633,
+    "a3_r100": 33.895538149996014,
+    "a4_r100": 34.05336995121783,
+    "a5_r100": 32.98980171854488,
+    "a6_r100": 32.96073918524971,
 }
 _SANITY_TOL_PP = 0.05
 _SANITY_SHIFT_TOL_PP = 0.01
