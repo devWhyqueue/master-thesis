@@ -10,11 +10,12 @@
 #     the same delta at every other stored arm; the largest positive primary delta.
 #   Reproduction gate: nll_ts points recomputed for every stored label must match each source
 #     analysis.json to |diff| < 1e-6 before any contrast is computed.
+# Changed 2026-12-06 (issue #7 refit), before any refit contrast was computed: the UNI2-h settings
+#   (exp-42, exp-44) were not refit on the larger train sets, so the contrasts cover the two Virchow2
+#   settings only: 8 methods x 2 settings = 16, intervals at 1 - 0.05/16. Margin and rules unchanged.
 sources:
   - experiments/03_class_imbalance/02_mitigation/41_mitigation_bracs/configs/bracs.yaml
-  - experiments/03_class_imbalance/02_mitigation/42_mitigation_uni2h/configs/bracs.yaml
   - experiments/03_class_imbalance/02_mitigation/43_mitigation_tcga_ut/configs/tcga_ut.yaml
-  - experiments/03_class_imbalance/02_mitigation/44_mitigation_tcga_ut_uni2h/configs/tcga_ut.yaml
 
 protocol:
   id: ts-noninferiority-v1
