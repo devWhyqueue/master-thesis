@@ -22,6 +22,8 @@
 #   Full recovery iff share interval contains 1. No pre-registered prediction about recovery size.
 # - Gates before fits: row identity, records present, CE baseline reproduction (selected lambda and test
 #   predictions identical to exp-26 for all 60 arm-shards), LA offset equivalence. A failed gate stops the run.
+#   Gate 4 note (2026-12-06, issue #7 refit): both LA arms are fitted to gradient tolerance 1e-10 (the exp-25 recipe keeps
+#   1e-8 for the CE reproduction of gate 3). Pass rule unchanged: 0 differing clear rows, BA difference < 0.01 pp.
 damage_config: experiments/03_class_imbalance/00_damage/26_damage_bracs/configs/bracs.yaml
 mitigation_config: experiments/03_class_imbalance/02_mitigation/41_mitigation_bracs/configs/bracs.yaml
 frozen_cuda_config: experiments/03_class_imbalance/02_mitigation/45_lora_ablation/configs/bracs.yaml

@@ -28,7 +28,7 @@ from imbalance_benchmark.common import (
     write_json,
 )
 
-from breadth import MAX_ITER, TOLERANCE, exp2_split_paths
+from breadth import MAX_ITER, exp2_split_paths
 from breadth.fit import init_shard
 
 from prevalence import patients_per_class
@@ -44,6 +44,7 @@ __all__ = ["reused_runs", "run_preflight"]
 
 _GATE_ERRORS = (ValueError, RuntimeError, OSError, KeyError)
 TIE_GAP = 1e-6
+CONVERGED_GTOL = 1e-10
 MAX_BA_DIFF_PP = 0.01
 
 
@@ -188,7 +189,10 @@ def _la_equivalence(config: dict[str, Any]) -> dict[str, Any]:
         }
     lam, log_pi = float(stored["selected_lambda"]), np.log(counts / counts.sum())
     posthoc = (
-        logits(fit_multinomial_logistic(x, y, lam, TOLERANCE, MAX_ITER), evals.test_x)
+        logits(
+            fit_multinomial_logistic(x, y, lam, CONVERGED_GTOL, MAX_ITER),
+            evals.test_x,
+        )
         - log_pi
     )
     coef, intercept = fit_offset_logistic(x, y, lam, log_pi)
