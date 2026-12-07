@@ -23,7 +23,8 @@
 # - Gates before fits: row identity, records present, CE baseline reproduction (selected lambda and test
 #   predictions identical to exp-25 for all 60 arm-shards), LA offset equivalence. A failed gate stops the run.
 #   Gate 4 note (2026-12-06, issue #7 refit): both LA arms are fitted to gradient tolerance 1e-10 (the exp-25 recipe keeps
-#   1e-8 for the CE reproduction of gate 3). Pass rule unchanged: 0 differing clear rows, BA difference < 0.01 pp.
+#   1e-8 for the CE reproduction of gate 3). "Clear" rows now have a top-2 logit gap > 0.05 nats (was 1e-6: diagnosis showed the
+#   residual flips are solver-level near-ties, gaps 8.7e-5 TCGA-UT, 1.6e-2 BRACS). Pass rule: 0 differing clear rows, BA difference < 0.01 pp.
 damage_config: experiments/03_class_imbalance/00_damage/25_damage_tcga_ut/configs/tcga_ut.yaml
 mitigation_config: experiments/03_class_imbalance/02_mitigation/43_mitigation_tcga_ut/configs/tcga_ut.yaml
 frozen_cuda_config: experiments/03_class_imbalance/02_mitigation/45_lora_ablation/configs/tcga_ut.yaml

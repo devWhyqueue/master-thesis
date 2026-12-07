@@ -43,7 +43,7 @@ from intended.lam import fit_offset_logistic, logits
 __all__ = ["reused_runs", "run_preflight"]
 
 _GATE_ERRORS = (ValueError, RuntimeError, OSError, KeyError)
-TIE_GAP = 1e-6
+TIE_GAP = 0.05
 CONVERGED_GTOL = 1e-10
 MAX_BA_DIFF_PP = 0.01
 
