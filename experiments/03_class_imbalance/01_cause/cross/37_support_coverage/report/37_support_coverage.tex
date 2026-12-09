@@ -95,6 +95,8 @@ Two further observations constrain a redesign. First, the coverage arm trades co
 
 A retest would have to vary which patients a class keeps, not only which patches, and it would need a selection that holds centre error fixed while it changes coverage. It would need fresh gates and draws, because the draws 2--9 training pools were read here \citep{dwork2015reusable}. For the thesis, the support-only gap between BRACS and TCGA-UT remains established but unexplained.
 
+This study uses the earlier, smaller training design: 10 patients per class and 32 balanced patches per patient on both datasets. The damage studies later enlarged the training sets to 17 patients per class on BRACS and 30 on TCGA-UT (3,213 and 32,400 patches at $\rho=1$). This study was not refitted on the larger design, because it stopped at its gate and its outcome does not enter the summary. Damage values quoted here from the damage and cause studies also refer to the earlier design; the refitted values are in those reports.
+
 \bibliographystyle{plainnat}
 \bibliography{references}
 \end{document}

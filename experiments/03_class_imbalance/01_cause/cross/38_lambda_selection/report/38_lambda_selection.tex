@@ -77,6 +77,8 @@ This result complements the joint-mechanism finding. At fixed $\lambda$ the gap 
 
 Two limits apply. The study re-used the pilot draws 0--1 of the joint-mechanism study; it adds no fresh data, and draws 2--9 remain untouched \citep{dwork2015reusable}. The oracle also searches only the stored grid of one model family, so a different regularizer or classifier could behave differently. The support-only gap (4.22 points tuned, 4.27 points fixed) was recorded but not analysed; it is out of scope and remains unexplained after the coverage study \citep{queisler2026supportCoverage}. For the thesis, the prior-only gap is best described as intrinsic to the prior channel under the logistic-regression regime.
 
+This study uses the earlier, smaller training design: 10 patients per class and 32 balanced patches per patient on both datasets. The damage studies later enlarged the training sets to 17 patients per class on BRACS and 30 on TCGA-UT (3,213 and 32,400 patches at $\rho=1$). This study was not refitted on the larger design, because it stopped at its gate and its outcome does not enter the summary. Damage values quoted here from the damage and cause studies also refer to the earlier design; the refitted values are in those reports.
+
 \bibliographystyle{plainnat}
 \bibliography{references}
 \end{document}
