@@ -52,9 +52,7 @@ from analyze.report import Distributions, family_share, pack_methods, write_anal
 
 __all__ = ["run_analyze"]
 
-# exp-26 (report/26_damage_bracs.tex): BRACS r1->r100 damage under a frozen logreg
-# readout, not LoRA -- an external reference, no fits spent reproducing it here.
-EXP26_DAMAGE = {"point": 7.65, "ci_2_5": 5.77, "ci_97_5": 9.78}
+EXP26_DAMAGE = {"point": 8.91, "ci_2_5": 7.13, "ci_97_5": 10.71}
 
 
 def _rank_recall(
