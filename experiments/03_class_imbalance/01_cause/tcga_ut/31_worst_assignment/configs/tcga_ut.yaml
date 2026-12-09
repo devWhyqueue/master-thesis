@@ -4,6 +4,10 @@
 # and mildest (tog, argmin S) orders at rho 100, plus sep again at rho 10. Same G = 20
 # patients/class, class permutation, and patient draws as exp-25/27/30. CPU-only.
 
+prevalence:
+  patients_per_class: 30
+  patches_per_patient: 36
+
 paths:
   outputs: experiments/03_class_imbalance/01_cause/tcga_ut/31_worst_assignment/outputs/tcga_ut/patch
 

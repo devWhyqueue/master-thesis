@@ -2,8 +2,12 @@
 # fits) sanity-checks a rate-weighted directed pair-separation score S against exp-30's already-
 # observed easy/hard/random damage and fits a D-on-S calibration line. Part B (90 new fits) fits
 # the worst (argmax S_rate), flip (reversed worst, direction control), and mild (argmin S_rate)
-# orders at rho 100. Same G = 20 patients/class, class permutation, and patient draws as
+# orders at rho 100. Same P = 30 patients/class (n = 36, issue #7), class permutation, and patient draws as
 # exp-25/27/30/31. CPU-only.
+
+prevalence:
+  patients_per_class: 30
+  patches_per_patient: 36
 
 paths:
   outputs: experiments/03_class_imbalance/01_cause/tcga_ut/32_worst_assignment_rate/outputs/tcga_ut/patch
