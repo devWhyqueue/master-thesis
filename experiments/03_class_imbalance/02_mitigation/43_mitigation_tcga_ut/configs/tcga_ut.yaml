@@ -97,7 +97,7 @@ mitigation:
 
 analyze:
   # exp-25 frozen-readout D_R100 (Virchow2, TCGA-UT).
-  external_damage: {point: 2.91, ci_2_5: 2.48, ci_97_5: 3.34}
+  external_damage: {point: 2.73, ci_2_5: 2.34, ci_97_5: 3.11}
 
 slurm:
   project_root: /home/yannik.qu/master-thesis

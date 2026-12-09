@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -33,10 +34,14 @@ def _yticks(ax: Any, labels: tuple[str, ...]) -> None:
     )
 
 
-def recovery_figure(analysis: dict[str, Any]) -> None:
-    """Paired recovery R_m per method and arm; grey line and band mark the CE damage D."""
-    fig, axes = plt.subplots(1, 3, figsize=(7.2, 3), sharey=True)
-    for ax, arm in zip(axes, ARMS):
+def recovery_figure(analysis: dict[str, Any], report: Path) -> None:
+    """Paired recovery R_m per fitted arm; grey line and band mark the CE damage D."""
+    arms = [arm for arm in ARMS if arm in analysis["arms"]]
+    fig, axes = plt.subplots(
+        1, len(arms), figsize=(max(4.6, 2.4 * len(arms)), 3), sharey=True, squeeze=False
+    )
+    axes = axes[0]
+    for ax, arm in zip(axes, arms):
         estimates = analysis["arms"][arm]["estimates"]
         damage = estimates["damage"]
         ax.axvspan(damage["ci_2_5"], damage["ci_97_5"], color="0.88", zorder=0)
@@ -52,11 +57,11 @@ def recovery_figure(analysis: dict[str, Any]) -> None:
         ax.tick_params(labelsize=7)
     _yticks(axes[0], METHODS)
     fig.tight_layout()
-    fig.savefig(REPORT / "fig_recovery.pdf", bbox_inches="tight")
+    fig.savefig(report / "fig_recovery.pdf", bbox_inches="tight")
     plt.close(fig)
 
 
-def rank_recall_figure(analysis: dict[str, Any]) -> None:
+def rank_recall_figure(analysis: dict[str, Any], report: Path) -> None:
     """Head/body/tail recall (%) at r100 for the CE references and each method."""
     labels = ("r1_ce", "r100_ce") + METHODS
     recall = analysis["arms"]["r100"]["rank_recall"]
@@ -80,15 +85,16 @@ def rank_recall_figure(analysis: dict[str, Any]) -> None:
         fontsize=7, frameon=False, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1)
     )
     fig.tight_layout()
-    fig.savefig(REPORT / "fig_rank_recall.pdf", bbox_inches="tight")
+    fig.savefig(report / "fig_rank_recall.pdf", bbox_inches="tight")
     plt.close(fig)
 
 
 def main() -> None:
-    """Write fig_recovery.pdf and fig_rank_recall.pdf into ``report/``."""
-    analysis = json.loads((REPORT / "analysis.json").read_text(encoding="utf-8"))
-    recovery_figure(analysis)
-    rank_recall_figure(analysis)
+    """Write fig_recovery.pdf and fig_rank_recall.pdf into ``report/`` (or the report dir given, e.g. exp-41's)."""
+    report = Path(sys.argv[1]) if len(sys.argv) > 1 else REPORT
+    analysis = json.loads((report / "analysis.json").read_text(encoding="utf-8"))
+    recovery_figure(analysis, report)
+    rank_recall_figure(analysis, report)
 
 
 if __name__ == "__main__":
