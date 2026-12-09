@@ -170,7 +170,7 @@ def run_render() -> Path:
 
 
 def run_analyze(protocol: dict[str, Any]) -> Path:
-    """Write ``report/analysis.json`` (32 primary decisions, joint verdict, descriptive secondaries) and ``results.tex``."""
+    """Write ``report/analysis.json`` (primary decisions, joint verdict, descriptive secondaries) and ``results.tex``."""
     settings = {
         Path(s).parents[1].name: _setting(load_source(s), protocol)
         for s in protocol["sources"]

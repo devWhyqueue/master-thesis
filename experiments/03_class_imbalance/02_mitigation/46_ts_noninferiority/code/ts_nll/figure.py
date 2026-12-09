@@ -45,19 +45,21 @@ def _panel(ax: Any, methods: dict[str, Any], margin: float) -> None:
 
 
 def write_figure(analysis: dict[str, Any], path: Path) -> None:
-    """Four panels (dataset rows, encoder columns) of delta with its Bonferroni interval and the margin."""
+    """One panel per setting of delta with its Bonferroni interval and the margin."""
     arm = analysis["protocol"]["protocol"]["primary_arm"]
     margin = analysis["protocol"]["protocol"]["margin_nats"]
-    fig, axes = plt.subplots(2, 2, figsize=(6.2, 4.4), sharex=True, sharey=True)
-    for ax, (key, arms) in zip(axes.flat, analysis["settings"].items()):
+    n = len(analysis["settings"])
+    fig, axes = plt.subplots(
+        1, n, figsize=(3.1 * n, 2.6), sharex=True, sharey=True, squeeze=False
+    )
+    for ax, (key, arms) in zip(axes[0], analysis["settings"].items()):
         _panel(ax, arms[arm]["methods"], margin)
         ax.set_title(", ".join(SETTINGS[key]), fontsize=8)
         ax.tick_params(labelsize=7)
+        ax.set_xlabel(r"$\delta$ = scaled NLL, method minus CE (nats)", fontsize=8)
     axes[0, 0].set_yticks(range(len(METHODS)), list(METHODS.values()))
     axes[0, 0].invert_yaxis()
     axes[0, 0].set_xlim(-0.19, 0.09)
-    for ax in axes[1]:
-        ax.set_xlabel(r"$\delta$ = scaled NLL, method minus CE (nats)", fontsize=8)
     _legend(fig, margin)
     fig.tight_layout()
     fig.savefig(path, bbox_inches="tight")

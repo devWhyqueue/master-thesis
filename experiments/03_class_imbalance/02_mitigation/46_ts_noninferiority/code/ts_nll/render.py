@@ -25,11 +25,11 @@ METHODS = {
 }
 _VERDICT = {
     "confirmed": (
-        "All 32 contrasts show no meaningful gain, so no method improves on temperature-scaled CE "
+        "All {n} contrasts show no meaningful gain, so no method improves on temperature-scaled CE "
         "by 0.05 nats or more in the tested scope."
     ),
     "not_confirmed": (
-        "Because not all 32 contrasts show no meaningful gain, the claim that no method improves "
+        "Because not all {n} contrasts show no meaningful gain, the claim that no method improves "
         "on temperature-scaled CE is not confirmed."
     ),
 }
@@ -53,7 +53,9 @@ def _secondary_rows(analysis: dict[str, Any], arm: str) -> str:
         ("nll_minus_ce_ts", "Raw NLL minus scaled CE NLL (nats)", 2),
         ("ece_ts_delta", "Scaled ECE, method minus CE (points)", 1),
     ):
-        rows = [rf"\multicolumn{{5}}{{@{{}}l}}{{\emph{{{title}}}}} \\"]
+        rows = [
+            rf"\multicolumn{{{len(settings) + 1}}}{{@{{}}l}}{{\emph{{{title}}}}} \\"
+        ]
         for method in METHODS:
             cells = [
                 _n(arms[arm]["methods"][method][quantity]["estimate"], digits)
@@ -72,7 +74,7 @@ def _secondary_table(analysis: dict[str, Any], arm: str) -> str:
             r"\centering",
             r"\small",
             r"\renewcommand{\arraystretch}{1.15}",
-            r"\begin{tabular}{@{}lrrrr@{}}",
+            rf"\begin{{tabular}}{{@{{}}l{'r' * len(names)}@{{}}}}",
             r"\toprule",
             " & ".join(["", *(d for d, _ in names)]) + r" \\",
             " & ".join(["Method", *(e for _, e in names)]) + r" \\",
@@ -87,13 +89,31 @@ def _secondary_table(analysis: dict[str, Any], arm: str) -> str:
     )
 
 
-def _figure() -> str:
+def _figure_caption(analysis: dict[str, Any]) -> str:
+    """Lead sentence from the decisions; interval level from the Bonferroni count."""
+    better = [
+        f"{METHODS[key.split('/')[1]]} on {SETTINGS[key.split('/')[0]][0]}"
+        for key, decision in analysis["decisions"].items()
+        if decision == "method_better"
+    ]
+    lead = (
+        f"Only {' and '.join(better)} {'improves' if len(better) == 1 else 'improve'} on "
+        "temperature-scaled CE by more than the margin. "
+        if better
+        else "No method improves on temperature-scaled CE by more than the margin. "
+    )
+    n = len(analysis["decisions"])
+    level = 100 * (1 - 0.05 / n)
+    return lead + _FIGURE_CAPTION.format(level=f"{level:.2f}", n=n)
+
+
+def _figure(analysis: dict[str, Any]) -> str:
     return "\n".join(
         [
             r"\begin{figure}[htbp]",
             r"\centering",
             r"\includegraphics[width=\textwidth]{fig_contrasts.pdf}",
-            rf"\caption{{{_FIGURE_CAPTION}}}",
+            rf"\caption{{{_figure_caption(analysis)}}}",
             r"\label{fig:contrasts}",
             r"\end{figure}",
         ]
@@ -110,22 +130,21 @@ def _intro(analysis: dict[str, Any], arm: str) -> str:
         [
             r"\section{Results}",
             r"\label{sec:results}",
-            rf"Figure~\ref{{fig:contrasts}} shows the 32 primary contrasts at $\rho=100$. Of these, "
+            rf"Figure~\ref{{fig:contrasts}} shows the {len(analysis['decisions'])} primary contrasts at $\rho=100$. Of these, "
             f"{counts['no_meaningful_gain']} show no meaningful gain, "
             f"{counts['inconclusive']} are inconclusive, and "
             f"{counts['method_better']} show a meaningful gain. "
-            + _VERDICT[analysis["joint_verdict"]],
+            + _VERDICT[analysis["joint_verdict"]].format(n=len(analysis["decisions"])),
             f"Temperature-scaled CE reaches an NLL of {ce}, in nats.",
         ]
     )
 
 
 _FIGURE_CAPTION = (
-    r"Only CUDA on TCGA-UT improves on temperature-scaled CE by more than the margin. Paired "
-    r"difference $\delta$ in temperature-scaled NLL between each method and CE at $\rho=100$, with "
-    r"99.84\% intervals (Bonferroni over 32 contrasts); negative values favour the method. The "
-    r"dashed line marks the margin $-0.05$ nats, the solid line zero, and the shaded band "
-    r"meaningful gains. " + _ABBREVIATIONS
+    r"Paired difference $\delta$ in temperature-scaled NLL between each method and CE at "
+    r"$\rho=100$, with {level}\% intervals (Bonferroni over {n} contrasts); negative values favour "
+    r"the method. The dashed line marks the margin $-0.05$ nats, the solid line zero, and the "
+    r"shaded band meaningful gains. " + _ABBREVIATIONS
 )
 _SECONDARY_CAPTION = (
     r"Without temperature scaling, no method except CUDA on TCGA-UT comes close to scaled CE; "
@@ -140,6 +159,8 @@ def render_results(analysis: dict[str, Any]) -> str:
     """The results section: verdict, primary-contrast figure, and the descriptive secondary table."""
     arm = analysis["protocol"]["protocol"]["primary_arm"]
     return (
-        "\n\n".join([_intro(analysis, arm), _figure(), _secondary_table(analysis, arm)])
+        "\n\n".join(
+            [_intro(analysis, arm), _figure(analysis), _secondary_table(analysis, arm)]
+        )
         + "\n"
     )
