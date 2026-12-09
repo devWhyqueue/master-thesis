@@ -7,7 +7,7 @@
 \usepackage[hidelinks]{hyperref}
 \title{Can the Strongest Practical Mitigations Omit {LoRA}?\\A Frozen-Encoder Follow-Up on {BRACS} and {TCGA-UT}}
 \author{Yannik Queisler}
-\date{October 27, 2026}
+\date{December 9, 2026}
 
 \begin{document}
 \raggedbottom
@@ -16,18 +16,18 @@
 \setlength{\emergencystretch}{2em}
 \maketitle
 \begin{abstract}
-\noindent Three mitigations of class imbalance were among the most effective when a Virchow2 encoder was adapted through low-rank adaptation (LoRA): train-time logit adjustment, post-hoc logit adjustment, and the curriculum of data augmentation (CUDA). At an imbalance ratio of 100, they recovered between about two-fifths and nearly all of the lost balanced accuracy. This experiment asks whether the three methods lose at most one percentage point of balanced accuracy at that ratio when the encoder stays frozen. Six paired contrasts, one per dataset and method, decide the question; omitting LoRA counts as supported only if all six show no material loss. Only the two BRACS logit-adjustment contrasts show no material loss. BRACS CUDA and the two TCGA-UT logit-adjustment contrasts are inconclusive, and TCGA-UT CUDA shows a LoRA advantage of more than one point. LoRA can therefore be omitted for logit adjustment on BRACS, but not across the tested scope. Without LoRA, logit adjustment gains about twice as much over cross-entropy as with it, whereas CUDA gains about the same, so each CUDA contrast largely reflects the gap between the two cross-entropy controls.
+\noindent Three mitigations of class imbalance were chosen as among the most effective when a Virchow2 encoder is adapted through low-rank adaptation (LoRA): train-time logit adjustment, post-hoc logit adjustment, and the curriculum of data augmentation (CUDA). At an imbalance ratio of 100, they recover between about 30\% and 86\% of the lost balanced accuracy. This experiment asks whether the three methods lose at most one percentage point of balanced accuracy at that ratio when the encoder stays frozen. Six paired contrasts, one per dataset and method, decide the question; omitting LoRA counts as supported only if all six are noninferior. Only the two BRACS logit-adjustment contrasts are noninferior. BRACS CUDA and the two TCGA-UT logit-adjustment contrasts are inconclusive, and TCGA-UT CUDA shows a LoRA advantage of more than one point. LoRA can therefore be omitted for logit adjustment on BRACS, but not across the tested scope. Without LoRA, logit adjustment gains two to three times as much over cross-entropy as with it. LoRA, however, already lifts the cross-entropy control by 1.3 points on BRACS and 3.9 points on TCGA-UT. CUDA gains too little more without LoRA to offset this gap, so its contrasts largely reflect the gap between the two cross-entropy controls.
 \end{abstract}
 
 \section{Motivation}
 \label{sec:motivation}
-The mitigation studies trained a low-rank adaptation (LoRA) update of Virchow2 \citep{zimmermann2024virchow2} together with the classification head \citep{queisler2026mitigationBracs,queisler2026mitigationTcga}. Logit adjustment (LA) recovered the most accuracy on TCGA-UT; the curriculum of data augmentation (CUDA) \citep{ahn2023cuda} led in the other settings \citep{queisler2026mitigationMethods}. LoRA makes every fit train part of the encoder. If the strongest methods keep their accuracy on a frozen encoder, that step can be dropped. This follow-up asks: \emph{do these methods retain their balanced accuracy when the foundation model is not adapted at all?}
+The mitigation studies trained a low-rank adaptation (LoRA) update of Virchow2 \citep{zimmermann2024virchow2} together with the classification head \citep{queisler2026mitigationBracs,queisler2026mitigationTcga}. Logit adjustment (LA) and the curriculum of data augmentation (CUDA) \citep{ahn2023cuda} were chosen because they were among the most effective methods in these studies \citep{queisler2026mitigationMethods}. At $\rho=100$, train-time and post-hoc LA recover 49\% and 43\% of the balanced-accuracy loss on BRACS and 85\% and 86\% on TCGA-UT; CUDA recovers 29\% and 31\%. LoRA makes every fit train part of the encoder. If the strongest methods keep their accuracy on a frozen encoder, that step can be dropped. This follow-up asks: \emph{do these methods retain their balanced accuracy when the foundation model is not adapted at all?}
 
 Each method is compared with its own LoRA counterpart under the same imbalanced allocation. A plain linear probe is a reference, not a substitute for applying the same mitigation without LoRA.
 
 \section{Design}
 \label{sec:design}
-Both datasets use the 30 split-draw shards of the mitigation studies (three patient-disjoint splits, ten draws each) at the severe imbalance $\rho=100$. The adapted representation reuses the final matching records of the BRACS and TCGA-UT mitigation studies. The frozen representation trains only a linear head on pretrained Virchow2, with the same training patients, patches, order, labels, class counts, and validation and test partitions.
+Both datasets use the 30 split-draw shards of the mitigation studies (three patient-disjoint splits, ten draws each) at the severe imbalance $\rho=100$. Each draw samples $P=17$ training patients per class on BRACS and $P=30$ on TCGA-UT. In the balanced allocation, every patient contributes 27 (BRACS) or 36 (TCGA-UT) patches, giving 459 and 1,080 patches per class and training sets of 3,213 (seven classes) and 32,400 patches (30 classes); the $\rho=100$ allocation reassigns this budget across classes with the same patients. The adapted representation reuses the final matching records of the BRACS and TCGA-UT mitigation studies. The frozen representation trains only a linear head on pretrained Virchow2, with the same training patients, patches, order, labels, class counts, and validation and test partitions.
 
 Training follows the first stage of the source studies: AdamW, batch size 256, learning rate $10^{-4}$, weight decay $10^{-4}$, a cosine schedule, and 600 (BRACS) or 2,400 (TCGA-UT) updates, with empirical row sampling. Cross-entropy (CE) and train-time LA train on cached encoder features. Post-hoc LA applies each strength to the stored CE head. CUDA keeps its image operations, per-class learning levels, classifier checks, and constants ($\gamma=0.6$, check size 10, maximum strength 10); augmented images pass through the frozen encoder, and only the head trains. The adapted runs did not record their head initialization, so data and inference are paired but initialization is not.
 
@@ -59,14 +59,46 @@ For each dataset and method, the primary contrast at $\rho=100$ is
 \end{equation}
 in percentage points, with patient-macro balanced accuracy (BA) pooled over splits and draws. As in the mitigation studies, uncertainty combines Bayesian bootstrap weights on test patients \citep{rubin1981bayesian} with resampling of draws within each split. Both representations share the replicate weights, so every contrast is paired. Because six contrasts decide one question, each interval is a two-sided percentile interval from the $0.05/12$ and $1-0.05/12$ quantiles (about 99.17\%), which gives the six together Bonferroni 95\% familywise coverage. Such extreme quantiles need more replicates than the 95\% intervals of the mitigation studies: this experiment uses 10,000 instead of 2,000, leaving about 42 rather than 8 replicates beyond each bound.
 
-A loss counts as material if it exceeds one point. A contrast shows \emph{no material loss} if its lower bound lies strictly above $-1$: omitting LoRA then costs at most one point. It shows a \emph{LoRA advantage} if its upper bound lies strictly below $-1$. Any other outcome, including a bound equal to $-1$, is \emph{inconclusive}. Omitting LoRA is supported only if all six contrasts show no material loss. That result would mean ``no material accuracy loss from omitting LoRA in the tested scope'', not equality or the absence of any LoRA benefit. A nonsignificant difference alone does not show that a loss is not material.
+A loss counts as material if it exceeds one point. A contrast is \emph{noninferior} if its lower bound lies strictly above $-1$: omitting LoRA then causes no material loss. It shows a \emph{LoRA advantage} if its upper bound lies strictly below $-1$. Any other outcome, including a bound equal to $-1$, is \emph{inconclusive}. Omitting LoRA is supported only if all six contrasts are noninferior. That result would mean ``no material accuracy loss from omitting LoRA in the tested scope'', not equality or the absence of any LoRA benefit. A nonsignificant difference alone does not show that a loss is not material.
 
-Secondary diagnostics are descriptive: absolute BA, each representation's gain over its CE control, tail recall, and validation selections.
+Secondary diagnostics are descriptive: absolute BA, each representation's gain over its CE control with 95\% intervals, recall by thirds of classes ordered by allocation, and validation selections. Table~\ref{tab:resources} reports the cost of the frozen fits; the adapted runs recorded no runtime, so cost is not compared.
+\setlength{\tabcolsep}{4pt}
 \input{results}
+
+The CE controls explain much of this pattern. Frozen minus adapted CE is $-1.28$ points $[-2.33, -0.27]$ on BRACS and $-3.90$ points $[-4.38, -3.42]$ on TCGA-UT (95\% intervals), so LoRA already improves the unmitigated model on both datasets, on TCGA-UT by almost four points. Each contrast $\delta$ equals this CE gap plus the difference between the two representations' gains over their CE controls (Table~\ref{tab:secondary}). Both forms of LA gain about twice as much without LoRA as with it on BRACS (6.27 and 5.42 against 3.16 and 2.81 points) and almost three times as much on TCGA-UT (4.33 and 4.25 against 1.54 and 1.56). On BRACS, this larger gain outweighs the CE gap, so both LA contrasts are noninferior. On TCGA-UT, it closes about 2.7 of the 3.90 points but leaves both lower bounds below $-1$. CUDA gains only slightly more without LoRA (2.12 against 1.88 points on BRACS, 1.40 against 0.57 on TCGA-UT), so its contrasts largely inherit the CE gap: the TCGA-UT LoRA advantage of 3.07 points is close to the CE gap of 3.90.
+
+\begin{table}[htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llllrr@{}}
+\toprule
+& & \multicolumn{2}{c}{Gain over CE (pp)} & \multicolumn{2}{c}{Tail recall (\%)} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Dataset & Method & Without LoRA & With LoRA & Without & With \\
+\midrule
+BRACS & CE & --- & --- & 2.1 & 4.2 \\
+BRACS & Train-time LA & 6.27 [4.52, 8.09] & 3.16 [1.80, 4.59] & 27.4 & 23.6 \\
+BRACS & Post-hoc LA & 5.42 [3.75, 7.20] & 2.81 [1.52, 4.21] & 24.7 & 28.1 \\
+BRACS & CUDA & 2.12 [1.05, 3.24] & 1.88 [0.73, 3.03] & 4.3 & 9.2 \\
+TCGA-UT & CE & --- & --- & 53.5 & 62.9 \\
+TCGA-UT & Train-time LA & 4.33 [3.83, 4.84] & 1.54 [1.26, 1.81] & 73.4 & 71.7 \\
+TCGA-UT & Post-hoc LA & 4.25 [3.76, 4.75] & 1.56 [1.37, 1.76] & 73.2 & 71.7 \\
+TCGA-UT & CUDA & 1.40 [1.03, 1.80] & 0.57 [0.30, 0.83] & 64.1 & 64.0 \\
+\bottomrule
+\end{tabular}
+\caption{Without LoRA, logit adjustment gains two to three times as much over CE and lifts tail recall to about the adapted level or above; CUDA gains only slightly more. Gain in balanced accuracy over the representation's own CE control at $\rho=100$, with descriptive 95\% paired intervals, and mean patient-macro recall of the third of classes with the smallest allocation (descriptive, no intervals). CE: cross-entropy; LA: logit adjustment; CUDA: curriculum of data augmentation.}
+\label{tab:secondary}
+\end{table}
+
+Tail recall shows where the LA gains come from. In the third of classes with the smallest allocation, frozen CE recalls 2.1\% on BRACS and 53.5\% on TCGA-UT, against 4.2\% and 62.9\% with LoRA. Frozen LA raises tail recall to 25--27\% on BRACS, between the two adapted LA values (23.6\% and 28.1\%), and to 73\% on TCGA-UT, about 1.6 points above both adapted values. The frozen head third pays for this: its recall falls from 60.2\% to 43.3--44.0\% on BRACS and from 81.8\% to 71.4--71.5\% on TCGA-UT. Frozen CUDA lifts BRACS tail recall only to 4.3\%; its BRACS gain lies in the middle third, whose recall rises from 19.6\% to 35.4\%. On TCGA-UT, frozen CUDA raises tail recall to 64.1\% but lowers head recall to 73.9\%, which leaves a net gain of 1.40 points.
+
+Validation selects stronger corrections without LoRA. Frozen train-time LA selects the full correction $\tau=1$ in 28 of 30 shards on BRACS (adapted: 24) and in 27 on TCGA-UT (adapted: 10, with $\tau=0.5$ in 17). Frozen post-hoc LA selects $\tau=1$ in 22 shards on BRACS (adapted: 17) and in 26 on TCGA-UT (adapted: 8, with $\tau=0.5$ in 22). Frozen CUDA selects $p_{\mathrm{aug}}=1$ in 23 of 30 BRACS shards (adapted: 15). On TCGA-UT, it selects 0.5 or 1 in all 30, whereas the adapted runs select 0.25 in 8 and never select 1. Frozen train-time LA and BRACS CUDA therefore sit at the upper grid edge in most shards. For CUDA, $p_{\mathrm{aug}}=1$ is the largest possible probability; for train-time LA, values of $\tau$ above 1 remain untested. The grids were fixed before test results and were not extended.
 
 \section{Limitations}
 \label{sec:limitations}
-The follow-up reuses data already inspected in the mitigation studies; it is not an independent test set. It covers three methods, one encoder, one allocation, fixed training recipes, and the existing 30-draw design. Execution devices, precision, and micro-batching differ from the adapted runs, so training is not bitwise comparable. In particular, frozen CUDA augmentation sees bicubic-resized images, matching the cached features, whereas the adapted CUDA runs used a bilinear resize, so CUDA image preprocessing is not paired. Frozen CUDA training forwards also use bf16 autocast. A LoRA advantage under these recipes does not show that every optimizer setting needs LoRA, and a contrast with no material loss does not extend to other methods, encoders, or ratios.
+The follow-up reuses data already inspected in the mitigation studies; it is not an independent test set. The three methods were chosen from results of an earlier, smaller training design of the mitigation studies; in the present design, CUDA recovers less than a third of the loss on both datasets and is no longer among the strongest methods. The one-point margin was fixed in advance and does not depend on either design. It covers three methods, one encoder, one allocation, fixed training recipes, and the existing 30-draw design. Execution devices, precision, and micro-batching differ from the adapted runs, so training is not bitwise comparable. In particular, frozen CUDA augmentation sees bicubic-resized images, matching the cached features, whereas the adapted CUDA runs used a bilinear resize, so CUDA image preprocessing is not paired. Frozen CUDA training forwards also use bf16 autocast. A LoRA advantage under these recipes does not show that every optimizer setting needs LoRA, and a noninferior contrast does not extend to other methods, encoders, or ratios.
 
 \bibliographystyle{plainnat}
 \bibliography{references}

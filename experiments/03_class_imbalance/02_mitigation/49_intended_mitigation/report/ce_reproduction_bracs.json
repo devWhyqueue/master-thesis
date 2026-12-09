@@ -1,10 +1,7 @@
 {
-  "accepted": [],
-  "exact": 60,
   "expected": 60,
   "matched": 60,
   "mismatches": [],
   "missing": [],
-  "passed": true,
-  "tolerated": []
+  "passed": true
 }
