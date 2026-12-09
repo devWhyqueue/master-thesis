@@ -597,9 +597,9 @@
     }
   },
   "exp26_damage_reference": {
-    "ci_2_5": 2.48,
-    "ci_97_5": 3.34,
-    "point": 2.91
+    "ci_2_5": 2.34,
+    "ci_97_5": 3.11,
+    "point": 2.73
   },
   "shards": {
     "n_draws": 10,
