@@ -1,16 +1,16 @@
 \section{Results}
 \label{sec:results}
-The gate passes, all 90 fits converged, and all three pre-registered contrasts resolve in the predicted direction. This section reports the gate first, then the damages of the derived orders, and then the per-class recall changes behind them.
+The gate passes and all 90 fits converged. Of the three pre-registered contrasts, H1 and H2 resolve in the predicted direction and H3 does not. This section reports the gate first, then the damages of the derived orders, and then the per-class recall changes behind them.
 
 \subsection{The repaired score passes the gate}
 \label{sec:gate-results}
-G1 and G2 both hold. The hard-tail order scores 350, the easy-tail order 453, and the 30 random orders 604 on average, with a range of 475 to 771; the order of the three scores matches the observed damages, 1.56, 2.35 and 2.76 points. G3 is positive: across the random orders, score and single-fit damage correlate at a Spearman coefficient of 0.49 ($p=0.005$, $n=30$), and at 0.40 when each order is predicted from a line fitted without it. Given the single-fit noise of Section~\ref{sec:gate}, a moderate correlation is what a useful score can be expected to reach.
+G1 and G2 both hold. The hard-tail order scores 345, the easy-tail order 419, and the 30 random orders 585 on average, with a range of 448 to 739; the order of the three scores matches the observed damages, 1.66, 1.90 and 2.73 points. G3 is positive: across the random orders, score and single-fit damage correlate at a Spearman coefficient of 0.45 ($p=0.013$, $n=30$), and at 0.39 when each order is predicted from a line fitted without it. Given the single-fit noise of Section~\ref{sec:gate}, a moderate correlation is what a useful score can be expected to reach.
 
-The calibration line fitted to the random orders, $D = 0.40 + 0.00390\,S$, predicts 2.17 points for the easy-tail order and 1.77 points for the hard-tail order. Both lie inside the observed intervals, 1.88 to 2.80 and 1.20 to 1.93 points. For the three derived orders it predicts 3.91 points (worst), 3.38 points (flip) and 1.20 points (mild). The worst and mild orders score 898 and 204, which lie 4.1 and 5.5 standard deviations of the random-order scores above and below their mean, so both predictions extrapolate well beyond the range on which the line was fitted.
+The calibration line fitted to the random orders, $D = 0.30 + 0.00415\,S$, predicts 2.04 points for the easy-tail order and 1.73 points for the hard-tail order. Both lie inside the observed intervals, 1.50 to 2.32 and 1.30 to 2.00 points. For the three derived orders it predicts 3.94 points (worst), 3.40 points (flip) and 1.15 points (mild). The worst and mild orders score 877 and 205, which lie 4.1 and 5.4 standard deviations of the random-order scores above and below their mean, so both predictions extrapolate well beyond the range on which the line was fitted.
 
-\subsection{Derived orders span 1.3 to 4.2 points of damage}
+\subsection{Derived orders span 1.3 to 3.7 points of damage}
 \label{sec:damage}
-Table~\ref{tab:damage} lists the damage of every fixed order together with the random-order average. The worst order costs 4.17 points, more than any other fixed order and more than all but one of the 30 single random fits, whose damages range from 1.40 to 4.41 points. The mild order costs 1.28 points, the lowest of the fixed orders, and close to the 1.17 points of the native-distribution arm of the prevalence curve. The ranking worst $>$ flip $>$ random $>$ easy $>$ hard $>$ mild holds in two of the three splits; in the third, the easy-tail order costs slightly more than the random orders.
+Table~\ref{tab:damage} lists the damage of every fixed order together with the random-order average. The worst order costs 3.66 points, more than any other fixed order and more than 28 of the 30 single random fits, whose damages range from 1.35 to 4.09 points. The flip order costs almost as much, 3.53 points. The mild order costs 1.25 points, the lowest of the fixed orders and lower than every single random fit. The ranking worst and flip $>$ random $>$ easy $>$ hard $>$ mild holds in all three splits; worst and flip trade places in one split.
 
 \begin{table}[htbp]
 \centering
@@ -21,23 +21,23 @@ Table~\ref{tab:damage} lists the damage of every fixed order together with the r
 \toprule
 Class order & $S$ & Predicted $D$ & Observed $D$ (pp) & Source \\
 \midrule
-Worst (argmax $S$) & 898 & 3.91 & 4.17 \; (3.55 to 4.76) & this report \\
-Flip (reversed worst) & 763 & 3.38 & 3.07 \; (2.61 to 3.54) & this report \\
-Random, mean over 30 orders & 604 & 2.76 & 2.76 \; (2.34 to 3.20) & prevalence curve \\
-Easy-tail & 453 & 2.17 & 2.35 \; (1.88 to 2.80) & tail assignment \\
-Hard-tail & 350 & 1.77 & 1.56 \; (1.20 to 1.93) & tail assignment \\
-Mild (argmin $S$) & 204 & 1.20 & 1.28 \; (0.94 to 1.61) & this report \\
+Worst (argmax $S$) & 877 & 3.94 & 3.66 \; (3.13 to 4.19) & this report \\
+Flip (reversed worst) & 746 & 3.40 & 3.53 \; (2.97 to 4.09) & this report \\
+Random, mean over 30 orders & 585 & 2.73 & 2.73 \; (2.35 to 3.11) & prevalence curve \\
+Easy-tail & 419 & 2.04 & 1.90 \; (1.50 to 2.32) & tail assignment \\
+Hard-tail & 345 & 1.73 & 1.66 \; (1.30 to 2.00) & tail assignment \\
+Mild (argmin $S$) & 205 & 1.15 & 1.25 \; (0.93 to 1.60) & this report \\
 \bottomrule
 \end{tabular}
-\caption{The score orders all six assignments by damage, and a line fitted only on random orders predicts every fixed order within 0.30 points. $S$ is Equation~\eqref{eq:score} at $\rho=100$. Predicted $D$ comes from the calibration line fitted to the 30 random orders before the derived orders were fitted; the random-order row is fitted, not predicted. Observed $D$ is the loss of test patient-macro balanced accuracy against r1, pooled over 30 fits, with 95 percent bootstrap intervals. Random and sorted orders are reused from \citet{queisler2026prevalenceTcga} and \citet{queisler2026tailTcga}.}
+\caption{The score orders all six assignments by damage, and a line fitted only on random orders predicts every fixed order within 0.28 points. $S$ is Equation~\eqref{eq:score} at $\rho=100$. Predicted $D$ comes from the calibration line fitted to the 30 random orders before the derived orders were fitted; the random-order row is fitted, not predicted. Observed $D$ is the loss of test patient-macro balanced accuracy against r1, pooled over 30 fits, with 95 percent bootstrap intervals. Random and sorted orders are reused from \citet{queisler2026prevalenceTcga} and \citet{queisler2026tailTcga}.}
 \label{tab:damage}
 \end{table}
 
-\noindent Table~\ref{tab:contrasts} gives the pre-registered contrasts. \textbf{H1} holds: the worst order costs 1.41 points more than a random order, with an interval of 0.94 to 1.88 points that excludes zero; the point estimate exceeds the one-point threshold, but the lower end of the interval falls just below it. \textbf{H2} holds: the mild order costs 1.48 points less than a random order, with an interval of 1.04 to 1.92 points that lies entirely above the threshold. The two effects are nearly symmetric around the random average, and the full range between the worst and the mild order is 2.89 points, larger than the 2.76 points the ratio costs on average.
+\noindent Table~\ref{tab:contrasts} gives the pre-registered contrasts. \textbf{H1} holds: the worst order costs 0.93 points more than a random order, with an interval of 0.46 to 1.41 points that excludes zero; the point estimate falls just short of the one-point threshold, and the interval spans it. \textbf{H2} holds: the mild order costs 1.48 points less than a random order, with an interval of 1.04 to 1.88 points that lies entirely above the threshold. The full range between the worst and the mild order is 2.41 points, nearly as large as the 2.73 points the ratio costs on average.
 
-\textbf{H3} holds as well: the worst order costs 1.09 points more than its reversal, with an interval of 0.42 to 1.78 points. This contrast was expected to be the hardest to resolve, since the line predicted only 0.53 points. The flip order separates each confused pair by exactly the same number of ranks as the worst order, so the difference is due to which member of each pair receives the larger allocation. At the same time, the flip order lies 0.32 points above the random average, a difference without a pre-registered interval but consistent with separation alone, regardless of direction, carrying part of the effect.
+\textbf{H3} fails: the worst order costs only 0.13 points more than its reversal, with an interval of $-0.58$ to 0.83 points, against a predicted 0.54 points. The flip order separates each confused pair by exactly the same number of ranks as the worst order, so which member of each pair receives the larger allocation makes no resolvable difference at the level of the whole order. The flip order itself lies 0.80 points above the random average, a difference without a pre-registered interval but consistent with separation alone, regardless of direction, carrying the effect.
 
-The descriptive comparison of the mild and hard-tail orders stays unresolved, at $-0.29$ points ($-0.61$ to $0.03$), as expected from a predicted difference of $-0.57$ points and a paired interval half-width of about 0.32 points.
+The descriptive comparison of the mild and hard-tail orders resolves in the predicted direction: the mild order costs 0.40 points less than the hard-tail order ($-0.73$ to $-0.04$), against a predicted difference of $-0.58$ points.
 
 \begin{table}[htbp]
 \centering
@@ -48,17 +48,17 @@ The descriptive comparison of the mild and hard-tail orders stays unresolved, at
 \toprule
 Endpoint & Contrast & Estimate (pp) & 95\% interval \\
 \midrule
-H1 & $D_{\text{worst}} - D_{\text{r100}}$ & 1.41 & 0.94 to 1.88 \\
-H2 & $D_{\text{r100}} - D_{\text{mild}}$ & 1.48 & 1.04 to 1.92 \\
-H3 & $D_{\text{worst}} - D_{\text{flip}}$ & 1.09 & 0.42 to 1.78 \\
-Descriptive & $D_{\text{mild}} - D_{\text{hard}}$ & $-0.29$ & $-0.61$ to $0.03$ \\
+H1 & $D_{\text{worst}} - D_{\text{r100}}$ & 0.93 & 0.46 to 1.41 \\
+H2 & $D_{\text{r100}} - D_{\text{mild}}$ & 1.48 & 1.04 to 1.88 \\
+H3 & $D_{\text{worst}} - D_{\text{flip}}$ & 0.13 & $-0.58$ to $0.83$ \\
+Descriptive & $D_{\text{mild}} - D_{\text{hard}}$ & $-0.40$ & $-0.73$ to $-0.04$ \\
 \bottomrule
 \end{tabular}
-\caption{All three pre-registered contrasts exclude zero; H2 exceeds the one-point threshold with its whole interval, and H1 with all but the lower end of its interval. Paired contrasts of balanced-accuracy damage at $\rho=100$, pooled over 30 fits per arm with 95 percent bootstrap intervals.}
+\caption{H1 and H2 exclude zero, H2 with its whole interval above the one-point threshold, whereas H3, the directional contrast, is not resolved. Paired contrasts of balanced-accuracy damage at $\rho=100$, pooled over 30 fits per arm with 95 percent bootstrap intervals.}
 \label{tab:contrasts}
 \end{table}
 
-\noindent Figure~\ref{fig:score} places the fitted orders against the random cloud. The derived orders lie on the extension of the random-order trend at both ends. Regressing the observed on the predicted damage of the five fixed orders gives a slope of 1.02, and the mean absolute prediction error is 0.21 points both over all five and over the three derived orders alone. Although the extrapolation caveat anticipated that the line might overshoot, it does not at either extreme: it underestimates the worst order by 0.26 points and the mild order by 0.08 points, and its largest miss is the flip order, which it overestimates by 0.30 points. Every prediction for the three derived orders lies inside the observed interval of that order.
+\noindent Figure~\ref{fig:score} places the fitted orders against the random cloud. The derived orders lie on the extension of the random-order trend at both ends. Regressing the observed on the predicted damage of the five fixed orders gives a slope of 0.94, and the mean absolute prediction error is 0.15 points over all five and 0.17 points over the three derived orders alone. The line overestimates the worst order by 0.28 points and underestimates the flip and mild orders by 0.13 and 0.10 points. Every prediction for the three derived orders lies inside the observed interval of that order.
 
 \begin{figure}[htbp]
 \centering
@@ -69,7 +69,7 @@ Descriptive & $D_{\text{mild}} - D_{\text{hard}}$ & $-0.29$ & $-0.61$ to $0.03$ 
 
 \subsection{Recall moves with allocation relative to the confusion partner}
 \label{sec:recall}
-The damage of the worst order is concentrated. Nine classes lose more than ten points of recall under it, against two under the mild order, and the largest single loss is 44.2 points against 13.2 points. Table~\ref{tab:pairs} follows the main confusion groups through the three derived orders. Three groups are mutual pairs, in which each class is the other's main confusion partner. The fourth is a cluster around lung squamous cell carcinoma (LUSC): head and neck squamous cell carcinoma (HNSC), cervical squamous cell carcinoma (CESC) and lung adenocarcinoma (LUAD) are each most often predicted as LUSC, so all three are paired with the same class and appear in one block.
+The damage of the worst order is concentrated. Nine classes lose more than ten points of recall under it, against one under the mild order, and the largest single loss is 38.5 points against 12.3 points. Table~\ref{tab:pairs} follows the main confusion groups through the three derived orders. Four groups are mutual pairs, in which each class is the other's main confusion partner. The fifth is a cluster around lung squamous cell carcinoma (LUSC): head and neck squamous cell carcinoma (HNSC), cervical squamous cell carcinoma (CESC) and lung adenocarcinoma (LUAD) are each most often predicted as LUSC, so all three are paired with the same class and appear in one block.
 
 \begin{table}[htbp]
 \centering
@@ -82,28 +82,33 @@ The damage of the worst order is concentrated. Nine classes lose more than ten p
 \cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
 Class & Partner & $h_c$ (\%) & Rank & $\Delta$ & Rank & $\Delta$ & Rank & $\Delta$ \\
 \midrule
-COAD & READ & 51.6 & 2 & $+28.8$ & 27 & $-34.2$ & 28 & $-11.1$ \\
-READ & COAD & 60.4 & 28 & $-44.2$ & 1 & $+22.7$ & 29 & $-3.7$ \\
+COAD & READ & 54.4 & 28 & $-38.5$ & 1 & $+29.9$ & 26 & $-10.0$ \\
+READ & COAD & 61.6 & 2 & $+23.1$ & 27 & $-45.5$ & 27 & $-4.5$ \\
 \addlinespace
-LUSC & HNSC & 54.6 & 0 & $+22.2$ & 29 & $-38.2$ & 23 & $-9.2$ \\
-HNSC & LUSC & 69.0 & 19 & $-14.7$ & 10 & $+1.9$ & 24 & $-5.3$ \\
-CESC & LUSC & 46.7 & 29 & $-27.4$ & 0 & $+18.0$ & 22 & $-0.9$ \\
-LUAD & LUSC & 65.3 & 26 & $-20.1$ & 3 & $+11.5$ & 16 & $+2.4$ \\
+LUSC & HNSC & 57.3 & 0 & $+21.2$ & 29 & $-38.7$ & 24 & $-12.3$ \\
+HNSC & LUSC & 69.2 & 11 & $-4.2$ & 18 & $-8.2$ & 25 & $-9.6$ \\
+CESC & LUSC & 52.1 & 29 & $-30.0$ & 0 & $+17.2$ & 23 & $-3.5$ \\
+LUAD & LUSC & 67.8 & 26 & $-20.3$ & 3 & $+11.3$ & 16 & $+2.7$ \\
 \addlinespace
-LGG & GBM & 78.7 & 5 & $+9.3$ & 24 & $-12.5$ & 9 & $+1.0$ \\
-GBM & LGG & 77.1 & 24 & $-17.1$ & 5 & $+9.3$ & 10 & $+1.3$ \\
+ESCA & STAD & 33.3 & 25 & $-13.4$ & 4 & $+17.5$ & 22 & $-1.9$ \\
+STAD & ESCA & 49.4 & 3 & $+14.0$ & 26 & $-22.0$ & 21 & $-2.3$ \\
 \addlinespace
-LIHC & ACC & 85.4 & 8 & $+2.3$ & 21 & $-5.9$ & 5 & $+1.9$ \\
-ACC & LIHC & 72.9 & 27 & $-24.5$ & 2 & $+7.3$ & 6 & $+3.2$ \\
+LGG & GBM & 79.4 & 23 & $-10.6$ & 6 & $+8.6$ & 1 & $+2.7$ \\
+GBM & LGG & 78.7 & 5 & $+7.4$ & 24 & $-14.6$ & 2 & $+1.9$ \\
+\addlinespace
+LIHC & ACC & 86.5 & 8 & $+2.0$ & 21 & $-5.9$ & 8 & $+0.9$ \\
+ACC & LIHC & 75.4 & 27 & $-23.2$ & 2 & $+6.7$ & 9 & $+1.8$ \\
 \bottomrule
 \end{tabular}
-\caption{Classes placed far below their main confusion partner lose large amounts of recall, and the loss is not symmetric within a pair. Partner is the class that the balanced arm most often predicts for the row's class; $h_c$ is balanced-arm recall; rank 0 holds 2,843 patches and rank 29 holds 28; $\Delta$ is the pooled change in own recall against r1, in points. Blocks group classes by partner. Three blocks are mutual pairs: colon and rectum adenocarcinoma, lower-grade glioma (LGG) and glioblastoma (GBM), and liver hepatocellular (LIHC) and adrenocortical carcinoma (ACC). The second block is a cluster rather than a pair: HNSC, CESC and LUAD all have LUSC as their partner, and LUSC has HNSC.}
+\caption{Classes placed far below their main confusion partner lose large amounts of recall, and the member placed above gains. Partner is the class that the balanced arm most often predicts for the row's class; $h_c$ is balanced-arm recall; rank 0 holds 4,798 patches and rank 29 holds 48; $\Delta$ is the pooled change in own recall against r1, in points. Blocks group classes by partner. Four blocks are mutual pairs: colon and rectum adenocarcinoma, esophageal carcinoma (ESCA) and stomach adenocarcinoma (STAD), lower-grade glioma (LGG) and glioblastoma (GBM), and liver hepatocellular (LIHC) and adrenocortical carcinoma (ACC). The second block is a cluster rather than a pair: HNSC, CESC and LUAD all have LUSC as their partner, and LUSC has HNSC.}
 \label{tab:pairs}
 \end{table}
 
-\noindent Within every group, the member placed far below its partner loses recall and the member placed above it gains, and the roles exchange when the order is reversed. Rectum adenocarcinoma loses 44.2 points at rank 28 below colon adenocarcinoma and gains 22.7 points at rank 1 above it. In the mild order both sit in the tail, at ranks 28 and 29, and lose 11.1 and 3.7 points, far less than either loses when separated from the other. The squamous cluster and the gliomas behave in the same way.
+\noindent Within every group, the member placed far below its partner loses recall and the member placed above it gains, and the roles exchange when the order is reversed. Colon adenocarcinoma loses 38.5 points at rank 28 below rectum adenocarcinoma and gains 29.9 points at rank 1 above it. In the mild order both sit in the tail, at ranks 26 and 27, and lose 10.0 and 4.5 points, far less than either loses when separated from the other. The squamous cluster, the esophagogastric pair and the gliomas behave in the same way. The one exception is HNSC, which loses recall in both the worst and the flip order, although it sits above LUSC in the flip order. Summed over all 30 classes, the mild order loses 65 points of recall, against 98 to 106 points under the two sorted orders and 203 points under the worst order.
 
-The direction effect of H3 is visible in the asymmetry within pairs. Adrenocortical carcinoma loses 24.5 points when it sits at rank 27 below hepatocellular carcinoma, whereas hepatocellular carcinoma loses only 5.9 points in the reversed position. The two classes are each other's main confusion partner, but under balanced training adrenocortical carcinoma is misclassified far more often, with a recall of 72.9 against 85.4 percent; the rate-weighted score encodes this asymmetry through $w_{c\rightarrow d}$. Figure~\ref{fig:pairs} generalizes the table to all 30 classes: under the mild order almost every class sits within a few ranks of its main confusion partner and its recall change stays within 13 points, whereas under the worst order half of the classes sit 15 or more ranks from their partner and recall changes spread from $-44$ to $+29$ points.
+The pairs also show why H3 fails. Within a single pair the loss is often asymmetric: adrenocortical carcinoma loses 23.2 points at rank 27 below hepatocellular carcinoma, whereas hepatocellular carcinoma loses only 5.9 points in the reversed position, an asymmetry the rate weights $w_{c\rightarrow d}$ encode, since under balanced training adrenocortical carcinoma is misclassified more often, with a recall of 75.4 against 86.5 percent. Across pairs, however, the asymmetries run in both directions. In the flip order rectum adenocarcinoma loses 45.5 points, LUSC 38.7 and STAD 22.0, more than colon adenocarcinoma, CESC and ESCA lose in the corresponding positions of the worst order, 38.5, 30.0 and 13.4 points. Summed over all 30 classes, losses and gains nearly balance between the two orders: the per-class recall changes sum to $-203$ points of loss and $+93$ points of gain under the worst order, and to $-211$ and $+105$ points under the flip order.
+
+Figure~\ref{fig:pairs} generalizes the table to all 30 classes: under the mild order 23 classes sit within three ranks of their main confusion partner and recall changes lie between $-12.3$ and $+4.0$ points, whereas under the worst order 21 classes sit 15 or more ranks from their partner and recall changes spread from $-38.5$ to $+23.1$ points.
 
 \begin{figure}[htbp]
 \centering
@@ -114,18 +119,18 @@ The direction effect of H3 is visible in the asymmetry within pairs. Adrenocorti
 
 \section{Discussion}
 \label{sec:discussion}
-The mechanism that the tail-assignment study read off two fitted orders \citep{queisler2026tailTcga} now predicts damage. A single scalar over class orders, fitted on random orders alone, ranks six assignments correctly and predicts the damage of three assignments it was never fitted on within 0.30 points. The orders it produces move the damage by 1.4 and 1.5 points in the two directions around the random average; both shifts exceed the one-point threshold of the series, the mild shift with its whole interval and the worst shift with all but the lower end of its interval. The pairwise account is therefore not only a description of which classes moved in one experiment. It is a quantitative predictor of how much a whole assignment costs.
+The mechanism that the tail-assignment study read off two fitted orders \citep{queisler2026tailTcga} now predicts damage. A single scalar over class orders, fitted on random orders alone, ranks all six assignments in the order of their pooled damage, although the worst and flip orders lie only 0.13 points apart, and it predicts the damage of three assignments it was never fitted on within 0.28 points. The orders it produces move the damage by 0.93 and 1.48 points in the two directions around the random average; the mild shift exceeds the one-point threshold of the series with its whole interval, and the worst shift falls just short of it in point estimate. The pairwise account is therefore not only a description of which classes moved in one experiment. It is a quantitative predictor of how much a whole assignment costs.
 
-Two parts of that account are separately supported. Separation of confused pairs matters: the flip order separates them as far as the worst order and is still more damaging than a random order. Direction matters as well: which member of a pair holds the larger allocation accounts for another 1.09 points. The per-class results explain both effects. A class that is often predicted as a well-supported partner gives up recall to it, and the size of the loss depends on how often the balanced classifier already makes that error and how much recall the class has. The class at the tail does not need to be difficult on its own; rectum adenocarcinoma and adrenocortical carcinoma lose most of their recall only when their specific partner is abundant.
+Only one of the two parts of that account is supported. Separation of confused pairs matters: the worst and flip orders separate them by the same rank gaps, and both are more damaging than a random order. Direction does not add a resolvable effect: which member of a pair holds the larger allocation changes the damage by 0.13 points, with an interval that includes zero. The per-class results show both sides. A class that is often predicted as a well-supported partner gives up recall to it, and the loss within one pair can be strongly asymmetric. Across pairs, though, the asymmetries favour the worst order in some pairs and its reversal in others, and they cancel in the sum. The class at the tail does not need to be difficult on its own; colon adenocarcinoma and adrenocortical carcinoma lose most of their recall only when their specific partner is abundant.
 
-The contrast with the failed score is instructive. The two scores differ only in whether a class's confusion weights sum to one or to its error rate. With row-normalized weights, a class the classifier almost never confuses still contributed a full unit of weight, and the score responded to the monotone alignment of recall and rank that sorting creates \citep{queisler2026worstTcga}. With rate weights, such a class contributes almost nothing, and the score responds to where confusion actually occurs. The worst order it produces is essentially unrelated to difficulty, with a correlation of 0.08 between rank and balanced recall.
+The contrast with the failed score is instructive. The two scores differ only in whether a class's confusion weights sum to one or to its error rate. With row-normalized weights, a class the classifier almost never confuses still contributed a full unit of weight, and the score responded to the monotone alignment of recall and rank that sorting creates \citep{queisler2026worstTcga}. With rate weights, such a class contributes almost nothing, and the score responds to where confusion actually occurs. The worst order it produces is essentially unrelated to difficulty, with a correlation of 0.03 between rank and balanced recall.
 
-For the questions of this series, the result reframes the damage of a long-tailed allocation. At $\rho=100$ and a fixed budget, the random-order average of 2.76 points is one point on a range of at least 1.28 to 4.17 points spanned by the assignment alone. Which classes are rare is thus as consequential as how rare they are. The practical corollary is that a long-tailed data set can be more or less harmful depending on whether confused classes are rare together or apart, and that the balanced classifier's confusion rates indicate in advance which case applies. Even the mildest assignment found still costs 1.28 points, so part of the cost of the ratio remains whichever classes are made rare.
+For the questions of this series, the result reframes the damage of a long-tailed allocation. At $\rho=100$ and a fixed budget, the random-order average of 2.73 points is one point on a range of at least 1.25 to 3.66 points spanned by the assignment alone. Which classes are rare is thus nearly as consequential as how rare they are. The practical corollary is that a long-tailed data set is more or less harmful depending on whether confused classes are rare together or apart, and that the balanced classifier's confusion rates indicate in advance which case applies. Even the mildest assignment found still costs 1.25 points, so part of the cost of the ratio remains whichever classes are made rare.
 
 \section{Limitations}
 \label{sec:limitations}
 The score was chosen after exploratory checks on stored outputs, among about nine variants, and the easy-tail and hard-tail anchors informed that choice. Its agreement with those two anchors is therefore not an independent test. The three derived orders are, since they were fixed and their predictions recorded before any of them was fitted; but they are three orders, derived from the same score, and they cannot establish how well the score ranks the space of assignments between them.
 
-The worst and mild orders are local extremes found by hill climbing, not proven optima. Some assignment may be more damaging than the worst order reported here, so 4.17 points is a lower bound on the worst case rather than an estimate of it. The score inputs, confusion rates and balanced recall, are taken from balanced-arm predictions on the same test patients on which damage is evaluated. This is appropriate for a study of mechanism, but a practitioner would have to estimate confusion from validation data, and the predictive accuracy reported here is an upper bound for that setting.
+The worst and mild orders are local extremes found by hill climbing, not proven optima. Some assignment may be more damaging than the worst order reported here, so 3.66 points is a lower bound on the worst case rather than an estimate of it. The score inputs, confusion rates and balanced recall, are taken from balanced-arm predictions on the same test patients on which damage is evaluated. This is appropriate for a study of mechanism, but a practitioner would have to estimate confusion from validation data, and the predictive accuracy reported here is an upper bound for that setting.
 
-All derived orders were fitted at $\rho=100$. The score's ordering of assignments does not depend on the ratio, but whether the damage ordering carries over to milder ratios is not tested, and the single-fit noise of the random orders caps the within-family correlation that any score can reach. All results are conditional on twenty patients per class, frozen Virchow2 features, multinomial logistic regression, and the three overlapping splits of TCGA-UT; on data sets whose classes collapse in the tail, such as BRACS, headroom rather than confusion structure dominated \citep{queisler2026tailBracs}, and the score has not been tested there.
+All derived orders were fitted at $\rho=100$. The score's ordering of assignments does not depend on the ratio, but whether the damage ordering carries over to milder ratios is not tested, and the single-fit noise of the random orders caps the within-family correlation that any score can reach. All results are conditional on 30 patients per class, frozen Virchow2 features, multinomial logistic regression, and the three overlapping splits of TCGA-UT; on data sets whose classes collapse in the tail, such as BRACS, headroom rather than confusion structure dominated \citep{queisler2026tailBracs}, and the score has not been tested there.

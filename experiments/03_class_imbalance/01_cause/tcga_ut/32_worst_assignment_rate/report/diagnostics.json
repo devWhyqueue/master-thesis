@@ -1,156 +1,156 @@
 {
   "calibration": {
     "easy": {
-      "observed": 2.351517126134368,
-      "predicted": 2.16968992975678,
-      "s": 452.8690517579029
+      "observed": 1.9027062681092843,
+      "predicted": 2.039610501171365,
+      "s": 418.8734565766623
     },
     "flip": {
-      "observed": 3.074682843817328,
-      "predicted": 3.379577426833606,
-      "s": 763.0163445369164
+      "observed": 3.5302622951905107,
+      "predicted": 3.3962144222494204,
+      "s": 745.6286667865963
     },
     "hard": {
-      "observed": 1.5645139140547286,
-      "predicted": 1.7675331304445436,
-      "s": 349.77860501742964
+      "observed": 1.6555015598776492,
+      "predicted": 1.7315779010748336,
+      "s": 344.67990941658184
     },
     "mild": {
-      "observed": 1.2782823213500052,
-      "predicted": 1.2001039692616846,
-      "s": 204.32159466735467
+      "observed": 1.2517578928317477,
+      "predicted": 1.1502746915097404,
+      "s": 204.66568014455657
     },
     "random_mean": {
-      "observed": 2.7588546679910424,
-      "predicted": 2.758854667991044,
-      "s": 603.8978449355302
+      "observed": 2.730193204198751,
+      "predicted": 2.7301932041987493,
+      "s": 585.2090338140762
     },
     "worst": {
-      "observed": 4.167263545712913,
-      "predicted": 3.9076429950210985,
-      "s": 898.382737510529
+      "observed": 3.657349243482088,
+      "predicted": 3.9410187755888235,
+      "s": 876.8516849666103
     }
   },
   "class_properties": {
     "Adrenocortical_carcinoma": {
-      "confusability": 0.013566575426213336,
-      "r1_recall": 72.90499478351603
+      "confusability": 0.012510038765613928,
+      "r1_recall": 75.42151636671893
     },
     "Bladder_Urothelial_Carcinoma": {
-      "confusability": 0.038250545358547196,
-      "r1_recall": 47.08559494857378
+      "confusability": 0.03500451570771561,
+      "r1_recall": 50.37048193806023
     },
     "Brain_Lower_Grade_Glioma": {
-      "confusability": 0.026479415320059468,
-      "r1_recall": 78.73860045912012
+      "confusability": 0.024639368634588932,
+      "r1_recall": 79.39827718397342
     },
     "Breast_invasive_carcinoma": {
-      "confusability": 0.03439927192897139,
-      "r1_recall": 70.41511491374224
+      "confusability": 0.03229523002320379,
+      "r1_recall": 71.64752217456751
     },
     "Cervical_squamous_cell_carcinoma_and_endocervical_adenocarcinoma": {
-      "confusability": 0.028892748468132997,
-      "r1_recall": 46.65360475671751
+      "confusability": 0.025990885217657113,
+      "r1_recall": 52.07248495694577
     },
     "Colon_adenocarcinoma": {
-      "confusability": 0.022535187783968545,
-      "r1_recall": 51.643572922000395
+      "confusability": 0.021201456142057217,
+      "r1_recall": 54.36622290493263
     },
     "Esophageal_carcinoma": {
-      "confusability": 0.023606035764405106,
-      "r1_recall": 28.248977957195976
+      "confusability": 0.02285934612552278,
+      "r1_recall": 33.315688750247595
     },
     "Glioblastoma_multiforme": {
-      "confusability": 0.031674563365800115,
-      "r1_recall": 77.10874133649523
+      "confusability": 0.02918230954134304,
+      "r1_recall": 78.66899985269023
     },
     "Head_and_Neck_squamous_cell_carcinoma": {
-      "confusability": 0.029436161787386585,
-      "r1_recall": 69.00691612692334
+      "confusability": 0.029101721526726042,
+      "r1_recall": 69.22529096728093
     },
     "Kidney_Chromophobe": {
-      "confusability": 0.0030619277208875795,
-      "r1_recall": 93.04212369420704
+      "confusability": 0.003110002639952203,
+      "r1_recall": 95.1038847340931
     },
     "Kidney_renal_clear_cell_carcinoma": {
-      "confusability": 0.008644592961053757,
-      "r1_recall": 86.8562035158891
+      "confusability": 0.008560392380264273,
+      "r1_recall": 86.40336015951718
     },
     "Kidney_renal_papillary_cell_carcinoma": {
-      "confusability": 0.008975559600394603,
-      "r1_recall": 80.07886598610402
+      "confusability": 0.008381014575315057,
+      "r1_recall": 81.20056743025495
     },
     "Liver_hepatocellular_carcinoma": {
-      "confusability": 0.00839296383265482,
-      "r1_recall": 85.43654019873533
+      "confusability": 0.008166761612316071,
+      "r1_recall": 86.51727642276423
     },
     "Lung_adenocarcinoma": {
-      "confusability": 0.028858290144641592,
-      "r1_recall": 65.31465856775661
+      "confusability": 0.028118825638104236,
+      "r1_recall": 67.77993498467562
     },
     "Lung_squamous_cell_carcinoma": {
-      "confusability": 0.05155076350196607,
-      "r1_recall": 54.566871249060824
+      "confusability": 0.04805379944699949,
+      "r1_recall": 57.339993343016246
     },
     "Mesothelioma": {
-      "confusability": 0.012311208681274402,
-      "r1_recall": 74.88633848601171
+      "confusability": 0.012560753636881522,
+      "r1_recall": 79.07560431580038
     },
     "Ovarian_serous_cystadenocarcinoma": {
-      "confusability": 0.014320351252587848,
-      "r1_recall": 75.70770856008413
+      "confusability": 0.013170721540620527,
+      "r1_recall": 76.79430756523517
     },
     "Pancreatic_adenocarcinoma": {
-      "confusability": 0.01340400994845146,
-      "r1_recall": 70.80027089783285
+      "confusability": 0.012738880938155646,
+      "r1_recall": 71.94636427670484
     },
     "Pheochromocytoma_and_Paraganglioma": {
-      "confusability": 0.0019460616081477262,
-      "r1_recall": 94.26455026455028
+      "confusability": 0.001660807825374109,
+      "r1_recall": 94.53703703703701
     },
     "Prostate_adenocarcinoma": {
-      "confusability": 0.002478776173736644,
-      "r1_recall": 94.69153531657194
+      "confusability": 0.002146836920426283,
+      "r1_recall": 95.7591970099947
     },
     "Rectum_adenocarcinoma": {
-      "confusability": 0.017146767447999887,
-      "r1_recall": 60.39103900819588
+      "confusability": 0.01594211557432855,
+      "r1_recall": 61.5565013659785
     },
     "Sarcoma": {
-      "confusability": 0.014765947395478735,
-      "r1_recall": 80.26205638632875
+      "confusability": 0.014278250962193106,
+      "r1_recall": 81.39595094959184
     },
     "Skin_Cutaneous_Melanoma": {
-      "confusability": 0.022185046754942962,
-      "r1_recall": 62.59300740298493
+      "confusability": 0.020311653304803324,
+      "r1_recall": 65.48041453107835
     },
     "Stomach_adenocarcinoma": {
-      "confusability": 0.03388253602145309,
-      "r1_recall": 47.18998596719187
+      "confusability": 0.031597310027650025,
+      "r1_recall": 49.388588998147846
     },
     "Testicular_Germ_Cell_Tumors": {
-      "confusability": 0.004462491836989899,
-      "r1_recall": 88.33148974595663
+      "confusability": 0.003983132094871546,
+      "r1_recall": 89.90459646381214
     },
     "Thymoma": {
-      "confusability": 0.004117213877811897,
-      "r1_recall": 94.06051254028303
+      "confusability": 0.00357366161370552,
+      "r1_recall": 94.34022936808184
     },
     "Thyroid_carcinoma": {
-      "confusability": 0.002829750871878951,
-      "r1_recall": 95.1185010115157
+      "confusability": 0.0027822317322254795,
+      "r1_recall": 95.28971755368816
     },
     "Uterine_Carcinosarcoma": {
-      "confusability": 0.017544288671826152,
-      "r1_recall": 68.40032679738566
+      "confusability": 0.016083422489613874,
+      "r1_recall": 70.96243775287896
     },
     "Uterine_Corpus_Endometrial_Carcinoma": {
-      "confusability": 0.028636950994150423,
-      "r1_recall": 63.0962309550201
+      "confusability": 0.02616623362187548,
+      "r1_recall": 65.08507531992656
     },
     "Uveal_Melanoma": {
-      "confusability": 0.005161662336218755,
-      "r1_recall": 84.69730392156863
+      "confusability": 0.004895443998277084,
+      "r1_recall": 86.54793028322439
     }
   },
   "confusion_pair_gaps": {
@@ -162,49 +162,49 @@
       "worst": 26
     },
     "Glioblastoma_multiforme|Brain_Lower_Grade_Glioma": {
-      "easy": 1,
-      "flip": 19,
-      "hard": 1,
-      "mild": 1,
-      "worst": 19
-    },
-    "Head_and_Neck_squamous_cell_carcinoma|Lung_squamous_cell_carcinoma": {
-      "easy": 6,
-      "flip": 19,
-      "hard": 6,
-      "mild": 1,
-      "worst": 19
-    },
-    "Kidney_renal_clear_cell_carcinoma|Kidney_Chromophobe": {
       "easy": 2,
-      "flip": 9,
+      "flip": 18,
       "hard": 2,
       "mild": 1,
-      "worst": 9
+      "worst": 18
     },
-    "Kidney_renal_clear_cell_carcinoma|Kidney_renal_papillary_cell_carcinoma": {
-      "easy": 4,
+    "Head_and_Neck_squamous_cell_carcinoma|Lung_squamous_cell_carcinoma": {
+      "easy": 5,
       "flip": 11,
-      "hard": 4,
+      "hard": 5,
       "mild": 1,
       "worst": 11
     },
-    "Kidney_renal_papillary_cell_carcinoma|Kidney_Chromophobe": {
+    "Kidney_renal_clear_cell_carcinoma|Kidney_Chromophobe": {
       "easy": 6,
-      "flip": 2,
+      "flip": 12,
       "hard": 6,
+      "mild": 1,
+      "worst": 12
+    },
+    "Kidney_renal_clear_cell_carcinoma|Kidney_renal_papillary_cell_carcinoma": {
+      "easy": 2,
+      "flip": 8,
+      "hard": 2,
+      "mild": 1,
+      "worst": 8
+    },
+    "Kidney_renal_papillary_cell_carcinoma|Kidney_Chromophobe": {
+      "easy": 8,
+      "flip": 4,
+      "hard": 8,
       "mild": 2,
-      "worst": 2
+      "worst": 4
     }
   },
   "confusion_partner": {
     "Adrenocortical_carcinoma": "Liver_hepatocellular_carcinoma",
-    "Bladder_Urothelial_Carcinoma": "Lung_squamous_cell_carcinoma",
+    "Bladder_Urothelial_Carcinoma": "Breast_invasive_carcinoma",
     "Brain_Lower_Grade_Glioma": "Glioblastoma_multiforme",
     "Breast_invasive_carcinoma": "Bladder_Urothelial_Carcinoma",
     "Cervical_squamous_cell_carcinoma_and_endocervical_adenocarcinoma": "Lung_squamous_cell_carcinoma",
     "Colon_adenocarcinoma": "Rectum_adenocarcinoma",
-    "Esophageal_carcinoma": "Head_and_Neck_squamous_cell_carcinoma",
+    "Esophageal_carcinoma": "Stomach_adenocarcinoma",
     "Glioblastoma_multiforme": "Brain_Lower_Grade_Glioma",
     "Head_and_Neck_squamous_cell_carcinoma": "Lung_squamous_cell_carcinoma",
     "Kidney_Chromophobe": "Kidney_renal_clear_cell_carcinoma",
@@ -232,1003 +232,1003 @@
   "orders": {
     "easy": [
       "Esophageal_carcinoma",
-      "Cervical_squamous_cell_carcinoma_and_endocervical_adenocarcinoma",
-      "Bladder_Urothelial_Carcinoma",
       "Stomach_adenocarcinoma",
+      "Bladder_Urothelial_Carcinoma",
+      "Cervical_squamous_cell_carcinoma_and_endocervical_adenocarcinoma",
       "Colon_adenocarcinoma",
       "Lung_squamous_cell_carcinoma",
       "Rectum_adenocarcinoma",
-      "Skin_Cutaneous_Melanoma",
       "Uterine_Corpus_Endometrial_Carcinoma",
+      "Skin_Cutaneous_Melanoma",
       "Lung_adenocarcinoma",
-      "Uterine_Carcinosarcoma",
       "Head_and_Neck_squamous_cell_carcinoma",
+      "Uterine_Carcinosarcoma",
       "Breast_invasive_carcinoma",
       "Pancreatic_adenocarcinoma",
       "Adrenocortical_carcinoma",
-      "Mesothelioma",
       "Ovarian_serous_cystadenocarcinoma",
       "Glioblastoma_multiforme",
+      "Mesothelioma",
       "Brain_Lower_Grade_Glioma",
       "Kidney_renal_papillary_cell_carcinoma",
       "Sarcoma",
-      "Uveal_Melanoma",
-      "Liver_hepatocellular_carcinoma",
       "Kidney_renal_clear_cell_carcinoma",
+      "Liver_hepatocellular_carcinoma",
+      "Uveal_Melanoma",
       "Testicular_Germ_Cell_Tumors",
-      "Kidney_Chromophobe",
       "Thymoma",
       "Pheochromocytoma_and_Paraganglioma",
-      "Prostate_adenocarcinoma",
-      "Thyroid_carcinoma"
+      "Kidney_Chromophobe",
+      "Thyroid_carcinoma",
+      "Prostate_adenocarcinoma"
     ],
     "flip": [
       "Cervical_squamous_cell_carcinoma_and_endocervical_adenocarcinoma",
-      "Rectum_adenocarcinoma",
+      "Colon_adenocarcinoma",
       "Adrenocortical_carcinoma",
       "Lung_adenocarcinoma",
+      "Esophageal_carcinoma",
       "Breast_invasive_carcinoma",
-      "Glioblastoma_multiforme",
-      "Pancreatic_adenocarcinoma",
+      "Brain_Lower_Grade_Glioma",
+      "Kidney_renal_clear_cell_carcinoma",
       "Uveal_Melanoma",
       "Uterine_Corpus_Endometrial_Carcinoma",
-      "Kidney_renal_clear_cell_carcinoma",
-      "Head_and_Neck_squamous_cell_carcinoma",
-      "Mesothelioma",
-      "Testicular_Germ_Cell_Tumors",
-      "Prostate_adenocarcinoma",
-      "Thyroid_carcinoma",
-      "Pheochromocytoma_and_Paraganglioma",
-      "Thymoma",
-      "Esophageal_carcinoma",
-      "Kidney_Chromophobe",
       "Sarcoma",
+      "Pancreatic_adenocarcinoma",
+      "Testicular_Germ_Cell_Tumors",
+      "Thyroid_carcinoma",
+      "Prostate_adenocarcinoma",
       "Kidney_renal_papillary_cell_carcinoma",
+      "Thymoma",
+      "Pheochromocytoma_and_Paraganglioma",
+      "Head_and_Neck_squamous_cell_carcinoma",
+      "Kidney_Chromophobe",
+      "Mesothelioma",
       "Liver_hepatocellular_carcinoma",
       "Ovarian_serous_cystadenocarcinoma",
       "Bladder_Urothelial_Carcinoma",
-      "Brain_Lower_Grade_Glioma",
+      "Glioblastoma_multiforme",
       "Skin_Cutaneous_Melanoma",
       "Stomach_adenocarcinoma",
-      "Colon_adenocarcinoma",
+      "Rectum_adenocarcinoma",
       "Uterine_Carcinosarcoma",
       "Lung_squamous_cell_carcinoma"
     ],
     "hard": [
-      "Thyroid_carcinoma",
       "Prostate_adenocarcinoma",
+      "Thyroid_carcinoma",
+      "Kidney_Chromophobe",
       "Pheochromocytoma_and_Paraganglioma",
       "Thymoma",
-      "Kidney_Chromophobe",
       "Testicular_Germ_Cell_Tumors",
-      "Kidney_renal_clear_cell_carcinoma",
-      "Liver_hepatocellular_carcinoma",
       "Uveal_Melanoma",
+      "Liver_hepatocellular_carcinoma",
+      "Kidney_renal_clear_cell_carcinoma",
       "Sarcoma",
       "Kidney_renal_papillary_cell_carcinoma",
       "Brain_Lower_Grade_Glioma",
+      "Mesothelioma",
       "Glioblastoma_multiforme",
       "Ovarian_serous_cystadenocarcinoma",
-      "Mesothelioma",
       "Adrenocortical_carcinoma",
       "Pancreatic_adenocarcinoma",
       "Breast_invasive_carcinoma",
-      "Head_and_Neck_squamous_cell_carcinoma",
       "Uterine_Carcinosarcoma",
+      "Head_and_Neck_squamous_cell_carcinoma",
       "Lung_adenocarcinoma",
-      "Uterine_Corpus_Endometrial_Carcinoma",
       "Skin_Cutaneous_Melanoma",
+      "Uterine_Corpus_Endometrial_Carcinoma",
       "Rectum_adenocarcinoma",
       "Lung_squamous_cell_carcinoma",
       "Colon_adenocarcinoma",
-      "Stomach_adenocarcinoma",
-      "Bladder_Urothelial_Carcinoma",
       "Cervical_squamous_cell_carcinoma_and_endocervical_adenocarcinoma",
+      "Bladder_Urothelial_Carcinoma",
+      "Stomach_adenocarcinoma",
       "Esophageal_carcinoma"
     ],
     "mild": [
-      "Prostate_adenocarcinoma",
+      "Pheochromocytoma_and_Paraganglioma",
+      "Brain_Lower_Grade_Glioma",
+      "Glioblastoma_multiforme",
       "Thyroid_carcinoma",
       "Kidney_Chromophobe",
       "Kidney_renal_clear_cell_carcinoma",
       "Kidney_renal_papillary_cell_carcinoma",
+      "Testicular_Germ_Cell_Tumors",
       "Liver_hepatocellular_carcinoma",
       "Adrenocortical_carcinoma",
-      "Pheochromocytoma_and_Paraganglioma",
       "Uveal_Melanoma",
-      "Brain_Lower_Grade_Glioma",
-      "Glioblastoma_multiforme",
       "Skin_Cutaneous_Melanoma",
       "Mesothelioma",
-      "Testicular_Germ_Cell_Tumors",
       "Sarcoma",
       "Pancreatic_adenocarcinoma",
-      "Lung_adenocarcinoma",
       "Uterine_Carcinosarcoma",
+      "Lung_adenocarcinoma",
       "Breast_invasive_carcinoma",
-      "Bladder_Urothelial_Carcinoma",
       "Ovarian_serous_cystadenocarcinoma",
       "Uterine_Corpus_Endometrial_Carcinoma",
+      "Bladder_Urothelial_Carcinoma",
+      "Stomach_adenocarcinoma",
+      "Esophageal_carcinoma",
       "Cervical_squamous_cell_carcinoma_and_endocervical_adenocarcinoma",
       "Lung_squamous_cell_carcinoma",
       "Head_and_Neck_squamous_cell_carcinoma",
-      "Esophageal_carcinoma",
-      "Stomach_adenocarcinoma",
-      "Thymoma",
       "Colon_adenocarcinoma",
-      "Rectum_adenocarcinoma"
+      "Rectum_adenocarcinoma",
+      "Prostate_adenocarcinoma",
+      "Thymoma"
     ],
     "worst": [
       "Lung_squamous_cell_carcinoma",
       "Uterine_Carcinosarcoma",
-      "Colon_adenocarcinoma",
+      "Rectum_adenocarcinoma",
       "Stomach_adenocarcinoma",
       "Skin_Cutaneous_Melanoma",
-      "Brain_Lower_Grade_Glioma",
+      "Glioblastoma_multiforme",
       "Bladder_Urothelial_Carcinoma",
       "Ovarian_serous_cystadenocarcinoma",
       "Liver_hepatocellular_carcinoma",
-      "Kidney_renal_papillary_cell_carcinoma",
-      "Sarcoma",
-      "Kidney_Chromophobe",
-      "Esophageal_carcinoma",
-      "Thymoma",
-      "Pheochromocytoma_and_Paraganglioma",
-      "Thyroid_carcinoma",
-      "Prostate_adenocarcinoma",
-      "Testicular_Germ_Cell_Tumors",
       "Mesothelioma",
+      "Kidney_Chromophobe",
       "Head_and_Neck_squamous_cell_carcinoma",
-      "Kidney_renal_clear_cell_carcinoma",
+      "Pheochromocytoma_and_Paraganglioma",
+      "Thymoma",
+      "Kidney_renal_papillary_cell_carcinoma",
+      "Prostate_adenocarcinoma",
+      "Thyroid_carcinoma",
+      "Testicular_Germ_Cell_Tumors",
+      "Pancreatic_adenocarcinoma",
+      "Sarcoma",
       "Uterine_Corpus_Endometrial_Carcinoma",
       "Uveal_Melanoma",
-      "Pancreatic_adenocarcinoma",
-      "Glioblastoma_multiforme",
+      "Kidney_renal_clear_cell_carcinoma",
+      "Brain_Lower_Grade_Glioma",
       "Breast_invasive_carcinoma",
+      "Esophageal_carcinoma",
       "Lung_adenocarcinoma",
       "Adrenocortical_carcinoma",
-      "Rectum_adenocarcinoma",
+      "Colon_adenocarcinoma",
       "Cervical_squamous_cell_carcinoma_and_endocervical_adenocarcinoma"
     ]
   },
   "per_class_recall_change": {
     "easy_r100": {
       "Adrenocortical_carcinoma": {
-        "ci_2_5": -1.978171620373206,
-        "ci_97_5": 2.860633109355293,
-        "point": 0.436266518866276
+        "ci_2_5": -2.0355360858555676,
+        "ci_97_5": 2.626073717450159,
+        "point": 0.31395300817251837
       },
       "Bladder_Urothelial_Carcinoma": {
-        "ci_2_5": 4.219421510070498,
-        "ci_97_5": 8.404472233932905,
-        "point": 6.200295203768633
+        "ci_2_5": 4.299890787213887,
+        "ci_97_5": 8.60029130155087,
+        "point": 6.419300344064709
       },
       "Brain_Lower_Grade_Glioma": {
-        "ci_2_5": -0.49051881465546393,
-        "ci_97_5": 1.1245495108939443,
-        "point": 0.2931565963226035
+        "ci_2_5": -1.0322540395222073,
+        "ci_97_5": 0.4090665440939644,
+        "point": -0.348176238519855
       },
       "Breast_invasive_carcinoma": {
-        "ci_2_5": -9.359513694332046,
-        "ci_97_5": -6.821073053822244,
-        "point": -8.064007842034918
+        "ci_2_5": -8.374125450737761,
+        "ci_97_5": -6.053384833719724,
+        "point": -7.152176974902758
       },
       "Cervical_squamous_cell_carcinoma_and_endocervical_adenocarcinoma": {
-        "ci_2_5": 3.7240061088253813,
-        "ci_97_5": 9.19018385482773,
-        "point": 6.443008481170246
+        "ci_2_5": 0.7860585246316381,
+        "ci_97_5": 5.9902927901664835,
+        "point": 3.3008679582944183
       },
       "Colon_adenocarcinoma": {
-        "ci_2_5": 6.3479096608233325,
-        "ci_97_5": 11.275259490940371,
-        "point": 8.880602491892802
+        "ci_2_5": 4.884600358477345,
+        "ci_97_5": 9.87360355652281,
+        "point": 7.439090501792116
       },
       "Esophageal_carcinoma": {
-        "ci_2_5": 13.395914715059364,
-        "ci_97_5": 22.144386547026492,
-        "point": 17.773902228746515
+        "ci_2_5": 12.314456056350615,
+        "ci_97_5": 20.84393415542179,
+        "point": 16.68142060745867
       },
       "Glioblastoma_multiforme": {
-        "ci_2_5": -1.953971396343693,
-        "ci_97_5": 0.008750595017126075,
-        "point": -1.021608753168806
+        "ci_2_5": -0.6556041575278837,
+        "ci_97_5": 1.0124297398042863,
+        "point": 0.15101287816281683
       },
       "Head_and_Neck_squamous_cell_carcinoma": {
-        "ci_2_5": -13.376818354194691,
-        "ci_97_5": -9.280434832815317,
-        "point": -11.254193368758742
+        "ci_2_5": -11.048116755730438,
+        "ci_97_5": -7.647208781801875,
+        "point": -9.227944832147408
       },
       "Kidney_Chromophobe": {
-        "ci_2_5": -6.985180269195863,
-        "ci_97_5": -2.4120140586896963,
-        "point": -4.480923551756874
+        "ci_2_5": -7.925236558744046,
+        "ci_97_5": -3.5464073705209938,
+        "point": -5.469088319088343
       },
       "Kidney_renal_clear_cell_carcinoma": {
-        "ci_2_5": -2.5793845830565694,
-        "ci_97_5": -1.1278102503500795,
-        "point": -1.7517987942303392
+        "ci_2_5": -1.7030479035939288,
+        "ci_97_5": -0.43795695364157755,
+        "point": -0.9965381075801929
       },
       "Kidney_renal_papillary_cell_carcinoma": {
-        "ci_2_5": -2.9992987281769357,
-        "ci_97_5": -0.6486875863893131,
-        "point": -1.8523406221705585
+        "ci_2_5": -3.126160906218683,
+        "ci_97_5": -0.5903611196743453,
+        "point": -1.920792074721291
       },
       "Liver_hepatocellular_carcinoma": {
-        "ci_2_5": -6.253717593939925,
-        "ci_97_5": -3.7876773256035916,
-        "point": -4.980803974706404
+        "ci_2_5": -6.866201088202112,
+        "ci_97_5": -4.198470701574106,
+        "point": -5.425361336946693
       },
       "Lung_adenocarcinoma": {
-        "ci_2_5": -4.533942141947095,
-        "ci_97_5": -2.1106159156244995,
-        "point": -3.250024352756462
+        "ci_2_5": -4.175061808398549,
+        "ci_97_5": -2.056775545073295,
+        "point": -3.072214665292236
       },
       "Lung_squamous_cell_carcinoma": {
-        "ci_2_5": -1.0015993753302606,
-        "ci_97_5": 2.1565172777889114,
-        "point": 0.623377212837994
+        "ci_2_5": 1.838655770177502,
+        "ci_97_5": 4.89105212625701,
+        "point": 3.3620642996255867
       },
       "Mesothelioma": {
-        "ci_2_5": -7.404133227020764,
-        "ci_97_5": -0.9213956864983655,
-        "point": -3.9317702389597997
+        "ci_2_5": -10.162395090544832,
+        "ci_97_5": -2.649542981365924,
+        "point": -5.907113462668988
       },
       "Ovarian_serous_cystadenocarcinoma": {
-        "ci_2_5": -13.538899588807395,
-        "ci_97_5": -8.226123133927263,
-        "point": -10.67152028464244
+        "ci_2_5": -11.56130197123424,
+        "ci_97_5": -6.288517416528999,
+        "point": -8.631562075849388
       },
       "Pancreatic_adenocarcinoma": {
-        "ci_2_5": -10.033186058377586,
-        "ci_97_5": -5.045983985338265,
-        "point": -7.370440398381561
+        "ci_2_5": -9.531033309580915,
+        "ci_97_5": -5.013564420556696,
+        "point": -7.2065164954870795
       },
       "Pheochromocytoma_and_Paraganglioma": {
-        "ci_2_5": -7.525395465885355,
-        "ci_97_5": -2.0764456757800027,
-        "point": -4.165343915343925
+        "ci_2_5": -5.397194358765038,
+        "ci_97_5": -1.4209477526072865,
+        "point": -3.042328042327995
       },
       "Prostate_adenocarcinoma": {
-        "ci_2_5": -6.11701305523111,
-        "ci_97_5": -2.8265302569339563,
-        "point": -4.226190571218794
+        "ci_2_5": -6.9943267435541605,
+        "ci_97_5": -3.1853613926179487,
+        "point": -4.776240756173905
       },
       "Rectum_adenocarcinoma": {
-        "ci_2_5": -19.253888806587682,
-        "ci_97_5": -7.854517456982998,
-        "point": -13.534555365356006
+        "ci_2_5": -14.524789931552906,
+        "ci_97_5": -4.129081001137763,
+        "point": -9.21045621952483
       },
       "Sarcoma": {
-        "ci_2_5": -11.344416190152296,
-        "ci_97_5": -7.051648957538555,
-        "point": -9.011068794246114
+        "ci_2_5": -11.222505409330415,
+        "ci_97_5": -7.094553559951971,
+        "point": -9.038965168530495
       },
       "Skin_Cutaneous_Melanoma": {
-        "ci_2_5": -0.76196578537854,
-        "ci_97_5": 2.5837695843462694,
-        "point": 0.8106258903134176
+        "ci_2_5": 1.7288345738814588,
+        "ci_97_5": 5.431685921158606,
+        "point": 3.462187226505037
       },
       "Stomach_adenocarcinoma": {
-        "ci_2_5": -0.2191357448950809,
-        "ci_97_5": 4.050765383855334,
-        "point": 1.8522778963955489
+        "ci_2_5": 5.42212559615016,
+        "ci_97_5": 9.78884647707352,
+        "point": 7.549904543531987
       },
       "Testicular_Germ_Cell_Tumors": {
-        "ci_2_5": -6.488095338479582,
-        "ci_97_5": -2.926780826618597,
-        "point": -4.536675446693835
+        "ci_2_5": -6.609837752926385,
+        "ci_97_5": -2.9462862192129537,
+        "point": -4.640668570037448
       },
       "Thymoma": {
-        "ci_2_5": -10.096506177835076,
-        "ci_97_5": -3.8760557623655894,
-        "point": -6.530943486992655
+        "ci_2_5": -7.810345653853312,
+        "ci_97_5": -2.9641299626790762,
+        "point": -5.097015319228433
       },
       "Thyroid_carcinoma": {
-        "ci_2_5": -5.709004517534113,
-        "ci_97_5": -3.399604191030321,
-        "point": -4.489436607976529
+        "ci_2_5": -4.454077146188091,
+        "ci_97_5": -2.430279835046861,
+        "point": -3.319829876395019
       },
       "Uterine_Carcinosarcoma": {
-        "ci_2_5": -3.8881442095548593,
-        "ci_97_5": 2.46262316623252,
-        "point": -0.7793145035792151
+        "ci_2_5": -3.6799596212064403,
+        "ci_97_5": 2.4065727315214707,
+        "point": -0.7337573918456144
       },
       "Uterine_Corpus_Endometrial_Carcinoma": {
-        "ci_2_5": -6.133871221158327,
-        "ci_97_5": -2.9955128033747287,
-        "point": -4.512437980390345
+        "ci_2_5": -4.374791571485583,
+        "ci_97_5": -1.0281313854001919,
+        "point": -2.642963527191256
       },
       "Uveal_Melanoma": {
-        "ci_2_5": -6.267131272564159,
-        "ci_97_5": -1.1889645946828404,
-        "point": -3.4436274509803866
+        "ci_2_5": -11.624942151725543,
+        "ci_97_5": -4.629448047821872,
+        "point": -7.901279956426961
       }
     },
     "flip_r100": {
       "Adrenocortical_carcinoma": {
-        "ci_2_5": 4.735087420586021,
-        "ci_97_5": 10.032341151389206,
-        "point": 7.306826530168635
+        "ci_2_5": 4.475453000475504,
+        "ci_97_5": 9.171295995701222,
+        "point": 6.667937641279735
       },
       "Bladder_Urothelial_Carcinoma": {
-        "ci_2_5": -14.980881780685204,
-        "ci_97_5": -10.922078953745844,
-        "point": -12.928787193840371
+        "ci_2_5": -16.58239914326001,
+        "ci_97_5": -12.046844803486652,
+        "point": -14.258891979822003
       },
       "Brain_Lower_Grade_Glioma": {
-        "ci_2_5": -14.785329797288453,
-        "ci_97_5": -10.435685753552065,
-        "point": -12.5020685380088
+        "ci_2_5": 6.687543589694396,
+        "ci_97_5": 10.689800129660004,
+        "point": 8.617651385465166
       },
       "Breast_invasive_carcinoma": {
-        "ci_2_5": 2.227624522073519,
-        "ci_97_5": 4.690354929459057,
-        "point": 3.435541809606306
+        "ci_2_5": 2.3390239278673133,
+        "ci_97_5": 4.426897667085861,
+        "point": 3.3997110217852082
       },
       "Cervical_squamous_cell_carcinoma_and_endocervical_adenocarcinoma": {
-        "ci_2_5": 14.76451755213697,
-        "ci_97_5": 21.505632517639775,
-        "point": 17.954863315696656
+        "ci_2_5": 14.273698967874724,
+        "ci_97_5": 20.57760040760115,
+        "point": 17.249560379707432
       },
       "Colon_adenocarcinoma": {
-        "ci_2_5": -37.877325265887485,
-        "ci_97_5": -30.87300297106322,
-        "point": -34.24622589179043
+        "ci_2_5": 25.923061133215455,
+        "ci_97_5": 33.83471056490623,
+        "point": 29.875376557433
       },
       "Esophageal_carcinoma": {
-        "ci_2_5": -1.7303710647514297,
-        "ci_97_5": 4.929945018080025,
-        "point": 1.5068229876620869
+        "ci_2_5": 12.805005273719939,
+        "ci_97_5": 22.15827668601103,
+        "point": 17.466797880768496
       },
       "Glioblastoma_multiforme": {
-        "ci_2_5": 7.520113285447016,
-        "ci_97_5": 11.355369148615955,
-        "point": 9.310335400309953
+        "ci_2_5": -16.720376530827945,
+        "ci_97_5": -12.559356906423767,
+        "point": -14.57631285160194
       },
       "Head_and_Neck_squamous_cell_carcinoma": {
-        "ci_2_5": -0.15636690621417912,
-        "ci_97_5": 3.834908358673341,
-        "point": 1.8703213373472067
+        "ci_2_5": -10.316312292618031,
+        "ci_97_5": -6.2920860398880745,
+        "point": -8.225977239554801
       },
       "Kidney_Chromophobe": {
-        "ci_2_5": -4.9597952596076365,
-        "ci_97_5": -1.0235042642693775,
-        "point": -2.731638770180467
+        "ci_2_5": -5.091992036970202,
+        "ci_97_5": -1.6836048781344566,
+        "point": -3.163900759734119
       },
       "Kidney_renal_clear_cell_carcinoma": {
-        "ci_2_5": -0.27194224818228785,
-        "ci_97_5": 0.8862234293162076,
-        "point": 0.24915452132324845
+        "ci_2_5": -0.16844928104400125,
+        "ci_97_5": 0.8835439070283466,
+        "point": 0.30317453609796985
       },
       "Kidney_renal_papillary_cell_carcinoma": {
-        "ci_2_5": -7.081017062468628,
-        "ci_97_5": -4.214994930397576,
-        "point": -5.58722545836514
+        "ci_2_5": -4.0480499308200875,
+        "ci_97_5": -1.694982086463791,
+        "point": -2.791321599662581
       },
       "Liver_hepatocellular_carcinoma": {
-        "ci_2_5": -7.608382727698998,
-        "ci_97_5": -4.451808255418322,
-        "point": -5.914408310749792
+        "ci_2_5": -7.567792401159673,
+        "ci_97_5": -4.559726532060167,
+        "point": -5.872064137308044
       },
       "Lung_adenocarcinoma": {
-        "ci_2_5": 9.716335009667768,
-        "ci_97_5": 13.579556200985317,
-        "point": 11.52115780719653
+        "ci_2_5": 9.525938187200392,
+        "ci_97_5": 13.448960289459718,
+        "point": 11.30769190762264
       },
       "Lung_squamous_cell_carcinoma": {
-        "ci_2_5": -40.53345846998825,
-        "ci_97_5": -35.649226388425916,
-        "point": -38.15903227733293
+        "ci_2_5": -41.20091993093298,
+        "ci_97_5": -36.291969643379545,
+        "point": -38.739165493638524
       },
       "Mesothelioma": {
-        "ci_2_5": -1.5652448788248878,
-        "ci_97_5": 3.1718688557089267,
-        "point": 0.7407320953072514
+        "ci_2_5": -8.020359191407351,
+        "ci_97_5": -1.8790043743208762,
+        "point": -4.795505239132666
       },
       "Ovarian_serous_cystadenocarcinoma": {
-        "ci_2_5": -13.553752554774821,
-        "ci_97_5": -8.287460838288675,
-        "point": -10.768098396492036
+        "ci_2_5": -14.121224318207311,
+        "ci_97_5": -7.766742116485617,
+        "point": -10.78732974123244
       },
       "Pancreatic_adenocarcinoma": {
-        "ci_2_5": 1.294048864081821,
-        "ci_97_5": 4.722781614199848,
-        "point": 2.965350467672451
+        "ci_2_5": -4.633628256246933,
+        "ci_97_5": -0.3377662756935122,
+        "point": -2.481729650924663
       },
       "Pheochromocytoma_and_Paraganglioma": {
-        "ci_2_5": -2.208835761091721,
-        "ci_97_5": 0.898407156810151,
-        "point": -0.5952380952381162
+        "ci_2_5": -2.6020052817057513,
+        "ci_97_5": -0.005471098787141381,
+        "point": -0.9351851851851762
       },
       "Prostate_adenocarcinoma": {
-        "ci_2_5": 0.004295478507435757,
-        "ci_97_5": 1.805600615923306,
-        "point": 0.6416689023329241
+        "ci_2_5": -1.1074056657793119,
+        "ci_97_5": -0.28930583674032484,
+        "point": -0.6142032732897178
       },
       "Rectum_adenocarcinoma": {
-        "ci_2_5": 17.28157668791133,
-        "ci_97_5": 28.971136603277056,
-        "point": 22.731864906456416
+        "ci_2_5": -55.33508495537351,
+        "ci_97_5": -33.57161409469092,
+        "point": -45.46748755057578
       },
       "Sarcoma": {
-        "ci_2_5": -7.015498059353418,
-        "ci_97_5": -3.0390668019996356,
-        "point": -4.899399819505788
+        "ci_2_5": 0.4617489023256692,
+        "ci_97_5": 3.37107063589204,
+        "point": 1.8926796382842355
       },
       "Skin_Cutaneous_Melanoma": {
-        "ci_2_5": -21.122805417916425,
-        "ci_97_5": -16.206584464815393,
-        "point": -18.46054064135147
+        "ci_2_5": -18.291453939941256,
+        "ci_97_5": -14.123085502173176,
+        "point": -16.124355657505177
       },
       "Stomach_adenocarcinoma": {
-        "ci_2_5": -21.471713658778263,
-        "ci_97_5": -15.431256899586742,
-        "point": -18.355675334106696
+        "ci_2_5": -25.181539635660833,
+        "ci_97_5": -18.9134905220109,
+        "point": -22.004857660494913
       },
       "Testicular_Germ_Cell_Tumors": {
-        "ci_2_5": 1.8324690298635253,
-        "ci_97_5": 6.054490449078086,
-        "point": 3.4627670613700445
+        "ci_2_5": 1.227340802336315,
+        "ci_97_5": 3.94594893319876,
+        "point": 2.3061644632600746
       },
       "Thymoma": {
-        "ci_2_5": -2.182585657189919,
-        "ci_97_5": 0.9132735968146114,
-        "point": -0.7123465508383333
+        "ci_2_5": -1.6726805037704036,
+        "ci_97_5": 1.0492260643095863,
+        "point": -0.3857800663210469
       },
       "Thyroid_carcinoma": {
-        "ci_2_5": -0.49199552211051484,
-        "ci_97_5": 0.2477925204613381,
-        "point": -0.13652349828818444
+        "ci_2_5": -0.8311399613316091,
+        "ci_97_5": -0.11327919484060961,
+        "point": -0.4215914143435242
       },
       "Uterine_Carcinosarcoma": {
-        "ci_2_5": -20.933659884778436,
-        "ci_97_5": -14.040487895178522,
-        "point": -17.434037503890465
+        "ci_2_5": -22.534925319916656,
+        "ci_97_5": -16.2595931659274,
+        "point": -19.120370370370374
       },
       "Uterine_Corpus_Endometrial_Carcinoma": {
-        "ci_2_5": -0.6426949991128416,
-        "ci_97_5": 2.442710163113078,
-        "point": 0.8782939101566569
+        "ci_2_5": -1.9421249893124233,
+        "ci_97_5": 1.7886616187024815,
+        "point": -0.045986357505967135
       },
       "Uveal_Melanoma": {
-        "ci_2_5": 2.349376839904216,
-        "ci_97_5": 11.559233252101363,
-        "point": 6.615059912854022
+        "ci_2_5": 1.7621950867004657,
+        "ci_97_5": 10.267479798351593,
+        "point": 5.8174019607843235
       }
     },
     "hard_r100": {
       "Adrenocortical_carcinoma": {
-        "ci_2_5": -3.066675110878556,
-        "ci_97_5": 0.5935728944785424,
-        "point": -1.0967266562337414
+        "ci_2_5": -2.6702396110126725,
+        "ci_97_5": 0.4767332811064117,
+        "point": -0.9689450747696355
       },
       "Bladder_Urothelial_Carcinoma": {
-        "ci_2_5": -17.369071898634868,
-        "ci_97_5": -13.141437050106813,
-        "point": -15.138316498448852
+        "ci_2_5": -18.079938156329288,
+        "ci_97_5": -14.04411891974437,
+        "point": -15.980648895038705
       },
       "Brain_Lower_Grade_Glioma": {
-        "ci_2_5": 0.1921057515770649,
-        "ci_97_5": 2.1175566955856944,
-        "point": 1.0748057648780218
+        "ci_2_5": 0.9704471609796765,
+        "ci_97_5": 2.783120239749434,
+        "point": 1.8146576231267346
       },
       "Breast_invasive_carcinoma": {
-        "ci_2_5": -0.5341479374038596,
-        "ci_97_5": 1.1059957305961094,
-        "point": 0.2799601362780493
+        "ci_2_5": 0.0870672313081183,
+        "ci_97_5": 1.7683278661522133,
+        "point": 0.9308006146820702
       },
       "Cervical_squamous_cell_carcinoma_and_endocervical_adenocarcinoma": {
-        "ci_2_5": -21.59161588524384,
-        "ci_97_5": -15.770839791183024,
-        "point": -18.567084370785345
+        "ci_2_5": -14.97698837877043,
+        "ci_97_5": -10.977308353930107,
+        "point": -12.858133623819917
       },
       "Colon_adenocarcinoma": {
-        "ci_2_5": -13.08435189647471,
-        "ci_97_5": -8.921210695260944,
-        "point": -10.972883597883602
+        "ci_2_5": -14.234425053245976,
+        "ci_97_5": -10.120385659697924,
+        "point": -12.171480841440513
       },
       "Esophageal_carcinoma": {
-        "ci_2_5": -16.92168946711102,
-        "ci_97_5": -10.511741656835028,
-        "point": -13.498362954807602
+        "ci_2_5": -18.795649123235098,
+        "ci_97_5": -10.682807556750141,
+        "point": -14.690264088404234
       },
       "Glioblastoma_multiforme": {
-        "ci_2_5": -0.39089604670276684,
-        "ci_97_5": 1.6664970603172768,
-        "point": 0.5952994951888542
+        "ci_2_5": -1.8706790675429097,
+        "ci_97_5": 0.19854762028828316,
+        "point": -0.8227061918076259
       },
       "Head_and_Neck_squamous_cell_carcinoma": {
-        "ci_2_5": 6.769192736948953,
-        "ci_97_5": 9.608559852837173,
-        "point": 8.146767716505494
+        "ci_2_5": 5.503889981513401,
+        "ci_97_5": 7.960445163500957,
+        "point": 6.681091450389232
       },
       "Kidney_Chromophobe": {
-        "ci_2_5": -0.8710850147190295,
-        "ci_97_5": 2.449730804208038,
-        "point": 0.841034544159541
+        "ci_2_5": 0.39761369117418643,
+        "ci_97_5": 2.782928664856672,
+        "point": 1.4551371082620648
       },
       "Kidney_renal_clear_cell_carcinoma": {
-        "ci_2_5": -0.20760986149428076,
-        "ci_97_5": 0.7813205537152861,
-        "point": 0.26206505271332503
+        "ci_2_5": -0.8242558556626076,
+        "ci_97_5": 0.07357798138495543,
+        "point": -0.33908562467132697
       },
       "Kidney_renal_papillary_cell_carcinoma": {
-        "ci_2_5": -2.6001164050177072,
-        "ci_97_5": 0.5858581073267453,
-        "point": -0.843813904981161
+        "ci_2_5": -1.8835823175451298,
+        "ci_97_5": 0.861982519078085,
+        "point": -0.39686936327562705
       },
       "Liver_hepatocellular_carcinoma": {
-        "ci_2_5": 1.4487073681473999,
-        "ci_97_5": 3.3686257699781588,
-        "point": 2.3193315266485826
+        "ci_2_5": 1.498249066717257,
+        "ci_97_5": 3.2328921439229,
+        "point": 2.2993450767840926
       },
       "Lung_adenocarcinoma": {
-        "ci_2_5": -1.0979669744376586,
-        "ci_97_5": 1.033106462048899,
-        "point": -0.050506159398509
+        "ci_2_5": -1.1327434266754193,
+        "ci_97_5": 0.9682612141419242,
+        "point": -0.11786360115117134
       },
       "Lung_squamous_cell_carcinoma": {
-        "ci_2_5": -11.029049831561213,
-        "ci_97_5": -8.411445709770069,
-        "point": -9.658677539478198
+        "ci_2_5": -9.462441006566836,
+        "ci_97_5": -6.6320029535611775,
+        "point": -8.093324860808522
       },
       "Mesothelioma": {
-        "ci_2_5": -0.5954945364588529,
-        "ci_97_5": 3.9935582458762284,
-        "point": 1.7124615278210058
+        "ci_2_5": 0.9302102991711539,
+        "ci_97_5": 4.497507469282395,
+        "point": 2.652583255524476
       },
       "Ovarian_serous_cystadenocarcinoma": {
-        "ci_2_5": 1.274879193013793,
-        "ci_97_5": 4.862895068743262,
-        "point": 2.977198999257837
+        "ci_2_5": 0.1033089969968124,
+        "ci_97_5": 3.9472918111020254,
+        "point": 1.9586148726420163
       },
       "Pancreatic_adenocarcinoma": {
-        "ci_2_5": 3.0353133079112515,
-        "ci_97_5": 6.166598475849158,
-        "point": 4.499367290775922
+        "ci_2_5": 2.9809937223893135,
+        "ci_97_5": 5.766393439598901,
+        "point": 4.339648344718
       },
       "Pheochromocytoma_and_Paraganglioma": {
-        "ci_2_5": 0.4934474269112929,
-        "ci_97_5": 5.316922858808442,
-        "point": 2.0714285714285836
+        "ci_2_5": 0.42212435181066754,
+        "ci_97_5": 7.100153517005583,
+        "point": 2.605820105820129
       },
       "Prostate_adenocarcinoma": {
-        "ci_2_5": 1.1657092184767393,
-        "ci_97_5": 3.647902836734249,
-        "point": 2.13913407171529
+        "ci_2_5": 0.7887994566233651,
+        "ci_97_5": 2.3449891295296674,
+        "point": 1.4336486746859833
       },
       "Rectum_adenocarcinoma": {
-        "ci_2_5": 3.3321086849716446,
-        "ci_97_5": 9.941267464541616,
-        "point": 6.323491371857379
+        "ci_2_5": 2.004133084252201,
+        "ci_97_5": 8.337904598098335,
+        "point": 5.131857557837954
       },
       "Sarcoma": {
-        "ci_2_5": 0.017519951614645653,
-        "ci_97_5": 2.8386115567105192,
-        "point": 1.3698861669789153
+        "ci_2_5": 0.22968233006213729,
+        "ci_97_5": 3.1613285740278467,
+        "point": 1.6078257468197705
       },
       "Skin_Cutaneous_Melanoma": {
-        "ci_2_5": -11.895859555700142,
-        "ci_97_5": -8.84643491371675,
-        "point": -10.280911360864344
+        "ci_2_5": -10.851653716010167,
+        "ci_97_5": -7.880994420910039,
+        "point": -9.253154648017798
       },
       "Stomach_adenocarcinoma": {
-        "ci_2_5": -13.67568431689184,
-        "ci_97_5": -9.40833194764128,
-        "point": -11.496037114664553
+        "ci_2_5": -19.161850905103524,
+        "ci_97_5": -14.381981372931548,
+        "point": -16.785372915029768
       },
       "Testicular_Germ_Cell_Tumors": {
-        "ci_2_5": 2.443961009398821,
-        "ci_97_5": 6.664219935547687,
-        "point": 4.2618616015430035
+        "ci_2_5": 1.975186108403485,
+        "ci_97_5": 5.804576764389914,
+        "point": 3.569256384954926
       },
       "Thymoma": {
-        "ci_2_5": 1.5978404483856976,
-        "ci_97_5": 6.04907786046076,
-        "point": 3.2973401055532463
+        "ci_2_5": 1.6177843164154653,
+        "ci_97_5": 5.794570716085481,
+        "point": 3.321487926766622
       },
       "Thyroid_carcinoma": {
-        "ci_2_5": 0.9366408763769926,
-        "ci_97_5": 2.40902333686059,
-        "point": 1.5514146630874563
+        "ci_2_5": 0.7065316302651649,
+        "ci_97_5": 1.9031827684870388,
+        "point": 1.2145064970432315
       },
       "Uterine_Carcinosarcoma": {
-        "ci_2_5": -4.005225887493159,
-        "ci_97_5": 0.8494375835095332,
-        "point": -1.5683162153750487
+        "ci_2_5": -2.037316929790467,
+        "ci_97_5": 2.3446801193543267,
+        "point": 0.07524120759414643
       },
       "Uterine_Corpus_Endometrial_Carcinoma": {
-        "ci_2_5": -4.614041576125626,
-        "ci_97_5": -2.321595150630839,
-        "point": -3.400709175808096
+        "ci_2_5": -6.344837745733978,
+        "ci_97_5": -3.8833185078271053,
+        "point": -5.039068099624529
       },
       "Uveal_Melanoma": {
-        "ci_2_5": 2.5541333795339076,
-        "ci_97_5": 9.969958361972518,
-        "point": 5.914079520697186
+        "ci_2_5": 3.029130525750121,
+        "ci_97_5": 10.84344241306799,
+        "point": 6.760348583878027
       }
     },
     "mild_r100": {
       "Adrenocortical_carcinoma": {
-        "ci_2_5": 1.3521479884989176,
-        "ci_97_5": 5.023729311870785,
-        "point": 3.1639828942792008
+        "ci_2_5": 0.42191319098035207,
+        "ci_97_5": 3.0824265528292205,
+        "point": 1.7964614849591243
       },
       "Bladder_Urothelial_Carcinoma": {
-        "ci_2_5": -2.2294785373307033,
-        "ci_97_5": 1.5952365921601872,
-        "point": -0.211562848876504
+        "ci_2_5": -3.9282225659829746,
+        "ci_97_5": -0.736435983426041,
+        "point": -2.2915116468340173
       },
       "Brain_Lower_Grade_Glioma": {
-        "ci_2_5": 0.17115405355101673,
-        "ci_97_5": 2.0342655302429926,
-        "point": 1.0455270449663772
+        "ci_2_5": 1.485833539931034,
+        "ci_97_5": 4.19759669882196,
+        "point": 2.7459671898969304
       },
       "Breast_invasive_carcinoma": {
-        "ci_2_5": -2.9042461043405288,
-        "ci_97_5": -1.268162078045641,
-        "point": -2.059294163042537
+        "ci_2_5": -1.1232333801682803,
+        "ci_97_5": 0.18100274719535805,
+        "point": -0.43780405929477695
       },
       "Cervical_squamous_cell_carcinoma_and_endocervical_adenocarcinoma": {
-        "ci_2_5": -2.492641563749104,
-        "ci_97_5": 0.8082006582011237,
-        "point": -0.8693954248365969
+        "ci_2_5": -5.594589103314591,
+        "ci_97_5": -1.329560552494912,
+        "point": -3.4666360618321477
       },
       "Colon_adenocarcinoma": {
-        "ci_2_5": -13.753847151567562,
-        "ci_97_5": -8.64055886806593,
-        "point": -11.091397849462368
+        "ci_2_5": -12.253705912072908,
+        "ci_97_5": -7.649561204362288,
+        "point": -9.976457159924898
       },
       "Esophageal_carcinoma": {
-        "ci_2_5": -8.849410232631204,
-        "ci_97_5": -3.7309676755149708,
-        "point": -6.308172119115024
+        "ci_2_5": -5.354913532621525,
+        "ci_97_5": 1.1726573864041723,
+        "point": -1.8904864679086124
       },
       "Glioblastoma_multiforme": {
-        "ci_2_5": 0.2761199681591599,
-        "ci_97_5": 2.3815791578302066,
-        "point": 1.2849493416148476
+        "ci_2_5": 0.39268545102683666,
+        "ci_97_5": 3.5063061559768625,
+        "point": 1.895745161185829
       },
       "Head_and_Neck_squamous_cell_carcinoma": {
-        "ci_2_5": -6.487027237404604,
-        "ci_97_5": -4.106698624839271,
-        "point": -5.272146582132223
+        "ci_2_5": -11.013838158274739,
+        "ci_97_5": -8.314068111251657,
+        "point": -9.64011794532626
       },
       "Kidney_Chromophobe": {
-        "ci_2_5": -0.9228572318387116,
-        "ci_97_5": 2.2405901270547086,
-        "point": 0.682840693257333
+        "ci_2_5": -0.26229281275352107,
+        "ci_97_5": 1.805728657306407,
+        "point": 0.7491304605887592
       },
       "Kidney_renal_clear_cell_carcinoma": {
-        "ci_2_5": 0.09841895552062142,
-        "ci_97_5": 1.4829986462441427,
-        "point": 0.7075343387674593
+        "ci_2_5": -0.19306914269526204,
+        "ci_97_5": 0.8668958475083008,
+        "point": 0.32562401397341034
       },
       "Kidney_renal_papillary_cell_carcinoma": {
-        "ci_2_5": 0.5170637765205559,
-        "ci_97_5": 3.831487433516477,
-        "point": 2.2027997941601427
+        "ci_2_5": 0.1888333687452846,
+        "ci_97_5": 2.5351545525196273,
+        "point": 1.3727973670528968
       },
       "Liver_hepatocellular_carcinoma": {
-        "ci_2_5": 0.8612509408027595,
-        "ci_97_5": 2.980901883289879,
-        "point": 1.8512872628726171
+        "ci_2_5": 0.26972007920102536,
+        "ci_97_5": 1.6248652622316087,
+        "point": 0.8964543812104608
       },
       "Lung_adenocarcinoma": {
-        "ci_2_5": 1.3349763927822629,
-        "ci_97_5": 3.4971113630612205,
-        "point": 2.407483186275755
+        "ci_2_5": 1.694843671275072,
+        "ci_97_5": 3.9986268304259007,
+        "point": 2.7370245428991353
       },
       "Lung_squamous_cell_carcinoma": {
-        "ci_2_5": -10.680360416266998,
-        "ci_97_5": -7.602426548198442,
-        "point": -9.165056710113895
+        "ci_2_5": -13.850313114414456,
+        "ci_97_5": -10.86445555631196,
+        "point": -12.337673458833592
       },
       "Mesothelioma": {
-        "ci_2_5": -2.33744748184088,
-        "ci_97_5": 2.0919787898087048,
-        "point": 0.070040979354701
+        "ci_2_5": -0.5571858305184421,
+        "ci_97_5": 2.2507067088540342,
+        "point": 0.8604367672995323
       },
       "Ovarian_serous_cystadenocarcinoma": {
-        "ci_2_5": -7.343574968264437,
-        "ci_97_5": -3.0881907875621595,
-        "point": -4.941159090197544
+        "ci_2_5": -3.8089242170462967,
+        "ci_97_5": -0.36652837437247004,
+        "point": -1.9598378305957453
       },
       "Pancreatic_adenocarcinoma": {
-        "ci_2_5": 3.8708824467477507,
-        "ci_97_5": 7.52513203018438,
-        "point": 5.544883040935673
+        "ci_2_5": 2.6242912306799804,
+        "ci_97_5": 5.438191758885674,
+        "point": 3.9674861172539124
       },
       "Pheochromocytoma_and_Paraganglioma": {
-        "ci_2_5": -0.6132527278899044,
-        "ci_97_5": 1.14607167109796,
-        "point": 0.1785714285714164
+        "ci_2_5": 0.2723181590316276,
+        "ci_97_5": 6.577452555046338,
+        "point": 2.3783068783069297
       },
       "Prostate_adenocarcinoma": {
-        "ci_2_5": 1.3516594002845916,
-        "ci_97_5": 4.19046012522516,
-        "point": 2.493561737826468
+        "ci_2_5": -3.275585135679085,
+        "ci_97_5": -1.4612989877993265,
+        "point": -2.2429743325415927
       },
       "Rectum_adenocarcinoma": {
-        "ci_2_5": -6.973092117612901,
-        "ci_97_5": -0.17146132446014606,
-        "point": -3.687558356676007
+        "ci_2_5": -7.6514541836390695,
+        "ci_97_5": -1.2826174823280492,
+        "point": -4.539654009752034
       },
       "Sarcoma": {
-        "ci_2_5": -3.4265319782294257,
-        "ci_97_5": -0.7486264144807097,
-        "point": -2.0310873730529266
+        "ci_2_5": -3.6526448995165497,
+        "ci_97_5": -1.0054245649155702,
+        "point": -2.2518660852096275
       },
       "Skin_Cutaneous_Melanoma": {
-        "ci_2_5": -1.415476124781644,
-        "ci_97_5": 0.9637566976679179,
-        "point": -0.20700624266799394
+        "ci_2_5": -0.011876468151916333,
+        "ci_97_5": 2.1003615694032405,
+        "point": 1.0843820410405272
       },
       "Stomach_adenocarcinoma": {
-        "ci_2_5": -15.760946738144373,
-        "ci_97_5": -10.7189293895426,
-        "point": -13.180762084683636
+        "ci_2_5": -4.066173604660499,
+        "ci_97_5": -0.5803004254474536,
+        "point": -2.2915963303218163
       },
       "Testicular_Germ_Cell_Tumors": {
-        "ci_2_5": 1.2346207038795742,
-        "ci_97_5": 3.481384842587483,
-        "point": 2.189336841217994
+        "ci_2_5": 1.3236083662904554,
+        "ci_97_5": 4.054723150024888,
+        "point": 2.44195187165775
       },
       "Thymoma": {
-        "ci_2_5": -10.72326068574209,
-        "ci_97_5": -3.8224168249695483,
-        "point": -6.745852505721359
+        "ci_2_5": -14.768150651926288,
+        "ci_97_5": -5.89483344458239,
+        "point": -9.84606239783291
       },
       "Thyroid_carcinoma": {
-        "ci_2_5": 0.8602174250923593,
-        "ci_97_5": 2.2512001433348656,
-        "point": 1.4456689620292593
+        "ci_2_5": 0.5523990907828296,
+        "ci_97_5": 1.638197874465064,
+        "point": 0.9946934329286847
       },
       "Uterine_Carcinosarcoma": {
-        "ci_2_5": -0.5891744089561527,
-        "ci_97_5": 3.8675760867529307,
-        "point": 1.404781356987229
+        "ci_2_5": -0.9102946887073244,
+        "ci_97_5": 4.7118034506947355,
+        "point": 1.479127762215981
       },
       "Uterine_Corpus_Endometrial_Carcinoma": {
-        "ci_2_5": -4.3034424229077635,
-        "ci_97_5": -1.799806477027935,
-        "point": -3.0442955154771383
+        "ci_2_5": -2.574637224676634,
+        "ci_97_5": -0.6678291948977192,
+        "point": -1.6049676433276474
       },
       "Uveal_Melanoma": {
-        "ci_2_5": 1.676017126804582,
-        "ci_97_5": 6.125714161141458,
-        "point": 3.7930283224400654
+        "ci_2_5": 0.2172738569583391,
+        "ci_97_5": 2.9137668914586037,
+        "point": 1.4993191721133314
       }
     },
     "worst_r100": {
       "Adrenocortical_carcinoma": {
-        "ci_2_5": -30.136720995387872,
-        "ci_97_5": -18.572765190970923,
-        "point": -24.54332507390008
+        "ci_2_5": -28.733342887050622,
+        "ci_97_5": -17.220783038071183,
+        "point": -23.228197270039857
       },
       "Bladder_Urothelial_Carcinoma": {
-        "ci_2_5": -3.2529358820001586,
-        "ci_97_5": 1.749702194069028,
-        "point": -0.7251551945438877
+        "ci_2_5": -0.024719182428802177,
+        "ci_97_5": 4.024473094003913,
+        "point": 1.9851802277535953
       },
       "Brain_Lower_Grade_Glioma": {
-        "ci_2_5": 7.320166272931628,
-        "ci_97_5": 11.586120466190076,
-        "point": 9.315188245181446
+        "ci_2_5": -12.46562345446107,
+        "ci_97_5": -8.696044965533085,
+        "point": -10.566956337332314
       },
       "Breast_invasive_carcinoma": {
-        "ci_2_5": -18.944894501161468,
-        "ci_97_5": -15.183371085122563,
-        "point": -17.075480468567072
+        "ci_2_5": -16.213033037020804,
+        "ci_97_5": -13.154896029110196,
+        "point": -14.655623660023664
       },
       "Cervical_squamous_cell_carcinoma_and_endocervical_adenocarcinoma": {
-        "ci_2_5": -31.247387957940926,
-        "ci_97_5": -23.586523664384572,
-        "point": -27.418265769270658
+        "ci_2_5": -33.941139603762416,
+        "ci_97_5": -26.11591225351665,
+        "point": -29.987363056333653
       },
       "Colon_adenocarcinoma": {
-        "ci_2_5": 24.993594676495004,
-        "ci_97_5": 32.449893360557,
-        "point": 28.822374765318294
+        "ci_2_5": -42.40728506078104,
+        "ci_97_5": -34.72266077460103,
+        "point": -38.50006613756615
       },
       "Esophageal_carcinoma": {
-        "ci_2_5": -1.2484338699022277,
-        "ci_97_5": 4.685229352218263,
-        "point": 1.6200907576339993
+        "ci_2_5": -16.96327233721338,
+        "ci_97_5": -9.671034409156608,
+        "point": -13.35404681183228
       },
       "Glioblastoma_multiforme": {
-        "ci_2_5": -19.238503998850224,
-        "ci_97_5": -14.985524140676828,
-        "point": -17.098711556838097
+        "ci_2_5": 5.8137073634128855,
+        "ci_97_5": 9.325822672516024,
+        "point": 7.438770713395186
       },
       "Head_and_Neck_squamous_cell_carcinoma": {
-        "ci_2_5": -17.35186086918133,
-        "ci_97_5": -12.183430796233315,
-        "point": -14.677576514322197
+        "ci_2_5": -5.8190577153451395,
+        "ci_97_5": -2.6492252893424793,
+        "point": -4.2067046007419435
       },
       "Kidney_Chromophobe": {
-        "ci_2_5": -0.9570228802598965,
-        "ci_97_5": 3.1757656755903527,
-        "point": 1.0607371794871625
+        "ci_2_5": -0.29597111956591604,
+        "ci_97_5": 2.8581658461740664,
+        "point": 1.1860102089268452
       },
       "Kidney_renal_clear_cell_carcinoma": {
-        "ci_2_5": -3.387584557730653,
-        "ci_97_5": -1.4919696476652022,
-        "point": -2.305885326672154
+        "ci_2_5": -4.033297076223069,
+        "ci_97_5": -2.068009325049031,
+        "point": -2.899308842310859
       },
       "Kidney_renal_papillary_cell_carcinoma": {
-        "ci_2_5": 0.23437466087712303,
-        "ci_97_5": 2.733978775169157,
-        "point": 1.39884843931263
+        "ci_2_5": -1.2164409152239233,
+        "ci_97_5": 1.1396364658634313,
+        "point": -0.07788149350649576
       },
       "Liver_hepatocellular_carcinoma": {
-        "ci_2_5": 1.2231131977139675,
-        "ci_97_5": 3.7408727786300844,
-        "point": 2.2975383920505834
+        "ci_2_5": 0.9682075010740562,
+        "ci_97_5": 3.293765747514404,
+        "point": 1.9874661246612533
       },
       "Lung_adenocarcinoma": {
-        "ci_2_5": -22.45718095949473,
-        "ci_97_5": -17.854491481530083,
-        "point": -20.092383609961317
+        "ci_2_5": -22.52211314501624,
+        "ci_97_5": -18.1629261354996,
+        "point": -20.26923647332626
       },
       "Lung_squamous_cell_carcinoma": {
-        "ci_2_5": 20.354528862061848,
-        "ci_97_5": 24.164215945297776,
-        "point": 22.191224659055493
+        "ci_2_5": 19.241143448094114,
+        "ci_97_5": 23.019030349849256,
+        "point": 21.157879398953725
       },
       "Mesothelioma": {
-        "ci_2_5": -9.015205814623473,
-        "ci_97_5": -2.7866063250305757,
-        "point": -5.889312515129504
+        "ci_2_5": -3.120880489792467,
+        "ci_97_5": 1.1825386616673972,
+        "point": -0.8382266486841274
       },
       "Ovarian_serous_cystadenocarcinoma": {
-        "ci_2_5": -6.326578320769152,
-        "ci_97_5": -0.39232191035162467,
-        "point": -3.2345110792508933
+        "ci_2_5": -7.092202399228546,
+        "ci_97_5": 0.8162266951666092,
+        "point": -2.6525250139503385
       },
       "Pancreatic_adenocarcinoma": {
-        "ci_2_5": -16.93847852655586,
-        "ci_97_5": -10.65736277182566,
-        "point": -13.705962618965735
+        "ci_2_5": -7.694015767178497,
+        "ci_97_5": -3.266485966546289,
+        "point": -5.208486698773058
       },
       "Pheochromocytoma_and_Paraganglioma": {
-        "ci_2_5": -0.25511026332563347,
-        "ci_97_5": 1.2845875103071387,
-        "point": 0.2989417989417973
+        "ci_2_5": -0.11961751176696431,
+        "ci_97_5": 3.034561435152456,
+        "point": 1.030423280423335
       },
       "Prostate_adenocarcinoma": {
-        "ci_2_5": -1.2566763282423465,
-        "ci_97_5": -0.11212432866128055,
-        "point": -0.6393212760735878
+        "ci_2_5": -1.2996991521138106,
+        "ci_97_5": -0.06473989578215794,
+        "point": -0.5660405074521719
       },
       "Rectum_adenocarcinoma": {
-        "ci_2_5": -52.80705962180197,
-        "ci_97_5": -33.984075176863136,
-        "point": -44.2160684026697
+        "ci_2_5": 16.63464536611971,
+        "ci_97_5": 30.844871317421255,
+        "point": 23.110371062005036
       },
       "Sarcoma": {
-        "ci_2_5": -8.526228642281117,
-        "ci_97_5": -3.7844846401717347,
-        "point": -6.0140542648559006
+        "ci_2_5": -15.256226294666341,
+        "ci_97_5": -9.455893632100032,
+        "point": -12.259413301056398
       },
       "Skin_Cutaneous_Melanoma": {
-        "ci_2_5": 5.848221051452802,
-        "ci_97_5": 9.794125165544878,
-        "point": 7.692463148008521
+        "ci_2_5": 6.290964048006903,
+        "ci_97_5": 10.909412263550234,
+        "point": 8.491844031059728
       },
       "Stomach_adenocarcinoma": {
-        "ci_2_5": 6.0373527012193815,
-        "ci_97_5": 11.544366230833813,
-        "point": 8.62809344794639
+        "ci_2_5": 11.246622583318159,
+        "ci_97_5": 17.10313011877511,
+        "point": 13.957269926877764
       },
       "Testicular_Germ_Cell_Tumors": {
-        "ci_2_5": -4.554972673117174,
-        "ci_97_5": -0.6488640863620018,
-        "point": -2.406219144644382
+        "ci_2_5": -5.093114183477243,
+        "ci_97_5": -1.436288033412663,
+        "point": -3.0865615539144926
       },
       "Thymoma": {
-        "ci_2_5": -1.464371464079989,
-        "ci_97_5": 1.3582699765463764,
-        "point": -0.20618275652701357
+        "ci_2_5": -0.9009130860789686,
+        "ci_97_5": 2.011273277239325,
+        "point": 0.34893984400541456
       },
       "Thyroid_carcinoma": {
-        "ci_2_5": -0.4750322703088319,
-        "ci_97_5": 0.21969276121658207,
-        "point": -0.1371420790538309
+        "ci_2_5": -0.7537256502061467,
+        "ci_97_5": -0.15612705314988407,
+        "point": -0.411751089324639
       },
       "Uterine_Carcinosarcoma": {
-        "ci_2_5": 5.495869656094376,
-        "ci_97_5": 15.375439403159135,
-        "point": 9.875213974478655
+        "ci_2_5": 7.255524672931931,
+        "ci_97_5": 18.341863434427232,
+        "point": 12.304485683162127
       },
       "Uterine_Corpus_Endometrial_Carcinoma": {
-        "ci_2_5": -16.490761970351514,
-        "ci_97_5": -12.18246165832479,
-        "point": -14.306238908818884
+        "ci_2_5": -17.22060526611958,
+        "ci_97_5": -12.602374547859219,
+        "point": -14.845472318232055
       },
       "Uveal_Melanoma": {
-        "ci_2_5": -6.548537351063613,
-        "ci_97_5": -0.9821823993083401,
-        "point": -3.526824618736356
+        "ci_2_5": -8.212900508992655,
+        "ci_97_5": -2.5003073587893954,
+        "point": -5.105255991285389
       }
     }
   },
   "random_orders": {
     "d": [
-      2.8662902476176555,
-      1.3968439753903397,
-      1.9789516492949275,
-      2.6139069250460523,
-      2.992307333336612,
-      3.740822190713615,
-      2.650388923165835,
-      4.407929087765794,
-      2.1396097522952573,
-      2.5583864701032866,
-      3.414326370128407,
-      2.4867241097375654,
-      2.8940667299797695,
-      3.376382002393399,
-      3.390664477239227,
-      2.055457443376312,
-      3.4905833456373614,
-      2.5955413777589342,
-      1.7072145217237704,
-      2.6547259517917183,
-      2.938138077318172,
-      3.6830235808049707,
-      2.5712944782149663,
-      2.569359717505179,
-      2.8412087404943094,
-      3.1246680319735276,
-      1.847683708973122,
-      2.6735818780280027,
-      2.287922286693515,
-      2.817636655229663
+      3.3265380230293715,
+      3.505220549907108,
+      2.5996022294644376,
+      3.419310962696258,
+      2.401935309292085,
+      3.004754122371324,
+      1.8259552680897855,
+      4.091332450733859,
+      2.529549164317359,
+      2.8563751608579935,
+      3.1977275726071497,
+      2.0869129660286347,
+      2.5926515857805867,
+      2.9196227514181032,
+      2.9217849128044833,
+      2.3636358989522392,
+      2.8034498014222606,
+      3.7623881436882414,
+      2.0752094973382356,
+      2.820297457943269,
+      3.2269527745067705,
+      2.401425111361533,
+      1.3714265647722073,
+      3.1558314480193985,
+      3.198308040649664,
+      3.018027129651145,
+      1.8518106768710396,
+      1.9412009774614205,
+      3.2880276499618333,
+      1.3485319239647424
     ],
     "s": [
-      588.257094248042,
-      607.053192127042,
-      475.0778641243494,
-      611.4386440869006,
-      611.715299042412,
-      669.7263569563589,
-      657.4502374194992,
-      647.9166334439547,
-      530.3901458785674,
-      622.7665172346826,
-      770.9329496747145,
-      577.1765580441347,
-      566.1377162000749,
-      599.9039621223923,
-      662.454001412447,
-      512.0714304818839,
-      537.2384212434777,
-      624.5811632013125,
-      591.2398360576551,
-      602.3108245449396,
-      730.4938925081367,
-      700.8745795584355,
-      475.6869091231659,
-      501.8986546441571,
-      635.0503347900933,
-      657.5344051323639,
-      582.3791084949647,
-      555.6651472237553,
-      692.1584399620056,
-      519.3550290839875
+      567.7200322793569,
+      580.2280175249813,
+      448.0389496133499,
+      588.43568831783,
+      589.2959967247851,
+      649.29117755283,
+      634.776181477735,
+      616.9822292311653,
+      515.2734759915297,
+      607.4926827586609,
+      739.0645649306236,
+      567.8944310274994,
+      543.0266907983594,
+      590.4499542978431,
+      651.3908514291861,
+      498.05606711007323,
+      530.768676379492,
+      627.9245233119696,
+      574.1407743989757,
+      578.7251653512168,
+      702.2817108379091,
+      680.8888923387456,
+      466.04951529490233,
+      469.7174653438617,
+      625.6692989375928,
+      628.9242210976961,
+      570.5316051396832,
+      545.9232384817915,
+      673.5183651270436,
+      493.79057131559625
     ]
   },
   "score": {
-    "easy": 452.8690517579029,
-    "flip": 763.0163445369164,
-    "hard": 349.77860501742964,
-    "mild": 204.32159466735467,
-    "worst": 898.382737510529
+    "easy": 418.8734565766623,
+    "flip": 745.6286667865963,
+    "hard": 344.67990941658184,
+    "mild": 204.66568014455657,
+    "worst": 876.8516849666103
   },
   "spearman_score_vs_damage": {
     "n": 34,
-    "spearman_p": 8.869738547289192e-05,
-    "spearman_r": 0.6210847975553857
+    "spearman_p": 0.00018145825969415072,
+    "spearman_r": 0.5990832696715049
   }
 }
