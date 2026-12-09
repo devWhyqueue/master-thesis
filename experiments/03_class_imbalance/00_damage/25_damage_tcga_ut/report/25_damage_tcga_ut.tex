@@ -8,7 +8,7 @@
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \title{Class Imbalance in Histopathology:\\Prevalence Alone Costs Little Accuracy on TCGA-UT}
 \author{Yannik Queisler}
-\date{September 21, 2026}
+\date{December 9, 2026}
 
 \begin{document}
 \raggedbottom
@@ -17,7 +17,7 @@
 \setlength{\emergencystretch}{2em}
 \maketitle
 \begin{abstract}
-\noindent In a long-tailed training set, the rare classes usually receive both a smaller share of the patches and fewer patients. This report isolates the first factor, class prevalence, at fixed patient support. On TCGA-UT, a multinomial logistic classifier on frozen Virchow2 features is trained on the same twenty patients per cancer type and the same total of 19,200 patches in every arm; only the share of the budget that each of the 30 classes receives changes, following an exponential long-tail profile with imbalance ratio $\rho$ from 1 to 100 and a random class order per draw. A further arm uses the classes' native training shares, which realize $\rho=18.1$. Balanced accuracy degrades slowly and with increasing speed: it falls by 0.57 percentage points at $\rho=10$ (95\% interval: 0.30 to 0.84), by 0.996 points at $\rho=20$ (0.66 to 1.34), just short of the one-point threshold, by 1.80 points at $\rho=50$ (1.41 to 2.19), the first ratio that meets it, and by 2.76 points at $\rho=100$ (2.34 to 3.20). The loss per doubling of $\rho$ is 0.17 points up to $\rho=10$ and 0.65 points beyond. Damage concentrates on the tail third of the classes, whose recall drops by 11.5 points at $\rho=100$ while the head third gains 5.3. The native allocation costs 1.17 points (0.84 to 1.47) and lies on the ratio curve at its realized ratio. Probability quality deteriorates much more than accuracy: at $\rho=100$ the expected calibration error rises from 5.5 to 18.6 points. A single validation temperature removes 95 percent of that increase and 77 percent of the increase in macro negative log-likelihood. On TCGA-UT, prevalence at fixed patient support is therefore a moderate source of discrimination loss, and its calibration damage is mostly a matter of scale.
+\noindent In a long-tailed training set, the rare classes usually receive both a smaller share of the patches and fewer patients. This report isolates the first factor, class prevalence, at fixed patient support. On TCGA-UT, a multinomial logistic classifier on frozen Virchow2 features is trained on the same thirty patients per cancer type and the same total of 32,400 patches in every arm; only the share of the budget that each of the 30 classes receives changes, following an exponential long-tail profile with imbalance ratio $\rho$ from 1 to 100 and a random class order per draw. A further arm uses the classes' native training shares, which realize $\rho=18.2$. Balanced accuracy degrades slowly and with increasing speed: from a balanced level of 73.90 percent it falls by 0.62 percentage points at $\rho=10$ (95\% interval: 0.41 to 0.83), by 1.03 points at $\rho=20$ (0.76 to 1.31), the first ratio that meets the one-point threshold, by 1.81 points at $\rho=50$ (1.48 to 2.12), and by 2.73 points at $\rho=100$ (2.34 to 3.11). The loss per doubling of $\rho$ is 0.18 points up to $\rho=10$ and 0.63 points beyond. Damage concentrates on the tail third of the classes, whose recall drops by 11.5 points at $\rho=100$ while the head third gains 5.4. The native allocation costs 0.93 points (0.62 to 1.24), just below the threshold, and lies on the ratio curve at its realized ratio. Probability quality deteriorates much more than accuracy: at $\rho=100$ the expected calibration error rises from 5.5 to 16.9 points. A single validation temperature removes 96 percent of that increase and 76 percent of the increase in macro negative log-likelihood. On TCGA-UT, prevalence at fixed patient support is therefore a moderate source of discrimination loss, and its calibration damage is mostly a matter of scale.
 \end{abstract}
 
 \section{Motivation}
@@ -28,16 +28,16 @@ This report begins a set of small studies that separate the deprivations of the 
 
 \section{Design}
 \label{sec:design}
-The study uses the 30 TCGA-UT cancer types with frozen 2,560-dimensional Virchow2 features \citep{zimmermann2024virchow2}, the three fixed patient-disjoint splits of the benchmark, and ten draws per split. Validation and test partitions keep their natural class distribution. In each draw, twenty patients per class are sampled from those with at least $D=160$ training patches, and the same patients enter every arm of the draw. Each patient's patches follow one fixed round-robin order over slides, and an arm that assigns $m$ patches to a patient takes the first $m$ of them. Arms of the same draw therefore differ only in how deep into each patient's ordering they read, and a class's smaller allocation is always contained in its larger one.
+The study uses the 30 TCGA-UT cancer types with frozen 2,560-dimensional Virchow2 features \citep{zimmermann2024virchow2}, the three fixed patient-disjoint splits of the benchmark, and ten draws per split. Validation and test partitions keep their natural class distribution. In each draw, $P=30$ patients per class are sampled from those with at least $D=160$ training patches, and the same patients enter every arm of the draw. The depth $D$ is the per-patient need of the head class at $\rho=100$, so every eligible patient can supply the largest allocation of the grid. Thirty patients and 36 patches per patient in the balanced arm are the largest values for which every class has enough eligible patients and the tail class still receives at least one patch per patient at $\rho=100$. For the smallest class, thirty patients are its whole eligible pool, so every draw uses the same patients for that class. Each patient's patches follow one fixed round-robin order over slides, and an arm that assigns $m$ patches to a patient takes the first $m$ of them. Arms of the same draw therefore differ only in how deep into each patient's ordering they read, and a class's smaller allocation is always contained in its larger one.
 
-Every arm trains on the same total budget $T=K\cdot G\cdot 32=19{,}200$ patches for $K=30$ classes and $G=20$ patients, which is 32 patches per patient in the balanced arm. A ratio arm with imbalance ratio $\rho$ assigns the class at rank $k\in\{0,\dots,K-1\}$ the count
+Every arm trains on the same total budget $T=K\cdot P\cdot 36=32{,}400$ patches for $K=30$ classes, which is 1,080 patches per class and 36 per patient in the balanced arm. A ratio arm with imbalance ratio $\rho$ assigns the class at rank $k\in\{0,\dots,K-1\}$ the count
 \begin{equation}
   N_k = N_0\,\rho^{-k/(K-1)},
   \label{eq:profile}
 \end{equation}
-\noindent with $N_0$ chosen so that the counts sum to $T$, rounded to integers that keep the sum, at least one patch per patient, and at most $D$ per patient. This exponential profile is the allocator of the benchmark \citep{queisler2026benchmarkProtocol}. It moves the class prior and the tail support together: at $\rho=100$ the head class receives 2,843 patches, about 142 per patient, and the tail class 28, between one and two per patient. The assignment of classes to ranks is a random permutation drawn per split and draw, so each cancer type visits head, body, and tail across the 30 draws, and class difficulty averages out of the curve. Within a class, the count is spread as evenly as possible over its twenty patients.
+\noindent with $N_0$ chosen so that the counts sum to $T$, rounded to integers that keep the sum, at least one patch per patient, and at most $D$ per patient. This exponential profile is the allocator of the benchmark \citep{queisler2026benchmarkProtocol}. It moves the class prior and the tail support together: at $\rho=100$ the head class receives 4,798 patches, about 160 per patient, and the tail class 48, between one and two per patient. The assignment of classes to ranks is a random permutation drawn per split and draw, so each cancer type visits head, body, and tail across the 30 draws, and class difficulty averages out of the curve. Within a class, the count is spread as evenly as possible over its thirty patients.
 
-The native arm N gives each class its share of all training patches of the split, scaled to $T$, in the classes' own order and with the same twenty patients. Its counts range from about 95 to about 1,700 patches per class, and its realized ratio, the largest over the smallest class count, averages 18.1 over the 30 draws. Table~\ref{tab:arms} lists the arms, and Figure~\ref{fig:distribution} shows every realized class distribution.
+The native arm N gives each class its share of all training patches of the split, scaled to $T$, in the classes' own order and with the same thirty patients. Its counts range from about 160 to about 2,900 patches per class, and its realized ratio, the largest over the smallest class count, averages 18.2 over the 30 draws. Table~\ref{tab:arms} lists the arms, and Figure~\ref{fig:distribution} shows every realized class distribution.
 
 \begin{table}[htbp]
 \centering
@@ -46,24 +46,24 @@ The native arm N gives each class its share of all training patches of the split
 \toprule
 Arm & Realized $\rho$ & Head class & Tail class & Tail per patient \\
 \midrule
-r1 & 1.0 & 640 & 640 & 32 \\
-r2 & 2.0 & 886 & 443 & 22.1 \\
-r5 & 5.0 & 1,278 & 256 & 12.8 \\
-r10 & 10.0 & 1,615 & 161 & 8.1 \\
-r20 & 19.9 & 1,973 & 99 & 5.0 \\
-r50 & 50.3 & 2,466 & 49 & 2.5 \\
-r100 & 101.5 & 2,843 & 28 & 1.4 \\
-N & 18.1 & $\approx$1,700 & $\approx$95 & $\approx$4.8 \\
+r1 & 1.0 & 1,080 & 1,080 & 36 \\
+r2 & 2.0 & 1,495 & 748 & 24.9 \\
+r5 & 5.0 & 2,157 & 431 & 14.4 \\
+r10 & 10.0 & 2,725 & 272 & 9.1 \\
+r20 & 19.9 & 3,330 & 167 & 5.6 \\
+r50 & 50.1 & 4,161 & 83 & 2.8 \\
+r100 & 100.0 & 4,798 & 48 & 1.6 \\
+N & 18.2 & $\approx$2,890 & $\approx$159 & $\approx$5.3 \\
 \bottomrule
 \end{tabular}
-\caption{All arms train on the same twenty patients per class and the same 19,200 patches; only the per-class share changes. Head and tail are the largest and smallest class counts in patches. The realized ratio is averaged over 30 split-draw pairs and departs from the nominal ratio only through integer rounding. The native arm N uses the training split's own class shares, so its extreme counts vary slightly between splits.}
+\caption{All arms train on the same thirty patients per class and the same 32,400 patches; only the per-class share changes. Head and tail are the largest and smallest class counts in patches. The realized ratio is averaged over 30 split-draw pairs and departs from the nominal ratio only through integer rounding. The native arm N uses the training split's own class shares, so its extreme counts vary slightly between splits.}
 \label{tab:arms}
 \end{table}
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.6\textwidth]{class_distribution.pdf}
-\caption{The ratio arms tilt one fixed budget around the middle classes, and the native allocation follows no single exponential profile. Training patches per class, sorted from the largest to the smallest class, on a logarithmic axis, so an exponential profile is a straight line. Blue lines are the ratio arms, from light ($\rho=1$) to dark ($\rho=100$); their sorted counts are identical in every draw. The red dashed line is the native arm, averaged over the 30 split-draw pairs, with the shaded band spanning the smallest and largest count at each rank. All arms sum to 19,200 patches.}
+\caption{The ratio arms tilt one fixed budget around the middle classes, and the native allocation follows no single exponential profile. Training patches per class, sorted from the largest to the smallest class, on a logarithmic axis, so an exponential profile is a straight line. Blue lines are the ratio arms, from light ($\rho=1$) to dark ($\rho=100$); their sorted counts are identical in every draw. The red dashed line is the native arm, averaged over the 30 split-draw pairs, with the shaded band spanning the smallest and largest count at each rank. All arms sum to 32,400 patches.}
 \label{fig:distribution}
 \end{figure}
 
