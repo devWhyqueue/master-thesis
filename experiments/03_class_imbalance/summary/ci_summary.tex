@@ -25,46 +25,46 @@
 % Realized training class counts, sorted head to tail (exp-02 allocator; N = native shares of split 0, draw 0).
 \pgfplotstableread{
 rank r1 r2 r5 r10 r20 r50 r100 N
-1 640 886 1278 1615 1973 2466 2843 1746
-2 640 865 1209 1491 1780 2155 2426 1684
-3 640 845 1144 1378 1605 1883 2070 1675
-4 640 825 1082 1272 1448 1645 1766 1206
-5 640 805 1024 1175 1305 1438 1506 1182
-6 640 786 969 1086 1177 1256 1285 897
-7 640 768 916 1003 1062 1098 1097 894
-8 640 750 867 926 958 959 936 841
-9 640 732 820 856 864 838 798 836
-10 640 715 776 790 779 732 681 807
-11 640 698 734 730 702 640 581 708
-12 640 681 694 674 634 559 496 703
-13 640 665 657 623 571 489 423 702
-14 640 649 621 575 515 427 361 665
-15 640 634 588 531 465 373 308 605
-16 640 619 556 491 419 326 263 596
-17 640 604 526 453 378 285 224 472
-18 640 590 498 419 341 249 191 445
-19 640 576 471 387 307 217 163 422
-20 640 563 445 357 277 190 139 337
-21 640 549 421 330 250 166 119 290
-22 640 536 399 305 226 145 101 247
-23 640 524 377 281 203 127 86 234
-24 640 511 357 260 183 111 74 179
-25 640 499 338 240 165 97 63 176
-26 640 487 319 222 149 85 54 161
-27 640 476 302 205 135 74 46 145
-28 640 465 286 189 121 65 39 130
-29 640 454 270 175 109 56 33 119
-30 640 443 256 161 99 49 28 96
+1 1080 1495 2157 2725 3330 4161 4798 2946
+2 1080 1460 2041 2517 3003 3636 4094 2841
+3 1080 1425 1931 2325 2708 3177 3493 2826
+4 1080 1392 1826 2147 2443 2776 2980 2034
+5 1080 1359 1728 1983 2203 2426 2542 1994
+6 1080 1327 1635 1832 1987 2120 2169 1515
+7 1080 1295 1546 1692 1792 1852 1851 1509
+8 1080 1265 1463 1563 1616 1619 1579 1419
+9 1080 1235 1384 1444 1457 1414 1347 1411
+10 1080 1206 1309 1333 1314 1236 1149 1362
+11 1080 1177 1238 1232 1185 1080 980 1195
+12 1080 1149 1172 1138 1069 944 837 1187
+13 1080 1122 1108 1051 964 825 714 1185
+14 1080 1096 1049 971 869 721 609 1122
+15 1080 1070 992 896 784 630 519 1021
+16 1080 1045 938 828 707 550 443 1006
+17 1080 1020 888 765 638 481 378 796
+18 1080 996 840 706 575 420 323 752
+19 1080 972 794 653 519 367 275 712
+20 1080 949 752 603 468 321 235 570
+21 1080 927 711 557 422 280 200 489
+22 1080 905 673 514 380 245 171 417
+23 1080 884 636 475 343 214 146 395
+24 1080 863 602 439 309 187 124 302
+25 1080 842 569 405 279 163 106 296
+26 1080 823 539 374 252 143 91 271
+27 1080 803 510 346 227 125 77 245
+28 1080 784 482 319 205 109 66 220
+29 1080 766 456 295 185 95 56 201
+30 1080 748 431 272 167 83 48 161
 }\tcgacounts
 \pgfplotstableread{
 rank r1 r2 r5 r10 r20 r50 r100 N
-1 320 441 622 766 908 1084 1206 678
-2 320 392 476 522 551 565 560 556
-3 320 350 364 356 335 294 260 459
-4 320 312 278 242 203 153 120 176
-5 320 278 213 165 123 80 56 129
-6 320 247 163 112 75 42 26 127
-7 320 220 124 77 45 22 12 115
+1 459 632 892 1099 1302 1555 1730 973
+2 459 563 683 749 791 810 803 798
+3 459 502 522 510 480 422 373 657
+4 459 447 399 347 291 220 173 252
+5 459 398 305 237 177 115 80 186
+6 459 355 233 161 107 60 37 182
+7 459 316 179 110 65 31 17 165
 }\bracscounts
 
 \newcommand{\countlines}[1]{%
@@ -85,9 +85,9 @@ Histopathology datasets are long-tailed almost by construction. Common cancers a
 Three questions guide this work. How much do discrimination and calibration degrade as the training class distribution becomes more skewed (Section~\ref{sec:effects})? What causes this damage, and why are some classes and tasks more vulnerable than others (Section~\ref{sec:cause})? How much of the damage can mitigation methods recover (Section~\ref{sec:mitigation})?
 
 \section{Setup}
-Multinomial logistic regression on Virchow2 patch features \citep{zimmermann2024virchow2} addresses two tasks: TCGA-UT, 30 cancer types \citep{komura2022universalEncoding}, and BRACS, 7 breast-lesion subtypes from normal tissue to invasive carcinoma \citep{brancati2022bracs}. Allocation conditions use the same patients per class (20 on TCGA-UT, 10 on BRACS) and total patch budget; only class shares change. An exponential profile sets the largest-to-smallest class ratio $\rho$ from 1 to 100 (Figure~\ref{fig:dist}). Class-to-rank assignment is randomized over 30 draws (3 splits $\times$ 10 draws); a native condition preserves each dataset's class shares. The outcome is \emph{damage}, $\Delta(\rho)=\mathrm{BA}(1)-\mathrm{BA}(\rho)$: the loss in test patient-macro balanced accuracy (BA) relative to the balanced condition, with paired bootstrap 95\% intervals. Damage counts as material from 1 percentage point (pp).
+Multinomial logistic regression on Virchow2 patch features \citep{zimmermann2024virchow2} addresses two tasks: TCGA-UT, 30 cancer types \citep{komura2022universalEncoding}, and BRACS, 7 breast-lesion subtypes from normal tissue to invasive carcinoma \citep{brancati2022bracs}. Allocation conditions use the same patients per class (30 on TCGA-UT, 17 on BRACS) and total patch budget; only class shares change. An exponential profile sets the largest-to-smallest class ratio $\rho$ from 1 to 100 (Figure~\ref{fig:dist}). Class-to-rank assignment is randomized over 30 draws (3 splits $\times$ 10 draws); a native condition preserves each dataset's class shares. The outcome is \emph{damage}, $\Delta(\rho)=\mathrm{BA}(1)-\mathrm{BA}(\rho)$: the loss in test patient-macro balanced accuracy (BA) relative to the balanced condition, with paired bootstrap 95\% intervals. Damage counts as material from 1 percentage point (pp).
 
-The encoder stays frozen when measuring damage and its causes. Mitigation methods that adapt the encoder fine-tune it through low-rank adaptation (LoRA) \citep{hu2022lora}. To rule out dependence on one encoder, the conditions at $\rho=10$ and $\rho=100$ are repeated on the same patients and patches with UNI2-h, the successor of UNI \citep{mahmoodlab2025uniRepo}.
+The encoder stays frozen when measuring damage and its causes. Mitigation methods that adapt the encoder fine-tune it through low-rank adaptation (LoRA) \citep{hu2022lora}. To check dependence on one encoder, an earlier, smaller design (20 TCGA-UT and 10 BRACS patients per class, 32 patches each) repeated the conditions at $\rho=10$ and $\rho=100$ and the mitigation experiments on the same patients and patches with UNI2-h, the successor of UNI \citep{mahmoodlab2025uniRepo}. These encoder comparisons were not refitted on the present training sets; the text marks their results as such.
 
 \begin{figure}[!htb]
 \centering
@@ -97,15 +97,15 @@ The encoder stays frozen when measuring damage and its causes. Mitigation method
   ymin=0,scaled y ticks=false,
   tick label style={font=\scriptsize},label style={font=\small},title style={font=\small},
   enlarge x limits=0.03]
-\nextgroupplot[title={(a) TCGA-UT (30 classes, $T=19{,}200$)},ylabel={Training patches},xmin=1,xmax=30,
+\nextgroupplot[title={(a) TCGA-UT (30 classes, $T=32{,}400$)},ylabel={Training patches},xmin=1,xmax=30,
   legend style={font=\scriptsize,at={(0.98,0.97)},anchor=north east,draw=none,fill=none},
   legend cell align=left]
 \countlines{\tcgacounts}
-\legend{balanced ($\rho=1$),native ($\rho=18.1$),$\rho=100$}
-\nextgroupplot[title={(b) BRACS (7 classes, $T=2{,}240$)},xmin=1,xmax=7,xtick={1,...,7},
+\legend{balanced ($\rho=1$),native ($\rho=18.2$),$\rho=100$}
+\nextgroupplot[title={(b) BRACS (7 classes, $T=3{,}213$)},xmin=1,xmax=7,xtick={1,...,7},
   legend style={font=\scriptsize,at={(0.98,0.97)},anchor=north east,draw=none,fill=none},legend cell align=left]
 \countlines{\bracscounts}
-\legend{balanced ($\rho=1$),native ($\rho=6.7$),$\rho=100$}
+\legend{balanced ($\rho=1$),native ($\rho=6.6$),$\rho=100$}
 \end{groupplot}
 \end{tikzpicture}
 \caption{Training class distributions sorted from head to tail: balanced, native shares of one split, and $\rho=100$. The tested ratios are $\rho\in\{1,2,5,10,20,50,100\}$; intermediate profiles lie between balanced and $\rho=100$. Class-to-rank assignment is randomized per draw. $T$: total training patch budget.}
@@ -114,34 +114,34 @@ The encoder stays frozen when measuring damage and its causes. Mitigation method
 
 \section{Effects of class imbalance}
 \label{sec:effects}
-Balanced accuracy in the balanced condition reaches 72.1\% on TCGA-UT and 39.6\% on BRACS. Published evaluations show the same broad gap: region-of-interest (ROI)-level benchmarks report 59.5--67.5\% for UNI, Virchow2, and UNI2-h on the 32-class TCGA-UT task \citep{mahmoodlab2025uniRepo}, while slide-level linear probes score 31.8--48.1\% on BRACS \citep{vaidya2025threads}. TCGA-UT spans cancer types across organs, while BRACS separates breast lesions with similar morphology, such as atypical ductal hyperplasia (ADH) and ductal carcinoma in situ (DCIS) \citep{brancati2022bracs}. These evaluations make the gap plausible, though their training budgets and evaluation units differ. This study computes patient-macro balanced accuracy from patch predictions.
+Balanced accuracy in the balanced condition reaches 73.9\% on TCGA-UT and 42.5\% on BRACS. Published evaluations show the same broad gap: region-of-interest (ROI)-level benchmarks report 59.5--67.5\% for UNI, Virchow2, and UNI2-h on the 32-class TCGA-UT task \citep{mahmoodlab2025uniRepo}, while slide-level linear probes score 31.8--48.1\% on BRACS \citep{vaidya2025threads}. TCGA-UT spans cancer types across organs, while BRACS separates breast lesions with similar morphology, such as atypical ductal hyperplasia (ADH) and ductal carcinoma in situ (DCIS) \citep{brancati2022bracs}. These evaluations make the gap plausible, though their training budgets and evaluation units differ. This study computes patient-macro balanced accuracy from patch predictions.
 
-Imbalance damage differs strongly between the two tasks (Figure~\ref{fig:damage}a). On TCGA-UT, damage is small but accelerates as $\rho$ increases: 0.57 pp [0.30, 0.84] at $\rho=10$, reaching the 1-pp threshold at $\rho=20$ (1.01 pp [0.67, 1.36]) and 2.91 pp [2.48, 3.34] at $\rho=100$. On BRACS, damage appears at $\rho=2$ and grows steadily by about 1.15 pp per doubling of $\rho$: 1.15 pp [0.14, 2.35] at $\rho=2$, 4.02 pp [2.50, 5.66] at $\rho=10$, and 7.65 pp [5.77, 9.78] at $\rho=100$, a fifth of the balanced accuracy. The native allocations lie on their respective curves (1.18 pp [0.85, 1.48] on TCGA-UT and 4.05 pp [2.69, 5.57] on BRACS). Aggregate damage hides a large shift in recall from tail to head. At $\rho=100$, the TCGA-UT tail third loses 11.8 pp while the head gains 5.4 pp; on BRACS, the two tail classes drop from 38.7\% to 7.3\% recall.
+Imbalance damage differs strongly between the two tasks (Figure~\ref{fig:damage}a). On TCGA-UT, damage is small but accelerates as $\rho$ increases: 0.62 pp [0.41, 0.83] at $\rho=10$, reaching the 1-pp threshold at $\rho=20$ (1.03 pp [0.76, 1.31]) and 2.73 pp [2.34, 3.11] at $\rho=100$. On BRACS, damage becomes material at $\rho=5$ and grows steadily by about 1.45 pp per doubling of $\rho$: 2.43 pp [1.06, 3.92] at $\rho=5$, 4.05 pp [2.59, 5.70] at $\rho=10$, and 8.91 pp [7.13, 10.71] at $\rho=100$, a fifth of the balanced accuracy. At $\rho=2$, BRACS recall already moves from tail to head, but the shifts cancel in balanced accuracy (0.14 pp [$-0.87$, 1.21]). The native allocations lie on their respective curves. On TCGA-UT, native class shares cost 0.93 pp [0.62, 1.24], just below the threshold; on BRACS, they cost 4.15 pp [2.72, 5.75]. Aggregate damage hides a large shift in recall from tail to head. At $\rho=100$, the TCGA-UT tail third loses 11.5 pp while the head gains 5.4 pp; on BRACS, the two tail classes drop from 39.7\% to 6.7\% recall.
 
-Calibration deteriorates far more than accuracy (Figure~\ref{fig:damage}b). Expected calibration error (ECE), the average gap between the model's confidence and its accuracy, rises from 5.5 to 17.8 pp on TCGA-UT and from 12.3 to 35.7 pp on BRACS at $\rho=100$: the model becomes overconfident, but uniformly so. Temperature scaling divides all logits by one scalar fitted on validation data \citep{guo2017calibration}. This global confidence correction removes 92--96\% of the increase.
+Calibration deteriorates far more than accuracy (Figure~\ref{fig:damage}b). Expected calibration error (ECE), the average gap between the model's confidence and its accuracy, rises from 5.5 to 16.9 pp on TCGA-UT and from 11.5 to 30.5 pp on BRACS at $\rho=100$: the model becomes overconfident, but uniformly so. Temperature scaling divides all logits by one scalar fitted on validation data \citep{guo2017calibration}. This global confidence correction removes 88--96\% of the increase.
 
-Replacing Virchow2 with UNI2-h changes the damage little. On TCGA-UT, UNI2-h's balanced baseline is 1.78 pp higher, and its damage at $\rho=100$ is 0.86 pp lower (97.5\% interval 0.40 to 1.33): a resolved difference, but below the 1-pp threshold. On BRACS, the difference is unresolved, and tail-class recall falls to about 9\% with both encoders.
+In the earlier, smaller design, replacing Virchow2 with UNI2-h changed the damage little. On TCGA-UT, UNI2-h's balanced baseline was 1.78 pp higher, and its damage at $\rho=100$ was 0.86 pp lower (97.5\% interval 0.40 to 1.33): a resolved difference, but below the 1-pp threshold. On BRACS, the difference was unresolved, and tail-class recall fell to about 9\% with both encoders.
 
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}
 \begin{axis}[name=curve,title={(a) Accuracy damage},title style={font=\small},width=0.47\textwidth,height=5cm,xmode=log,log basis x=10,
   xtick={1,2,5,10,20,50,100},xticklabels={1,2,5,10,20,50,100},
-  xlabel={Imbalance ratio $\rho$},ylabel={Damage $\Delta$ (pp)},ymin=-0.3,ymax=10,
+  xlabel={Imbalance ratio $\rho$},ylabel={Damage $\Delta$ (pp)},ymin=-1,ymax=11.5,
   tick label style={font=\scriptsize},label style={font=\small},
   legend style={font=\scriptsize,at={(0.03,0.97)},anchor=north west,draw=none,fill=none},legend cell align=left]
-\addplot[name path=tu,draw=none,forget plot] coordinates {(1,0)(2,0.21)(5,0.60)(10,0.84)(20,1.36)(50,2.24)(100,3.34)};
-\addplot[name path=tl,draw=none,forget plot] coordinates {(1,0)(2,0.01)(5,0.14)(10,0.30)(20,0.67)(50,1.47)(100,2.48)};
+\addplot[name path=tu,draw=none,forget plot] coordinates {(1,0)(2,0.17)(5,0.42)(10,0.83)(20,1.31)(50,2.12)(100,3.11)};
+\addplot[name path=tl,draw=none,forget plot] coordinates {(1,0)(2,-0.04)(5,0.08)(10,0.41)(20,0.76)(50,1.48)(100,2.34)};
 \addplot[tcga,fill opacity=0.2,forget plot] fill between[of=tu and tl];
-\addplot[name path=bu,draw=none,forget plot] coordinates {(1,0)(2,2.35)(5,4.66)(10,5.66)(20,6.87)(50,8.65)(100,9.78)};
-\addplot[name path=bl,draw=none,forget plot] coordinates {(1,0)(2,0.14)(5,1.72)(10,2.50)(20,3.32)(50,4.76)(100,5.77)};
+\addplot[name path=bu,draw=none,forget plot] coordinates {(1,0)(2,1.21)(5,3.92)(10,5.69)(20,7.44)(50,9.59)(100,10.71)};
+\addplot[name path=bl,draw=none,forget plot] coordinates {(1,0)(2,-0.87)(5,1.06)(10,2.59)(20,3.99)(50,6.05)(100,7.13)};
 \addplot[bracs,fill opacity=0.2,forget plot] fill between[of=bu and bl];
-\addplot[bracs,thick,mark=*,mark size=1.3pt] coordinates {(1,0)(2,1.15)(5,3.12)(10,4.02)(20,5.04)(50,6.63)(100,7.65)};
+\addplot[bracs,thick,mark=*,mark size=1.3pt] coordinates {(1,0)(2,0.14)(5,2.43)(10,4.05)(20,5.70)(50,7.76)(100,8.91)};
 \addlegendentry{BRACS}
-\addplot[tcga,thick,mark=*,mark size=1.3pt] coordinates {(1,0)(2,0.11)(5,0.37)(10,0.57)(20,1.01)(50,1.85)(100,2.91)};
+\addplot[tcga,thick,mark=*,mark size=1.3pt] coordinates {(1,0)(2,0.07)(5,0.26)(10,0.62)(20,1.03)(50,1.81)(100,2.73)};
 \addlegendentry{TCGA-UT}
 \addplot[only marks,mark=diamond*,mark size=2.6pt,black,error bars/.cd,y dir=both,y explicit]
-  coordinates {(18.1,1.18) +- (0,0.32) (6.7,4.05) +- (0,1.45)};
+  coordinates {(18.2,0.93) -= (0,0.31) += (0,0.31) (6.6,4.15) -= (0,1.43) += (0,1.59)};
 \addlegendentry{native}
 \draw[densely dotted,gray] (axis cs:1,1) -- (axis cs:100,1);
 \end{axis}
@@ -150,13 +150,13 @@ Replacing Virchow2 with UNI2-h changes the damage little. On TCGA-UT, UNI2-h's b
   xlabel={Imbalance ratio $\rho$},ylabel={ECE (pp)},ymin=0,ymax=40,
   tick label style={font=\scriptsize},label style={font=\small},
   legend style={font=\scriptsize,at={(0.03,0.97)},anchor=north west,draw=none,fill=none},legend cell align=left]
-\addplot[bracs,thick,mark=*,mark size=1.3pt] coordinates {(1,12.29)(2,8.31)(5,12.26)(10,17.19)(20,21.41)(50,28.28)(100,35.66)};
+\addplot[bracs,thick,mark=*,mark size=1.3pt] coordinates {(1,11.54)(2,8.43)(5,9.10)(10,12.91)(20,20.60)(50,24.70)(100,30.45)};
 \addlegendentry{BRACS, raw}
-\addplot[bracs,thick,dashed,mark=o,mark size=1.3pt] coordinates {(1,6.61)(2,6.59)(5,6.37)(10,6.28)(20,6.87)(50,7.86)(100,8.57)};
+\addplot[bracs,thick,dashed,mark=o,mark size=1.3pt] coordinates {(1,6.61)(2,4.93)(5,6.44)(10,6.86)(20,7.58)(50,8.61)(100,8.87)};
 \addlegendentry{BRACS, corrected}
-\addplot[tcga,thick,mark=*,mark size=1.3pt] coordinates {(1,5.50)(2,5.52)(5,6.06)(10,6.54)(20,10.45)(50,13.43)(100,17.80)};
+\addplot[tcga,thick,mark=*,mark size=1.3pt] coordinates {(1,5.53)(2,5.15)(5,4.93)(10,6.81)(20,10.17)(50,13.34)(100,16.87)};
 \addlegendentry{TCGA-UT, raw}
-\addplot[tcga,thick,dashed,mark=o,mark size=1.3pt] coordinates {(1,1.52)(2,1.56)(5,1.56)(10,1.65)(20,1.74)(50,1.96)(100,2.08)};
+\addplot[tcga,thick,dashed,mark=o,mark size=1.3pt] coordinates {(1,1.22)(2,1.23)(5,1.26)(10,1.37)(20,1.46)(50,1.57)(100,1.72)};
 \addlegendentry{TCGA-UT, corrected}
 \end{axis}
 \end{tikzpicture}
@@ -193,28 +193,28 @@ Head-favoured & F: frequency only & r: ratio (both) \\
 \centering
 \begin{tikzpicture}
 \begin{axis}[xbar stacked,width=0.92\linewidth,height=3.4cm,bar width=9pt,
-  xmin=0,xmax=10.5,xlabel={Damage at $\rho=100$ (pp)},
+  xmin=0,xmax=11.5,xlabel={Damage at $\rho=100$ (pp)},
   ytick={1,2},yticklabels={BRACS,TCGA-UT},ymin=0.4,ymax=2.6,
   tick label style={font=\scriptsize},label style={font=\small},
   legend style={font=\scriptsize,at={(0.5,1.03)},anchor=south,draw=none,fill=none,legend columns=4,column sep=3pt},
   legend cell align=left]
-\addplot[fill=cP,draw=none] coordinates {(4.47,1) (1.20,2)};
+\addplot[fill=cP,draw=none] coordinates {(5.42,1) (0.98,2)};
 \addlegendentry{frequency}
-\addplot[fill=cS,draw=none] coordinates {(3.29,1) (0.53,2)};
+\addplot[fill=cS,draw=none] coordinates {(3.74,1) (0.56,2)};
 \addlegendentry{coverage}
 \addplot[fill=cI,draw=none] coordinates {(0,1) (1.18,2)};
 \addlegendentry{interaction}
 \addlegendimage{only marks,mark=diamond*,black}
 \addlegendentry{total}
 % Totals drawn outside the stack (an addplot here would stack onto the bars).
-\draw[black,thin] (axis cs:5.77,1) -- (axis cs:9.78,1);
-\draw[black,thin] ([yshift=-2pt]axis cs:5.77,1) -- ([yshift=2pt]axis cs:5.77,1);
-\draw[black,thin] ([yshift=-2pt]axis cs:9.78,1) -- ([yshift=2pt]axis cs:9.78,1);
-\node[diamond,fill=black,inner sep=1.6pt] at (axis cs:7.65,1) {};
-\draw[black,thin] (axis cs:2.48,2) -- (axis cs:3.34,2);
-\draw[black,thin] ([yshift=-2pt]axis cs:2.48,2) -- ([yshift=2pt]axis cs:2.48,2);
-\draw[black,thin] ([yshift=-2pt]axis cs:3.34,2) -- ([yshift=2pt]axis cs:3.34,2);
-\node[diamond,fill=black,inner sep=1.6pt] at (axis cs:2.91,2) {};
+\draw[black,thin] (axis cs:7.13,1) -- (axis cs:10.71,1);
+\draw[black,thin] ([yshift=-2pt]axis cs:7.13,1) -- ([yshift=2pt]axis cs:7.13,1);
+\draw[black,thin] ([yshift=-2pt]axis cs:10.71,1) -- ([yshift=2pt]axis cs:10.71,1);
+\node[diamond,fill=black,inner sep=1.6pt] at (axis cs:8.91,1) {};
+\draw[black,thin] (axis cs:2.34,2) -- (axis cs:3.11,2);
+\draw[black,thin] ([yshift=-2pt]axis cs:2.34,2) -- ([yshift=2pt]axis cs:2.34,2);
+\draw[black,thin] ([yshift=-2pt]axis cs:3.11,2) -- ([yshift=2pt]axis cs:3.11,2);
+\node[diamond,fill=black,inner sep=1.6pt] at (axis cs:2.73,2) {};
 \end{axis}
 \end{tikzpicture}
 \caption{Damage at $\rho=100$ by component; diamonds give the total with its 95\% interval.}
@@ -222,45 +222,47 @@ Head-favoured & F: frequency only & r: ratio (both) \\
 \end{minipage}
 \end{figure}
 
-\noindent The damage components differ between tasks (Figure~\ref{fig:decomp}). On TCGA-UT, the frequency effect accounts for damage at moderate ratios (0.73 of 1.01 pp at $\rho=20$), while low tail coverage alone costs nothing. At $\rho=100$, the two effects compound: frequency 1.20 pp [0.87, 1.53], coverage 0.53 pp [0.36, 0.70], and a positive interaction of 1.18 pp [1.00, 1.37]. On BRACS, both factors are material at $\rho=100$: frequency 4.47 pp [2.84, 6.30] and coverage 3.29 pp [1.99, 4.67]. Their sum matches the total damage. The interaction is near zero, $-0.11$ pp, but its interval [$-1.74$, 1.36] cannot rule out compounding of up to 1.4 pp. Low tail coverage alone costs BRACS more than total TCGA-UT imbalance damage.
+\noindent The damage components differ between tasks (Figure~\ref{fig:decomp}). On TCGA-UT, the frequency effect accounts for most of the damage at moderate ratios (0.62 of 1.03 pp at $\rho=20$), while low tail coverage alone costs nothing. At $\rho=100$, the two effects compound: frequency 0.98 pp [0.71, 1.25], coverage 0.56 pp [0.39, 0.73], and a positive interaction of 1.18 pp [1.00, 1.37]. On BRACS, both factors are material at $\rho=100$: frequency 5.42 pp [3.86, 7.15] and coverage 3.74 pp [2.55, 4.98]. Their sum, 9.16 pp, matches the total damage of 8.91 pp. The interaction is near zero, $-0.25$ pp, but its interval [$-1.63$, 1.04] cannot rule out compounding of up to 1 pp. Low tail coverage alone costs BRACS more than total TCGA-UT imbalance damage.
 
 \subsection{Vulnerable classes}
 \label{sec:vulnerable}
-On BRACS, rotating every class through every rank shows that easy classes cost most when rare. Damage at $\rho=100$ ranges from 5.73 pp (usual ductal hyperplasia, UDH, in the tail) to 9.99 pp (invasive carcinoma), because a class with high balanced recall has the most to lose (Figure~\ref{fig:order}a).
+On BRACS, rotating every class through every rank shows that easy classes cost most when rare. Damage at $\rho=100$ ranges from 6.76 pp (ADH in the tail) to 11.37 pp (invasive carcinoma), because a class with high balanced recall has the most to lose (Figure~\ref{fig:order}a).
 
-On TCGA-UT, a class is especially vulnerable when it receives few patches but a frequent confusion partner receives many. A score built from the balanced model's confusion rates ordered new class-to-rank assignments by damage. The score was chosen after exploratory checks on the same stored outputs and uses test predictions, so this shows the mechanism on these patients and is not an out-of-sample prediction. The assignment ranked most damaging costs 4.51 pp (a lower bound on the worst case, found by hill climbing), the least damaging 1.34 pp, and random assignments 2.91 pp (Figure~\ref{fig:order}b). Reversing the most damaging assignment preserves pairwise rank gaps but lowers damage by 1.11 pp [0.47, 1.73]. Damage is therefore greatest when the class prone to confusion is the rarer one.
+On TCGA-UT, by contrast, class difficulty matters little. With the easiest classes in the tail, damage at $\rho=100$ is 1.90 pp; with the hardest classes there, 1.66 pp. The difference, 0.25 pp [$-0.35$, 0.85], is not resolved and stays below the 1-pp threshold. Both sorted orders cost less than random class-to-rank assignments.
+
+What matters on TCGA-UT is how far apart in rank confused classes sit. A score built from the balanced model's confusion rates ordered new class-to-rank assignments by damage. The score was chosen after exploratory checks on the same stored outputs and uses test predictions, so this shows the mechanism on these patients and is not an out-of-sample prediction. The assignment that separates confused classes most costs 3.66 pp [3.13, 4.19], 0.93 pp [0.46, 1.41] more than random assignments; it was found by hill climbing, so it is a lower bound on the worst case. The assignment that keeps them closest costs 1.25 pp [0.93, 1.60], 1.48 pp [1.04, 1.88] less than random assignments (Figure~\ref{fig:order}b). Reversing the most damaging assignment keeps every pairwise rank gap and costs about as much, 3.53 pp; the difference of 0.13 pp [$-0.58$, 0.83] is not resolved. Within a confused pair, the class placed far below its partner loses recall and the one placed above gains, but across pairs these losses favour neither direction. Damage is therefore greatest when confused classes are far apart in rank, whichever of them is rarer.
 
 \begin{figure}[!htb]
 \centering
 \begin{tikzpicture}
 \begin{axis}[name=bracsorder,title={(a) BRACS: which class is rare},title style={font=\small},
-  width=0.44\textwidth,height=4cm,xmin=5,xmax=76,ymin=1.8,ymax=13,clip=false,
+  width=0.44\textwidth,height=4cm,xmin=5,xmax=78,ymin=2.5,ymax=15.5,clip=false,
   xlabel={Balanced recall of the tail class (\%)},ylabel={Damage at $\rho=100$ (pp)},
   tick label style={font=\scriptsize},label style={font=\small}]
 \addplot[only marks,mark=*,bracs,mark size=1.8pt,error bars/.cd,y dir=both,y explicit]
-  coordinates {(12.23,5.77) -= (0,1.71) += (0,1.92) (22.98,5.73) -= (0,1.80) += (0,1.79) (31.42,7.25) -= (0,1.99) += (0,2.19) (36.19,8.23) -= (0,1.81) += (0,1.82) (44.62,8.76) -= (0,2.05) += (0,2.24) (60.47,9.37) -= (0,1.83) += (0,1.95) (69.07,9.99) -= (0,1.73) += (0,1.81)};
-\node[font=\scriptsize,below=1pt] at (axis cs:12.23,4.06) {ADH};
-\node[font=\scriptsize,above=1pt] at (axis cs:22.98,7.52) {UDH};
-\node[font=\scriptsize,below=1pt] at (axis cs:31.42,5.26) {PB};
-\node[font=\scriptsize,above=1pt] at (axis cs:36.19,10.05) {DCIS};
-\node[font=\scriptsize,below=1pt] at (axis cs:44.62,6.71) {FEA};
-\node[font=\scriptsize,below=1pt] at (axis cs:60.47,7.54) {N};
-\node[font=\scriptsize,below=1pt] at (axis cs:69.07,8.26) {IC};
+  coordinates {(10.97,6.76) -= (0,1.62) += (0,1.68) (25.90,7.52) -= (0,1.88) += (0,1.76) (27.92,8.11) -= (0,2.09) += (0,2.18) (46.16,10.38) -= (0,2.06) += (0,2.21) (47.81,9.88) -= (0,1.95) += (0,2.04) (65.72,10.98) -= (0,2.03) += (0,2.24) (72.76,11.37) -= (0,1.93) += (0,2.01)};
+\node[font=\scriptsize,below=1pt] at (axis cs:10.97,5.14) {ADH};
+\node[font=\scriptsize,below=1pt] at (axis cs:25.90,5.64) {UDH};
+\node[font=\scriptsize,above=1pt] at (axis cs:27.92,10.29) {PB};
+\node[font=\scriptsize,above=1pt] at (axis cs:46.16,12.59) {FEA};
+\node[font=\scriptsize,below=1pt] at (axis cs:47.81,7.93) {DCIS};
+\node[font=\scriptsize,below=1pt] at (axis cs:65.72,8.95) {N};
+\node[font=\scriptsize,below=1pt] at (axis cs:72.76,9.44) {IC};
 \end{axis}
 \begin{axis}[at={(bracsorder.east)},anchor=west,xshift=3.1cm,title={(b) TCGA-UT: class order},title style={font=\small},
-  width=0.28\textwidth,height=4cm,xmin=0.8,xmax=5.3,ymin=0.5,ymax=6.5,
+  width=0.28\textwidth,height=4cm,xmin=0.7,xmax=4.5,ymin=0.5,ymax=6.5,
   ytick={1,...,6},yticklabels={mild (min score),hard classes in tail,easy classes in tail,random (mean of 30),flip (worst reversed),worst (max score)},
   xlabel={Damage at $\rho=100$ (pp)},tick label style={font=\scriptsize},label style={font=\small}]
 \addplot[only marks,mark=*,tcga,mark size=1.8pt,error bars/.cd,x dir=both,x explicit]
-  coordinates {(1.34,1) -= (0.34,0) += (0.35,0)
-               (1.59,2) -= (0.37,0) += (0.36,0)
-               (2.41,3) -= (0.46,0) += (0.44,0)
-               (2.91,4) -= (0.43,0) += (0.43,0)
-               (3.41,5) -= (0.43,0) += (0.43,0)
-               (4.51,6) -= (0.58,0) += (0.57,0)};
+  coordinates {(1.25,1) -= (0.33,0) += (0.35,0)
+               (1.66,2) -= (0.35,0) += (0.34,0)
+               (1.90,3) -= (0.41,0) += (0.41,0)
+               (2.73,4) -= (0.39,0) += (0.38,0)
+               (3.53,5) -= (0.56,0) += (0.56,0)
+               (3.66,6) -= (0.53,0) += (0.53,0)};
 \end{axis}
 \end{tikzpicture}
-\caption{Damage at $\rho=100$ with 95\% intervals. (a) BRACS tail-class identity versus balanced recall (Spearman correlation 0.96, $n=7$). ADH: atypical ductal hyperplasia; UDH: usual ductal hyperplasia; PB: pathological benign; DCIS: ductal carcinoma in situ; FEA: flat epithelial atypia; N: normal; IC: invasive carcinoma. (b) TCGA-UT class-to-rank assignments.}
+\caption{Damage at $\rho=100$ with 95\% intervals. (a) BRACS tail-class identity versus balanced recall (Spearman correlation 0.96, $n=7$). ADH: atypical ductal hyperplasia; UDH: usual ductal hyperplasia; PB: pathological benign; DCIS: ductal carcinoma in situ; FEA: flat epithelial atypia; N: normal; IC: invasive carcinoma. (b) TCGA-UT class-to-rank assignments: worst and mild maximize and minimize the confusion-rate score, flip reverses worst, and easy and hard place the classes with the highest or lowest balanced recall in the tail.}
 \label{fig:order}
 \end{figure}
 
@@ -268,9 +270,9 @@ On TCGA-UT, a class is especially vulnerable when it receives few patches but a 
 \label{sec:mitigation}
 Section~\ref{sec:cause} traced the damage to the frequency and coverage effects. This section asks how much of it established long-tailed methods recover compared with standard cross-entropy (CE) training. Six methods cover the three families of \citet{krawczyk2016learning} (Table~\ref{tab:methods}). Data-level methods change the training data, algorithm-level methods change the loss or the decision rule, and hybrid methods do both.
 
-Several of these methods act on the learned representation, not only on the classifier. The encoder is therefore adapted through LoRA together with a linear head. The patients, patch budgets, and class-to-rank assignments match those in Section~\ref{sec:effects}. CE and each method are trained at $\rho=100$, $\rho=50$, and native shares, and a CE model trained on the balanced allocation provides the undamaged reference. Each method except cRT has one control parameter that sets how strongly it acts, such as the scale of the logit adjustment or the probability that CUDA augments a patch; it is selected per draw on validation patients.
+Several of these methods act on the learned representation, not only on the classifier. The encoder is therefore adapted through LoRA together with a linear head. The patients, patch budgets, and class-to-rank assignments match those in Section~\ref{sec:effects}. CE and each method are trained at $\rho=100$, and a CE model trained on the balanced allocation provides the undamaged reference. Each method except cRT has one control parameter that sets how strongly it acts, such as the scale of the logit adjustment or the probability that CUDA augments a patch; it is selected per draw on validation patients.
 
-Under LoRA, CE loses 4.95 pp [3.25, 6.74] on BRACS and 1.56 pp [1.17, 1.94] on TCGA-UT at $\rho=100$. Recovery is measured against this LoRA-specific damage, not the frozen-readout damage of Section~\ref{sec:effects}; the BRACS figure is lower mainly because the adapted balanced reference is weaker (Section~\ref{sec:limits}). A method's \emph{recovery} is its gain in balanced accuracy over CE at the same allocation; its \emph{share} is recovery divided by CE's damage. Methods whose effect on balanced data is not zero by construction are also fitted on the balanced allocation. Recovery minus this \emph{balanced gain} is the part that corrects the imbalance. Results refer to Virchow2 and $\rho=100$ unless stated otherwise.
+Under LoRA, CE loses 6.49 pp [4.89, 8.24] on BRACS and 1.81 pp [1.43, 2.15] on TCGA-UT at $\rho=100$. Recovery is measured against this LoRA-specific damage, not the frozen-readout damage of Section~\ref{sec:effects}. Both figures are lower than under the frozen readout, for different reasons (Section~\ref{sec:limits}). A method's \emph{recovery} is its gain in balanced accuracy over CE at the same allocation; its \emph{share} is recovery divided by CE's damage. Methods whose effect on balanced data is not zero by construction are also fitted on the balanced allocation. Recovery minus this \emph{balanced gain} is the part that corrects the imbalance. Results refer to Virchow2 and $\rho=100$ unless stated otherwise.
 
 \begin{table}[!htb]
 \centering\small
@@ -304,80 +306,56 @@ Hybrid & cRT \citep{kang2020decouplingRepresentation} & The head is refitted wit
 \draw[densely dashed,gray] (axis cs:1,0.4) -- (axis cs:1,8.6);
 \draw[gray!40] (axis cs:0,2.5) -- (axis cs:1.3,2.5);
 \draw[gray!40] (axis cs:0,5.5) -- (axis cs:1.3,5.5);
-\addplot[only marks,mark=none,tcga,error bars/.cd,x dir=both,x explicit,error mark=none,error bar style={tcga,thin}]
-  coordinates {(0.45,0.85) -= (0.17,0) += (0.17,0) (0.65,1.85) -= (0.20,0) += (0.24,0) (0.99,2.85) -= (0.19,0) += (0.25,0) (0.91,3.85) -= (0.15,0) += (0.22,0) (0.53,4.85) -= (0.10,0) += (0.14,0) (0.44,5.85) -= (0.13,0) += (0.15,0) (0.56,6.85) -= (0.20,0) += (0.21,0) (0.73,7.85) -= (0.24,0) += (0.24,0)};
-\addplot[only marks,mark=none,tcga,error bars/.cd,x dir=both,x explicit,error mark=none,error bar style={tcga,line width=1.6pt}]
-  coordinates {(0.45,0.85) -= (0.08,0) += (0.09,0) (0.65,1.85) -= (0.11,0) += (0.12,0) (0.99,2.85) -= (0.11,0) += (0.12,0) (0.91,3.85) -= (0.08,0) += (0.10,0) (0.53,4.85) -= (0.05,0) += (0.07,0) (0.44,5.85) -= (0.07,0) += (0.07,0) (0.56,6.85) -= (0.11,0) += (0.10,0) (0.73,7.85) -= (0.12,0) += (0.12,0)};
-\addplot[only marks,mark=*,tcga,mark size=1.6pt]
-  coordinates {(0.45,0.85) (0.65,1.85) (0.99,2.85) (0.91,3.85) (0.53,4.85) (0.44,5.85) (0.56,6.85) (0.73,7.85)};
-\addplot[only marks,mark=none,tcga,error bars/.cd,x dir=both,x explicit,error mark=none,error bar style={tcga,thin}]
-  coordinates {(0.47,1.15) -= (0.11,0) += (0.11,0) (0.72,2.15) -= (0.14,0) += (0.17,0) (0.65,3.15) -= (0.11,0) += (0.12,0) (0.60,4.15) -= (0.09,0) += (0.11,0) (0.29,5.15) -= (0.04,0) += (0.06,0) (0.27,6.15) -= (0.07,0) += (0.07,0) (0.35,7.15) -= (0.16,0) += (0.14,0) (0.29,8.15) -= (0.17,0) += (0.14,0)};
-\addplot[only marks,mark=none,tcga,error bars/.cd,x dir=both,x explicit,error mark=none,error bar style={tcga,line width=1.6pt}]
-  coordinates {(0.47,1.15) -= (0.05,0) += (0.06,0) (0.72,2.15) -= (0.07,0) += (0.08,0) (0.65,3.15) -= (0.06,0) += (0.06,0) (0.60,4.15) -= (0.05,0) += (0.05,0) (0.29,5.15) -= (0.02,0) += (0.03,0) (0.27,6.15) -= (0.04,0) += (0.04,0) (0.35,7.15) -= (0.07,0) += (0.07,0) (0.29,8.15) -= (0.08,0) += (0.07,0)};
-\addplot[only marks,mark=*,tcga,mark size=1.6pt,mark options={fill=white}]
-  coordinates {(0.47,1.15) (0.72,2.15) (0.65,3.15) (0.60,4.15) (0.29,5.15) (0.27,6.15) (0.35,7.15) (0.29,8.15)};
-\nextgroupplot[title={(b) BRACS},legend style={font=\scriptsize,at={(0.72,0.38)},anchor=east,draw=none,fill=white,inner sep=1pt},legend cell align=left]
+\addplot[only marks,mark=*,tcga,mark size=1.6pt,error bars/.cd,x dir=both,x explicit,error mark=none,error bar style={tcga}]
+  coordinates {(0.49,1) -= (0.13,0) += (0.14,0) (0.31,2) -= (0.15,0) += (0.17,0) (0.85,3) -= (0.14,0) += (0.18,0) (0.86,4) -= (0.13,0) += (0.19,0) (0.55,5) -= (0.09,0) += (0.13,0) (0.55,6) -= (0.11,0) += (0.13,0) (0.36,7) -= (0.17,0) += (0.17,0) (0.61,8) -= (0.18,0) += (0.18,0)};
+\nextgroupplot[title={(b) BRACS}]
 \draw[densely dashed,gray] (axis cs:1,0.4) -- (axis cs:1,8.6);
 \draw[gray!40] (axis cs:0,2.5) -- (axis cs:1.3,2.5);
 \draw[gray!40] (axis cs:0,5.5) -- (axis cs:1.3,5.5);
-\addplot[forget plot,only marks,mark=none,bracs,error bars/.cd,x dir=both,x explicit,error mark=none,error bar style={bracs,thin}]
-  coordinates {(0.23,0.85) -= (0.16,0) += (0.18,0) (0.52,1.85) -= (0.24,0) += (0.30,0) (0.40,2.85) -= (0.21,0) += (0.21,0) (0.39,3.85) -= (0.21,0) += (0.20,0) (0.12,4.85) -= (0.05,0) += (0.06,0) (0.18,5.85) -= (0.15,0) += (0.13,0) (0.30,6.85) -= (0.18,0) += (0.21,0) (0.39,7.85) -= (0.28,0) += (0.25,0)};
-\addplot[forget plot,only marks,mark=none,bracs,error bars/.cd,x dir=both,x explicit,error mark=none,error bar style={bracs,line width=1.6pt}]
-  coordinates {(0.23,0.85) -= (0.08,0) += (0.08,0) (0.52,1.85) -= (0.12,0) += (0.15,0) (0.40,2.85) -= (0.10,0) += (0.10,0) (0.39,3.85) -= (0.10,0) += (0.09,0) (0.12,4.85) -= (0.03,0) += (0.03,0) (0.18,5.85) -= (0.06,0) += (0.06,0) (0.30,6.85) -= (0.09,0) += (0.10,0) (0.39,7.85) -= (0.13,0) += (0.12,0)};
-\addplot[forget plot,only marks,mark=*,bracs,mark size=1.6pt]
-  coordinates {(0.23,0.85) (0.52,1.85) (0.40,2.85) (0.39,3.85) (0.12,4.85) (0.18,5.85) (0.30,6.85) (0.39,7.85)};
-\addplot[forget plot,only marks,mark=none,bracs,error bars/.cd,x dir=both,x explicit,error mark=none,error bar style={bracs,thin}]
-  coordinates {(0.34,1.15) -= (0.15,0) += (0.15,0) (0.46,2.15) -= (0.20,0) += (0.25,0) (0.38,3.15) -= (0.15,0) += (0.17,0) (0.34,4.15) -= (0.15,0) += (0.15,0) (0.04,5.15) -= (0.03,0) += (0.03,0) (0.12,6.15) -= (0.11,0) += (0.08,0) (0.39,7.15) -= (0.16,0) += (0.21,0) (0.37,8.15) -= (0.25,0) += (0.20,0)};
-\addplot[forget plot,only marks,mark=none,bracs,error bars/.cd,x dir=both,x explicit,error mark=none,error bar style={bracs,line width=1.6pt}]
-  coordinates {(0.34,1.15) -= (0.07,0) += (0.07,0) (0.46,2.15) -= (0.11,0) += (0.12,0) (0.38,3.15) -= (0.08,0) += (0.08,0) (0.34,4.15) -= (0.08,0) += (0.07,0) (0.04,5.15) -= (0.01,0) += (0.01,0) (0.12,6.15) -= (0.05,0) += (0.04,0) (0.39,7.15) -= (0.09,0) += (0.10,0) (0.37,8.15) -= (0.12,0) += (0.10,0)};
-\addplot[forget plot,only marks,mark=*,bracs,mark size=1.6pt,mark options={fill=white}]
-  coordinates {(0.34,1.15) (0.46,2.15) (0.38,3.15) (0.34,4.15) (0.04,5.15) (0.12,6.15) (0.39,7.15) (0.37,8.15)};
-\addlegendimage{only marks,mark=*,black,mark size=1.6pt}
-\addlegendentry{Virchow2}
-\addlegendimage{only marks,mark=*,black,mark size=1.6pt,mark options={fill=white}}
-\addlegendentry{UNI2-h}
+\addplot[only marks,mark=*,bracs,mark size=1.6pt,error bars/.cd,x dir=both,x explicit,error mark=none,error bar style={bracs}]
+  coordinates {(0.24,1) -= (0.13,0) += (0.13,0) (0.29,2) -= (0.18,0) += (0.18,0) (0.49,3) -= (0.17,0) += (0.16,0) (0.43,4) -= (0.16,0) += (0.15,0) (0.14,5) -= (0.05,0) += (0.05,0) (0.28,6) -= (0.10,0) += (0.10,0) (0.35,7) -= (0.14,0) += (0.17,0) (0.61,8) -= (0.19,0) += (0.18,0)};
 \end{groupplot}
 \end{tikzpicture}
-\caption{Only logit adjustment on TCGA-UT with Virchow2 recovers the full damage; on BRACS no method recovers much more than half of it. Each method's share of its encoder's CE damage recovered at $\rho=100$; thin whiskers: paired 95\% interval, thick bars: 68\% interval (16th--84th percentile). Intervals are wide because each share divides one small, noisy accuracy difference by another, and BRACS has few test patients per class. Dashed line: full recovery. UNI2-h's lower TCGA-UT shares reflect its larger damage (2.49 against 1.56 pp), not smaller recovery. Grey lines separate the method families of Table~\ref{tab:methods}.}
+\caption{Logit adjustment recovers the full damage on TCGA-UT; on BRACS no method recovers more than about three fifths of it. Each method's share of the CE damage recovered at $\rho=100$ with Virchow2; whiskers: paired 95\% interval. Intervals are wide because each share divides one small, noisy accuracy difference by another, and BRACS has few test patients per class. Dashed line: full recovery. Grey lines separate the method families of Table~\ref{tab:methods}.}
 \label{fig:recovery}
 \end{figure}
 
 \subsection{What mitigation achieves}
 \label{sec:helps}
 \textbf{1. Cheap fixes already recover much of the damage.}
-Logit adjustment removes the training prior from the class scores \citep{menon2021longTail}. Applied to the CE model after training, it needs no retraining and recovers as much as its train-time form: 1.41 against 1.54 pp on TCGA-UT and 1.94 against 1.96 pp on BRACS. On TCGA-UT this is essentially the full damage (Figure~\ref{fig:recovery}a). The train-time share is 0.99 [0.80, 1.24], and recall of the tail third of classes rises from 61.2\% to 69.4\%, against 71.6\% when balanced. On BRACS, both forms recover about two-fifths (Figure~\ref{fig:recovery}b). Balanced sampling, which changes only how often each class is drawn, recovers at least 1 pp in three of the four dataset--encoder settings.
+Logit adjustment removes the training prior from the class scores \citep{menon2021longTail}. Applied to the CE model after training, it needs no retraining and recovers about as much as its train-time form: 1.56 against 1.54 pp on TCGA-UT and 2.81 against 3.16 pp on BRACS. On TCGA-UT this is essentially the full damage (Figure~\ref{fig:recovery}a). The post-hoc share is 0.86 [0.73, 1.05], and recall of the tail third of classes rises from 62.9\% to 71.7\%, against 73.9\% when balanced. On BRACS, both forms recover about half (Figure~\ref{fig:recovery}b). GCL with head refit recovers the most there, 3.96 pp [2.33, 5.65], a share of 0.61 [0.42, 0.79]. Balanced sampling, which changes only how often each class is drawn, recovers 1.58 pp [0.70, 2.43] on BRACS but only 0.89 pp [0.61, 1.17] on TCGA-UT.
 
-\smallskip\noindent\textbf{2. Augmentation improves the model in general.}
-CUDA recovers 0.46 to 0.72 of the damage across the four settings, the largest share in all but TCGA-UT with Virchow2, where logit adjustment recovers more. Most of this gain does not depend on imbalance: CUDA also improves the balanced model, by 0.81 pp on TCGA-UT and 1.39 pp on BRACS. After subtracting this balanced gain, it corrects 0.20 pp [$-0.17$, 0.57] of the imbalance on TCGA-UT and 1.20 pp [$-0.16$, 2.62] on BRACS. At native shares it is the only method that gains at least 1 pp (1.01 and 1.21 pp). On TCGA-UT, CUDA also lowers temperature-scaled negative log-likelihood (NLL) below that of CE, by 0.09 nats [0.07, 0.12] with Virchow2 and 0.15 nats [0.13, 0.17] with UNI2-h (99.84\% intervals), and below that of the balanced CE model. The gain does not depend on adapting the encoder: with a frozen Virchow2, CUDA gains 1.83 pp over CE on BRACS and 0.89 pp on TCGA-UT, against 2.59 and 1.02 pp with LoRA. The best CUDA model on TCGA-UT is still the adapted one, by 2.77 pp (99.17\% interval 2.13 to 3.38), because LoRA already raises CE by 2.64 pp there.
+\smallskip\noindent\textbf{2. Augmentation improves the model in general, not its handling of imbalance.}
+CUDA recovers less than a third of the damage: 1.88 pp on BRACS and 0.57 pp on TCGA-UT, shares of 0.29 and 0.31. This gain does not depend on imbalance: CUDA also improves the balanced model, by 1.59 pp on BRACS and 0.73 pp on TCGA-UT. After subtracting this balanced gain, it corrects 0.29 pp [$-1.08$, 1.65] of the imbalance on BRACS and $-0.16$ pp [$-0.49$, 0.19] on TCGA-UT, neither distinguishable from zero. The gain does not depend on adapting the encoder: with a frozen Virchow2, CUDA gains 2.12 pp over CE on BRACS and 1.40 pp on TCGA-UT, against 1.88 and 0.57 pp with LoRA. The best CUDA model on TCGA-UT is still the adapted one, by 3.07 pp (99.17\% interval 2.45 to 3.66), because LoRA already raises CE by 3.90 pp there.
 
 \smallskip\noindent\textbf{3. Mitigation does not fix calibration; one temperature does.}
-The adapted CE models are overconfident even on balanced data, with raw ECE of 28--31 pp on BRACS and 17--18 pp on TCGA-UT across the two encoders. At $\rho=100$, raw ECE with Virchow2 rises to 36.4 pp on BRACS and stays at 16.0 pp on TCGA-UT. Mitigation reduces this only in part. CUDA reduces it most, to 20.8 and 11.5 pp. cRT and balanced sampling can raise it. Without temperature scaling, every method stays at least 6.3 pp above the ECE of scaled CE. After scaling, as in Section~\ref{sec:effects}, every method is as well calibrated as CE or slightly better, by at most 3.7 pp. Apart from CUDA, scaled NLL differs from that of scaled CE by $-0.06$ to $+0.03$ nats. CUDA's lower scaled NLL on TCGA-UT (finding 2) comes without lower ECE, so it reflects its accuracy gain rather than better calibration.
+The adapted CE models are overconfident even on balanced data, with raw ECE of 22.1 pp on BRACS and 14.1 pp on TCGA-UT. At $\rho=100$, raw ECE rises to 31.6 pp on BRACS and stays at 13.5 pp on TCGA-UT. Mitigation reduces this only in part. The lowest raw ECE is 18.1 pp on BRACS (CUDA) and 9.0 pp on TCGA-UT (GCL with head refit). cRT and balanced sampling can raise it. Without temperature scaling, every method stays at least 5.7 pp above the ECE of scaled CE. After scaling, as in Section~\ref{sec:effects}, every method is as well calibrated as CE or slightly better, by at most 3.3 pp. In temperature-scaled negative log-likelihood (NLL), no method beats scaled CE by a margin of 0.05 nats: 11 of the 16 paired comparisons rule out such a gain, and 5 remain inconclusive (99.69\% intervals). CUDA comes closest, with $-0.06$ nats on both tasks. Its scaled ECE is no lower than that of the other methods, so this gain more likely reflects better accuracy than better calibration.
 
 \subsection{Limits of mitigation}
 \label{sec:limits}
 \textbf{1. Mitigation cannot add missing knowledge of a class.}
-No method closes the gap on BRACS. The highest upper bound of the share intervals is 0.82 with Virchow2 and 0.71 with UNI2-h. The two tasks differ in what the imbalanced CE model still knows. On TCGA-UT it retains 61\% tail recall at $\rho=100$: the model has learned the rare classes, and the main problem is a misplaced decision boundary, which shifting the class scores can correct. On BRACS, tail recall falls to 5.1\%, against 34.5\% when balanced. Logit adjustment and GCL's head refit raise it only to 20--27\%. This fits the sources of damage in Section~\ref{sec:sources}. Rebalancing acts on the frequency effect but cannot supply missing tail coverage, which alone cost 3.29 pp on BRACS and 0.53 pp on TCGA-UT.
+No method closes the gap on BRACS. The highest upper bound of the share intervals is 0.79, for GCL with head refit. The two tasks differ in what the imbalanced CE model still knows. On TCGA-UT it retains 62.9\% tail recall at $\rho=100$: the model has learned the rare classes, and the main problem is a misplaced decision boundary, which shifting the class scores can correct. On BRACS, tail recall falls to 4.2\%, against 36.6\% when balanced. Logit adjustment raises it to 24--28\% and GCL's head refit to 34\%, but both take recall from the head, so balanced accuracy stays short of the balanced model. This fits the sources of damage in Section~\ref{sec:sources}. Rebalancing acts on the frequency effect but cannot supply missing tail coverage, which alone cost 3.74 pp on BRACS and 0.56 pp on TCGA-UT.
 
 \smallskip\noindent\textbf{2. Mitigation has a cost.}
-Rebalancing shifts recall from head to tail: logit adjustment gives up about 4 pp of head recall on TCGA-UT and 9 pp on BRACS. Methods that change the head can also lower accuracy without imbalance. GCL and cRT lose 0.3 to 0.6 pp on the balanced allocation, and GCL loses up to 1.7 pp with UNI2-h on TCGA-UT. Their recovery over CE therefore understates how much imbalance they correct. Accounting for this balanced loss, GCL's head refit corrects about half of the damage on BRACS and about all of it on TCGA-UT. Logit adjustment and balanced sampling reduce to CE on balanced data and carry no such cost.
+Rebalancing shifts recall from head to tail: logit adjustment gives up about 4 pp of head recall on TCGA-UT and 11 to 14 pp on BRACS. Methods that change the head can also lower accuracy without imbalance. On the balanced allocation, both GCL forms and cRT lose 0.55 to 0.76 pp on TCGA-UT, and cRT loses 0.72 pp on BRACS; in the earlier, smaller design, GCL lost up to 1.7 pp with UNI2-h on TCGA-UT. Their recovery over CE therefore understates how much imbalance they correct. Accounting for this balanced loss, GCL's head refit corrects about three fifths of the damage on BRACS (share 0.61 [0.35, 0.83]) and all of it on TCGA-UT (1.03 [0.84, 1.26]). Logit adjustment and balanced sampling reduce to CE on balanced data and carry no such cost.
 
-\smallskip\noindent\textbf{3. Mitigation matters only under severe imbalance.}
-With the encoder adapted, native class shares cost little: 0.42 pp [0.06, 0.79] on TCGA-UT and 0.85 pp [$-0.31$, 2.08] on BRACS, against 1.18 and 4.05 pp for the frozen readout. On BRACS, this reflects a weaker balanced reference: the adapted balanced model is 3 pp less accurate than the frozen readout (36.53 against 39.57\%), while the imbalanced models are as accurate as the frozen readout. With logit adjustment at $\rho=100$, a frozen Virchow2 even beats the adapted model by 2.22 pp (99.17\% interval 0.43 to 3.97). At native shares, only CUDA gains 1 pp; on TCGA-UT at $\rho=50$, no method does.
+\smallskip\noindent\textbf{3. Adapting the encoder does not help on BRACS.}
+LoRA lowers the damage on both tasks, but for different reasons. On BRACS, the adapted balanced model is 2.7 pp less accurate than the frozen readout (39.77 against 42.46\%), while the imbalanced models are about as accurate (33.28 against 33.55\%). With logit adjustment at $\rho=100$, a frozen Virchow2 even beats the adapted model by 1.82 pp (99.17\% interval 0.28 to 3.33). On TCGA-UT, the balanced models are equally accurate (73.97 against 73.90\%), and LoRA makes the imbalanced model 1.00 pp more accurate (72.17 against 71.17\%). There, frozen logit adjustment falls 1.11 pp short of the adapted one (99.17\% interval 0.57 to 1.68), so omitting LoRA is not shown to be safe.
 
-\medskip\noindent Repeating the mitigation experiments with UNI2-h on the same patients and patches (on TCGA-UT at $\rho=100$ only) leaves unchanged where each method acts. The same methods lift tail recall, post-hoc and train-time logit adjustment agree, and GCL's head refit corrects the most imbalance. Recovery point estimates change by less than 1 pp, but shares change with the damage. On TCGA-UT, UNI2-h's damage is 0.94 pp larger, so logit adjustment no longer recovers it fully (share 0.65 [0.54, 0.76]). On both tasks, CUDA's correction after subtracting its balanced gain becomes material with UNI2-h.
+\medskip\noindent In the earlier, smaller design, the mitigation experiments were repeated with UNI2-h on the same patients and patches, and compared with Virchow2 trained in that design. Changing the encoder did not change where each method acts. The same methods lifted tail recall, post-hoc and train-time logit adjustment agreed, and GCL's head refit corrected the most imbalance. Recovery point estimates changed by less than 1 pp, but shares changed with the damage. On TCGA-UT, UNI2-h's damage was 0.94 pp larger, so logit adjustment no longer recovered it fully (share 0.65 [0.54, 0.76]). On both tasks, CUDA's correction after subtracting its balanced gain became material with UNI2-h.
 
 \section{Discussion}
 \label{sec:discussion}
 Three questions connect the effects, causes, and mitigation of class imbalance.
 
 \smallskip\noindent\textbf{Do the causes set how much damage mitigation can recover?}
-Largely, yes. Rebalancing acts on the frequency effect and on its interaction with low coverage, but it cannot supply missing tail patches. On TCGA-UT, frequency and interaction make up 0.82 of the damage at $\rho=100$, and logit adjustment recovers about all of it. On BRACS, low coverage alone accounts for 0.43 of the damage, and no method recovers much more than half; the largest imbalance-specific correction, by GCL's head refit, is also about half.
+Largely, yes. Rebalancing acts on the frequency effect and on its interaction with low coverage, but it cannot supply missing tail patches. On TCGA-UT, frequency and interaction make up 0.79 of the damage at $\rho=100$, and logit adjustment recovers about all of it. On BRACS, low coverage alone accounts for 0.42 of the damage, and no method recovers more than about three fifths; the largest imbalance-specific correction, by GCL's head refit, is also about three fifths.
 
 \smallskip\noindent\textbf{Does calibration need its own mitigation?}
-No; one temperature suffices. Imbalance raises raw ECE far more than it lowers accuracy (Section~\ref{sec:effects}), and the skewed prior drives this. When only the prior is skewed, the temperature fitted on validation data rises from 0.84 to 1.71 on TCGA-UT and from 0.65 to 5.37 on BRACS at $\rho=100$, whereas low coverage alone leaves it near its balanced value. Temperature scaling corrects exactly this kind of uniform overconfidence. The mitigation methods target accuracy instead: none fixes raw calibration, and after scaling, only CUDA on TCGA-UT reaches a lower NLL than scaled CE, through its accuracy gain. Calibration and accuracy therefore need separate fixes: a temperature for the first and a mitigation method for the second.
+No; one temperature suffices. Imbalance raises raw ECE far more than it lowers accuracy (Section~\ref{sec:effects}), and the skewed prior drives this. When only the prior is skewed, the temperature fitted on validation data rises from 0.98 to 1.87 on TCGA-UT and from 0.61 to 4.15 on BRACS at $\rho=100$, whereas low coverage alone leaves it near its balanced value. Temperature scaling corrects exactly this kind of uniform overconfidence. The mitigation methods target accuracy instead: none fixes raw calibration, and after scaling, none beats scaled CE in NLL by the 0.05-nat margin. Calibration and accuracy therefore need separate fixes: a temperature for the first and a mitigation method for the second.
 
 \smallskip\noindent\textbf{Which classes pay for imbalance, and does mitigation reach them?}
-Mitigation repairs a misplaced decision boundary but only partly restores a class that the model has stopped recognizing. On TCGA-UT, rare classes remain recognizable and lose recall mainly to a more frequent confusion partner (Section~\ref{sec:vulnerable}). Logit adjustment shifts the boundary back and raises tail recall from 61.2\% to 69.4\%, close to the balanced 71.6\%. On BRACS, rare classes collapse: in the tail position, six of seven classes keep at most 4\% recall, and classes with high balanced recall lose most. Rebalancing recovers half to three quarters of the lost tail recall, from 5.1\% to 20--27\% against 34.5\% when balanced.
+Mitigation repairs a misplaced decision boundary, but it restores a class that the model has stopped recognizing only by taking recall from other classes. On TCGA-UT, rare classes remain recognizable and lose recall mainly to a confusion partner placed far above them in rank (Section~\ref{sec:vulnerable}). Logit adjustment shifts the boundary back and raises tail recall from 62.9\% to 71.7\%, close to the balanced 73.9\%. On BRACS, rare classes collapse: in the tail position, six of seven classes keep at most 4\% recall, and classes with high balanced recall lose most. Rebalancing recovers most of the lost tail recall, from 4.2\% to 24--34\% against 36.6\% when balanced, but pays with head recall, so balanced accuracy stays below that of the balanced model.
 \clearpage
 \bibliographystyle{abbrvnat}
 \bibliography{references}
