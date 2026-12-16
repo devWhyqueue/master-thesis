@@ -33,7 +33,7 @@ Per-experiment questions and results: [`experiments/AGENTS.md`](experiments/AGEN
 | `experiments/` | Experiments grouped by research question and reports (summary: `experiments/AGENTS.md`) |
 | `papers/` | PDFs by topic, `sources.bib` bibliography |
 | `docs/` | Thesis reference PDFs, glossary, FAQ |
-| `meetings/` | Meeting notes by date |
+| `meetings/` | Meeting notes by date, grouped as `YYYY/MM-month/` |
 | `.agents/skills/hydra-cluster/references/cluster.md` | Hydra cluster runbook (SSH, SLURM, storage) |
 | `AGENTS.md` | Agent instructions |
 | `.agents/skills/` | Repo-local agent skills (`bib`, `scientific-writing`, `notebooklm`, `hydra-cluster`) |
