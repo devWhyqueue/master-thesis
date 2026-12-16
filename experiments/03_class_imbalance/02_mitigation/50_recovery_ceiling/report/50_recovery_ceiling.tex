@@ -1,0 +1,49 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,array,tabularx}
+\usepackage{graphicx}
+\usepackage[authoryear,round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\title{When Does Missing Minority Coverage\\Limit Recovery?}
+\author{Yannik Queisler}
+\date{December 16, 2026}
+
+\begin{document}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlength{\emergencystretch}{2em}
+\maketitle
+\begin{abstract}
+\noindent When half the regions lack minority examples, reweighting recovers half the lost balanced accuracy in each of three synthetic populations. Yet the maximum expected recovery ranges from 50\% to 100\%. The difference depends on whether a pattern in the observed regions extends to the missing ones. The training data and the measured loss are identical across the three populations.
+\end{abstract}
+
+\section{Motivation}
+\label{sec:motivation}
+Studies of class imbalance on TCGA-UT and BRACS separate the effect of class frequency from the effect of losing minority examples \citep{bracs,tcga}. Restoring equal class weights on the remaining examples defines the coverage-only condition. Balanced sampling in expectation makes the same correction. Its recovery therefore matches the frequency-plus-interaction share by design. Can any learner recover the remaining loss?
+
+\section{Design}
+\label{sec:design}
+Each example has two features, a region and a position (left or right). Within each class, all 32 regions are equally likely. The majority class splits its mass equally between both positions. The minority class occupies one position per region. Training retains all majority examples but omits minority examples in a random fraction $m$ of regions, with $m$ equal to 0, 0.25, 0.50 or 0.75.
+
+In each draw, a fair coin selects the minority position shared by all observed regions. In each missing region, the minority position independently matches it with probability $q$. The three populations use $q=0.50$, $0.75$ or $1$. For example, if all observed minority examples lie on the left, the hidden ones may be equally likely on either side, favour the left, or always lie on the left. The learner never sees these hidden positions.
+
+\paragraph{Classification rule.}
+The classifier predicts the class with greater training mass in each cell. With $k$ observed minority regions and a majority-to-minority weight ratio $\rho$, the majority mass is $\rho/64$ per cell and the minority mass is $1/k$ in occupied cells and zero elsewhere. These masses share a common normalization. Varying $\rho$ changes class influence without changing which examples are available.
+
+\newpage
+\section{Evaluation}
+\label{sec:evaluation}
+Balanced accuracy (BA) averages recall over the two classes. With full coverage and equal weights, the classifier recognizes every minority example and half the majority examples, giving 75\% BA. At $\rho=100$, it predicts the majority class everywhere even when only eight minority regions remain. BA falls to 50\%, a loss $D$ of 25 percentage points (pp).
+
+With equal weights and incomplete coverage, the classifier achieves 75\% BA in observed regions and 50\% elsewhere. Coverage alone thus costs $D_C=25m$ pp. Frequency alone costs $D_F=25$ pp. The interaction $I=D-D_F-D_C=-25m$ pp arises because the skewed classifier already predicts the majority everywhere. Reweighting recovers $D_F+I$, a share $1-m$ of the total loss for every $q$.
+
+\paragraph{Transfer rule.}
+The classifier keeps its reweighted decisions in observed regions. In each missing region it predicts the minority on the side most common among observed minority examples and the majority on the other side. This assumes the pattern transfers at least as often as chance would predict. The classifier receives neither $q$ nor any hidden labels.
+
+\input{results}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

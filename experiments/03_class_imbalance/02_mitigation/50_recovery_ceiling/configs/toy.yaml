@@ -1,0 +1,6 @@
+regions: 32
+draws: 10000
+seed: 50000
+head_to_tail: 100
+missing_fractions: [0.0, 0.25, 0.50, 0.75]
+agreement_probabilities: [0.50, 0.75, 1.0]

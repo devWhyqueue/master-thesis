@@ -1,0 +1,28 @@
+\paragraph{Maximum expected recovery.}
+In a missing region, predicting the minority on the observed side alone gives expected minority recall $q$ and majority recall $1/2$. Choosing the opposite side gives minority recall $1-q$ at the same majority recall. Predicting either class everywhere gives 50\% BA. These four decisions exhaust the possibilities. Since $q\geq 1/2$, transferring the pattern achieves the highest expected BA, $25+50q$ percent. Randomizing among decisions cannot improve this expectation.
+
+Observed regions contribute at most 75\% BA. Averaging over regions, subtracting the 50\% baseline and dividing by the 25~pp loss gives the maximum expected recovery share
+\begin{equation}
+\label{eq:ceiling}
+\frac{\max_M \mathbb{E}[R_M]}{D}
+=\frac{75(1-m)+(25+50q)m-50}{25}
+=1-2m(1-q).
+\end{equation}
+Here $R_M$ is the BA gain in pp for a learner $M$ restricted to the observed training data. An oracle that sees the hidden positions reaches 75\% BA in every population.
+
+\newpage
+\section{Results}
+\label{sec:results}
+With 16 of 32 regions missing minority examples, transfer recovered 50.06\%, 75.03\% and 100\% of the loss for $q=0.50$, $0.75$ and $1$ (Figure~\ref{fig:recovery}). Each draw used exact population BA. Across all twelve conditions the simulated means differed from the predicted shares by at most 0.13~pp.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{recovery.pdf}
+\caption{Maximum expected recovery as minority coverage declines. Lines show Equation~\eqref{eq:ceiling}. Markers show mean recovery from transferring the observed pattern over 10,000 paired draws. At chance agreement ($q=0.50$), the dashed line also gives reweighting recovery for all three populations.}
+\label{fig:recovery}
+\end{figure}
+
+\section{Limitations}
+\label{sec:limitations}
+The bound concerns the expectation over hidden positions. A single draw can exceed it by chance.
+The same 12.5~pp coverage loss can be unavoidable, partly recoverable or fully recoverable in expectation. The observed data cannot identify $q$. On real data, withholding minority examples in labelled regions could test how well a rule transfers. Extrapolating to genuinely missing regions would require evidence that they resemble the withheld ones.
