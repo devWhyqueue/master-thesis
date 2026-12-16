@@ -1,0 +1,72 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,array,tabularx}
+\usepackage{graphicx}
+\usepackage[authoryear,round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\title{Can Imbalance Damage Predict\\When Transfer Helps?}
+\author{Yannik Queisler}
+\date{December 17, 2026}
+
+\begin{document}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlength{\emergencystretch}{2em}
+\maketitle
+\begin{abstract}
+\noindent With two to four minority training examples, borrowing the covariance of the common classes raises balanced accuracy by 2.0 to 6.3 percentage points when the minority class shares their shape, and lowers it by up to 7.5 points when it does not. Across 270 synthetic populations, choosing the better of balanced weighting and transfer for each population would add 1.03 points. Coverage damage tracks the size of the benefit when the shapes agree. Yet no decision rule based on minority count, total damage or the damage decomposition recommends transfer, because none of them shows whether the shapes agree.
+\end{abstract}
+
+\section{Motivation}
+\label{sec:motivation}
+Earlier studies on TCGA-UT and BRACS split the damage from class imbalance into a frequency part caused by the skewed class prior, a coverage part caused by few minority examples, and their interaction \citep{tcga,bracs}. Balanced weighting removes the frequency part but cannot replace missing examples. Recovering coverage damage requires information from outside the minority sample, for example from the common classes. Large coverage damage thus suggests a large opportunity for transfer. But transfer helps only if the borrowed information fits the minority class, and a synthetic study showed that the observed data need not reveal whether it does \citep{recovery}.
+
+This report asks whether the damage decomposition can predict when one concrete transfer method beats balanced weighting by at least 1 percentage point (pp). The method replaces the minority covariance estimate with the covariance pooled over the common classes. Pooling covariances across classes is the classical remedy for small classes in Gaussian discriminant analysis \citep{friedman1989}. Three questions follow. Does the choice between the two methods matter in practice? Does coverage damage predict the benefit of transfer? Does splitting the damage into components add information beyond total damage?
+
+\section{Design}
+\label{sec:design}
+Each population contains three Gaussian classes in two dimensions: two common classes, A and B, and one minority class. The class means lie at the vertices of an equilateral triangle with side length $s$. Each class forms an ellipse with principal standard deviations 1.5 and 0.4. Classes A and B share their covariance. The minority covariance has the same shape, rotated by $0^\circ$, $45^\circ$ or $90^\circ$ relative to the common classes (Figure~\ref{fig:conditions}). These rotations define identical, partially shared and perpendicular class variation.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.7\textwidth]{conditions.pdf}
+\caption{The three covariance conditions. Points are samples from each class. Solid ellipses enclose two standard deviations of the true covariance. The dashed ellipse is the covariance that transfer assigns to the minority class. It fits only in the identical condition.}
+\label{fig:conditions}
+\end{figure}
+
+Every training set contains 96 examples. The balanced allocation draws 32 per class. The imbalanced allocations draw 2, 4 or 8 minority examples and split the rest equally between the common classes. Crossing the three minority counts with the three rotations gives nine conditions of 30 populations each. Each population draws $s$ uniformly from 1.5 to 3.5 and the common orientation uniformly from $0^\circ$ to $180^\circ$.
+
+\paragraph{Classifier and methods.}
+One Gaussian discriminant classifier assigns an observation $x$ to the class $k$ with the largest score
+\begin{equation}
+\label{eq:score}
+\delta_k(x)=\log\pi_k-\tfrac12\log\lvert\hat\Sigma_k\rvert-\tfrac12(x-\hat\mu_k)^\top\hat\Sigma_k^{-1}(x-\hat\mu_k),
+\end{equation}
+where $\hat\mu_k$ is the sample mean, $\hat\Sigma_k$ the sample covariance plus $0.1I$ for numerical stability, and $\pi_k$ the class prior. \emph{Balanced weighting} uses equal priors and estimates each class separately. \emph{Transfer} uses the same priors and estimates but replaces the minority covariance with the pooled covariance of the common classes,
+\begin{equation}
+\label{eq:transfer}
+\hat\Sigma_{\mathrm{min}}=\frac{(n_A-1)\hat\Sigma_A+(n_B-1)\hat\Sigma_B}{n_A+n_B-2},
+\end{equation}
+where $n_A$ and $n_B$ are the common-class sample sizes. Both methods receive the same training observations, and transfer never accesses the true covariance.
+
+\paragraph{Damage decomposition.}
+Four conditions cross the training allocation with the class influence. B uses the balanced allocation with equal priors. F keeps the balanced allocation but sets the priors to the class shares of the imbalanced allocation. C uses the imbalanced allocation with equal priors and is therefore identical to balanced weighting. R uses the imbalanced allocation with empirical priors. With balanced accuracy (BA) in percent,
+\begin{equation}
+D=\mathrm{BA}_B-\mathrm{BA}_R,\quad D_F=\mathrm{BA}_B-\mathrm{BA}_F,\quad D_C=\mathrm{BA}_B-\mathrm{BA}_C,\quad I=D-D_F-D_C.
+\end{equation}
+The outcome is the gain of transfer over balanced weighting on the same imbalanced data, $G=\mathrm{BA}_{\mathrm{transfer}}-\mathrm{BA}_C$. Transfer counts as beneficial if $G\geq1$~pp, harmful if $G\leq-1$~pp and similar otherwise. The gain of transfer on the balanced allocation, $G_{\mathrm{bal}}$, separates general classifier effects from gains specific to imbalance.
+
+For each population, 32 training draws estimate the damage components and 128 independent draws estimate $G$ and $G_{\mathrm{bal}}$. Each draw has its own balanced test set of 1,024 observations per class, shared by all conditions of that draw. Within a draw, B and F share one balanced training sample, and C, R and transfer share one imbalanced sample. The Monte Carlo standard error of $G$ has a median of 0.31~pp and a maximum of 0.75~pp.
+
+\paragraph{Prediction rule.}
+Half of the populations in each condition form the development set, the other 135 the test set. Three predictors receive different information: \emph{severity} the minority count, \emph{damage} the total $D$, and \emph{decomposition} the components $D_F$, $D_C$ and $I$. None receives the rotation, separation or orientation. For each predictor, a decision stump fitted on the development set chooses the feature and threshold that minimize the squared error of $G$. Each branch holds at least 10\% of the development populations and predicts their mean gain. A rule recommends transfer only where this prediction reaches 1~pp.
+
+On the test set, the evaluation reports the mean absolute error (MAE) of the predicted gain, precision and recall for detecting $G\geq1$~pp, and the achieved gain over always using balanced weighting. The loss is the shortfall relative to perfect selection, which uses transfer exactly when $G>0$. Intervals are 95\% percentile intervals from 10,000 bootstrap resamples of test populations, shared by all predictors so that their differences are paired.
+
+\input{results}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,51 @@
+\section{Results}
+\label{sec:results}
+\paragraph{Practical relevance.}
+Transfer helped only when the minority class shared the common orientation and had few examples (Figure~\ref{fig:gain}). With two or four minority examples it raised BA by 6.3 and 2.0~pp on average, and all 60 of these populations benefited by at least 1~pp. With eight examples the mean gain fell to 0.5~pp. Any rotation made transfer harmful on average, by 0.3 to 3.5~pp at $45^\circ$ and 3.4 to 7.5~pp at $90^\circ$.
+
+Across all 270 populations, transfer benefited 25\%, harmed 56\% and changed BA by less than 1~pp in 19\%. Always using transfer would lose 1.64~pp, so balanced weighting is the better fixed method. Choosing the better method per population would add 1.03~pp over it, 0.92~pp of which comes from the identical orientation with two or four examples.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\textwidth]{gain.pdf}
+\caption{Mean gain of transfer over balanced weighting per condition, with the share of its 30 populations in which transfer helps or harms by at least 1~pp. Outlined cells have mean gains of at least 1~pp in magnitude. Transfer pays off only for shared orientation with two or four examples.}
+\label{fig:gain}
+\end{figure}
+
+The benefit under the identical orientation is specific to imbalance: on balanced data, transfer changed BA by at most 0.06~pp on average. Under rotation, transfer cost 3.6 to 7.7~pp on average even on balanced data. With two minority examples, imbalance reduced this cost by 3.9~pp ($45^\circ$) and 2.9~pp ($90^\circ$), because the minority's own estimate is then also poor, but not enough to make transfer worthwhile.
+
+Coverage damage depended almost only on the minority count: 6.3 to 7.2~pp with two examples, 2.1 to 2.5~pp with four and 0.6 to 0.8~pp with eight, with little difference between rotations. Across all populations, $G$ correlated weakly with $D_C$ ($r=0.34$) and barely with $D$ (0.10), $D_F$ ($-0.09$) or $I$ ($-0.03$). Within the identical orientation, the correlation with $D_C$ rose to 0.94 (with $D$: 0.77), against 0.35 at $45^\circ$ and 0.18 at $90^\circ$.
+
+\paragraph{Prediction.}
+No rule recommended transfer for any test population (Table~\ref{tab:prediction}). In every stump, the branch with the higher prediction stayed below 1~pp. The decomposition stump selected coverage damage. Its upper branch held 57 development populations, 46\% of which benefited, but losses in the others, mostly rotated, pulled the branch mean to 0.08~pp. All three rules therefore reduce to always using balanced weighting and forgo the full 1.04~pp that perfect selection gains on the test set.
+
+The rules also predicted the size of $G$ about equally poorly, with MAEs of 3.35 to 3.46~pp. The paired differences in MAE were $[-0.14, 0.35]$~pp for damage minus severity and $[-0.17, 0.18]$~pp for decomposition minus damage, so the decomposition added no information beyond total damage under this rule.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Rule & Fitted split (predicted gain, pp) & MAE (pp) & Gain (pp) & Loss (pp) \\
+\midrule
+Severity & 2 examples: $+0.78$; 4 or 8: $-3.18$ & 3.35 [2.98, 3.73] & 0.00 & 1.04 [0.71, 1.40] \\
+Damage & $D\leq10.77$: $-2.67$; else $-0.29$ & 3.46 [3.02, 3.91] & 0.00 & 1.04 [0.71, 1.40] \\
+Decomposition & $D_C\leq2.89$: $-3.28$; else $+0.08$ & 3.46 [3.05, 3.89] & 0.00 & 1.04 [0.71, 1.40] \\
+\midrule
+Always transfer & -- & -- & $-1.41$ & 2.46 \\
+Perfect selection & -- & -- & 1.04 & 0.00 \\
+\bottomrule
+\end{tabular}
+\caption{Prediction rules on the 135 test populations. Gain is the achieved BA gain over always using balanced weighting; loss is the shortfall relative to perfect selection. Brackets give 95\% bootstrap intervals. No rule recommends transfer, so recall is 0 and precision undefined for all three. Always using transfer has precision 0.24 and recall 1.}
+\label{tab:prediction}
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+The decomposition measures how much transfer could gain, not whether it will. When the minority class shares the common shape, coverage damage tracks the benefit closely ($r=0.94$), more closely than total damage ($r=0.77$). Total damage adds the frequency part, which balanced weighting already removes and which carries no information about transfer. In this sense, the components contain information that total damage lacks.
+
+The decomposition fails because no component responds to whether the borrowed shape fits. Coverage damage reflects how poorly a few minority examples estimate their own distribution, regardless of what the other classes look like, so it is nearly the same at every rotation. Any rule built on it must average populations where transfer helps with populations where it harms. Here two thirds of the populations had rotated minority covariances, so the averages stayed below 1~pp. With more shared shapes, a rule would likely recommend transfer, but it would still harm the rotated populations it cannot distinguish.
+
+The missing information concerns the transfer assumption itself. The mean transfer gain on balanced data separated the orientations, close to zero for shared shapes and $-3.6$ to $-7.7$~pp otherwise, and it requires the same balanced reference as the decomposition. Whether it predicts $G$ for held-out populations was not tested. Comparing the minority sample covariance with the pooled one would test the assumption directly, but two to four examples make such a comparison weak.
+
+Decompositions of frozen-feature classifiers found coverage damage of 3.74~pp on BRACS and 0.56~pp on TCGA-UT at a prevalence ratio of 100 \citep{bracs,tcga}. By the reasoning above, BRACS offers the larger opportunity for transfer. Whether a covariance-sharing method would realize it depends on whether rare classes vary like common classes in feature space, which neither decomposition measures. The simulation uses two-dimensional Gaussians of fixed shape, one transfer method and single-split rules. It demonstrates a limit of damage-based recommendations under controlled assumptions, not which method suits either pathology dataset.

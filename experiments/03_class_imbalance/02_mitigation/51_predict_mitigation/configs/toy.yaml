@@ -1,0 +1,14 @@
+seed: 51051
+populations_per_condition: 30
+minority_counts: [2, 4, 8]
+rotations_deg: [0.0, 45.0, 90.0]
+separation_range: [1.5, 3.5]
+principal_sd: [1.5, 0.4]
+budget: 96
+diagnostic_draws: 32
+evaluation_draws: 128
+test_per_class: 1024
+ridge: 0.1
+threshold_pp: 1.0
+min_leaf_fraction: 0.1
+bootstrap_resamples: 10000
