@@ -19,7 +19,7 @@ TILES = (
     "/home/space/datasets-sqfs/bracs-roi-tiles.sqfs:/tmp/bracs_roi_tiles:image-src=/"
 )
 RESOURCES = {
-    "train": ("gpu-2h", 1, "80gb|h100|h200|blackwell", 8, "96G"),
+    "train": ("gpu-2h", 1, "40gb|80gb|h100|h200|blackwell", 8, "96G"),
     "mlr": ("cpu-2h", 0, None, 16, "64G"),
     "reference": ("cpu-2h", 0, None, 16, "64G"),
     "analyze": ("cpu-5h", 0, None, 8, "64G"),

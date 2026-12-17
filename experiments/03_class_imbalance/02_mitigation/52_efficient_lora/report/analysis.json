@@ -1,0 +1,1629 @@
+{
+  "confirmation": {
+    "D": {
+      "lower": 7.0999668033131575,
+      "point": 8.911098653433022,
+      "upper": 10.827973775458032,
+      "verdict": "material"
+    },
+    "ba": {
+      "bs:r100": {
+        "lower": 35.95736035028475,
+        "point": 38.72255502540857,
+        "upper": 41.54011546403498
+      },
+      "ce:r1": {
+        "lower": 39.580207418476355,
+        "point": 42.46160128067688,
+        "upper": 45.43820673330772
+      },
+      "ce:r100": {
+        "lower": 31.061866004203257,
+        "point": 33.55050262724386,
+        "upper": 35.91775457369662
+      },
+      "lora:r1": {
+        "lower": 39.78619004179715,
+        "point": 42.65740436876925,
+        "upper": 45.635502452522005
+      },
+      "lora:r100": {
+        "lower": 36.057342223490565,
+        "point": 38.80295344489812,
+        "upper": 41.60825683172558
+      },
+      "ref:r1": {
+        "lower": 37.36865698203681,
+        "point": 40.35890047004725,
+        "upper": 43.396532289833424
+      },
+      "ref:r100": {
+        "lower": 33.36075920778565,
+        "point": 36.05112060264113,
+        "upper": 38.67258102735963
+      }
+    },
+    "decision": {
+      "adopt": true,
+      "beats_frozen_bs": false
+    },
+    "drift_lora": {
+      "train_mean_cosine": 0.9999260621382582,
+      "train_mean_rel_l2": 0.010595749354978739,
+      "val_mean_cosine": 0.9999262592290398,
+      "val_mean_rel_l2": 0.010452105534812017
+    },
+    "drift_ref": {
+      "r1": {
+        "drift_train_cosine": 0.651753940780214,
+        "drift_val_cosine": 0.6720978990931611,
+        "train_ba": 88.45419649341218,
+        "val_ba": 42.23789264914933
+      },
+      "r100": {
+        "drift_train_cosine": 0.6511889829611032,
+        "drift_val_cosine": 0.6999802112935922,
+        "train_ba": 92.67822405070365,
+        "val_ba": 38.46889784210092
+      }
+    },
+    "methods": {
+      "bs": {
+        "G_by_construction": true,
+        "R": {
+          "lower": 3.7208114425911045,
+          "point": 5.172052398164709,
+          "upper": 6.745860642319106,
+          "verdict": "material"
+        },
+        "share": {
+          "full_recovery": false,
+          "lower": 0.46541771715474006,
+          "point": 0.580405693990624,
+          "upper": 0.6984344763438531
+        }
+      },
+      "lora": {
+        "G": {
+          "lower": -0.06166814288532105,
+          "point": 0.19580308809236868,
+          "upper": 0.6751595213523345,
+          "verdict": "not_material"
+        },
+        "R": {
+          "lower": 3.8202767187420497,
+          "point": 5.252450817654264,
+          "upper": 6.808886056519551,
+          "verdict": "material"
+        },
+        "R_minus_G": {
+          "lower": 3.4992053444721334,
+          "point": 5.056647729561895,
+          "upper": 6.685600484026391,
+          "verdict": "material"
+        },
+        "share": {
+          "full_recovery": false,
+          "lower": 0.47324886216045325,
+          "point": 0.5894279731299736,
+          "upper": 0.7078715831635399
+        }
+      },
+      "ref": {
+        "G": {
+          "lower": -3.1116827111692418,
+          "point": -2.102700810629628,
+          "upper": -1.039043738383549,
+          "verdict": "not_material"
+        },
+        "R": {
+          "lower": 1.266056530117582,
+          "point": 2.500617975397269,
+          "upper": 3.81770839395597,
+          "verdict": "material"
+        },
+        "R_minus_G": {
+          "lower": 3.0086513741017438,
+          "point": 4.603318786026897,
+          "upper": 6.191443347019267,
+          "verdict": "material"
+        },
+        "share": {
+          "full_recovery": false,
+          "lower": 0.16233170708135403,
+          "point": 0.2806183695917113,
+          "upper": 0.3884976230631961
+        }
+      }
+    },
+    "paired": {
+      "lora_minus_bs:r1": {
+        "lower": -0.06166814288532105,
+        "point": 0.19580308809236868,
+        "upper": 0.6751595213523345,
+        "verdict": "not_material"
+      },
+      "lora_minus_bs:r100": {
+        "lower": -0.17938815705642383,
+        "point": 0.08039841948955484,
+        "upper": 0.42814430059371844,
+        "verdict": "not_material"
+      },
+      "lora_minus_ref:r1": {
+        "lower": 1.2919792559131684,
+        "point": 2.2985038987219966,
+        "upper": 3.264160907083486,
+        "verdict": "material"
+      },
+      "lora_minus_ref:r100": {
+        "lower": 1.8109988659015124,
+        "point": 2.751832842256995,
+        "upper": 3.723838673848376,
+        "verdict": "material"
+      }
+    },
+    "reference_reproduced": {
+      "bs:r100": 38.72255502540857,
+      "ref:r1": 40.35890047004725,
+      "ref:r100": 36.05112060264113
+    },
+    "replicates": 10000,
+    "thirds": {
+      "bs:r100": {
+        "body": 41.40196647061794,
+        "head": 47.3263519186903,
+        "tail": 23.13744824027661
+      },
+      "ce:r1": {
+        "body": 45.419563620860295,
+        "head": 42.346993723879464,
+        "tail": 39.67555027568961
+      },
+      "ce:r100": {
+        "body": 27.429790149523537,
+        "head": 55.51672540637831,
+        "tail": 6.721880936262468
+      },
+      "lora:r1": {
+        "body": 46.31953818261113,
+        "head": 42.325379177298146,
+        "tail": 39.49330834213409
+      },
+      "lora:r100": {
+        "body": 41.62941707955091,
+        "head": 47.46938017322905,
+        "tail": 22.97684971774896
+      },
+      "ref:r1": {
+        "body": 43.44568908595136,
+        "head": 40.540515946422985,
+        "tail": 36.9996886395795
+      },
+      "ref:r100": {
+        "body": 34.674143311192395,
+        "head": 49.59288863339205,
+        "tail": 17.115445847963485
+      }
+    },
+    "train_val": {
+      "lora:r1": {
+        "train_ba": 68.12947401182696,
+        "val_ba": 45.27986274591165
+      },
+      "lora:r100": {
+        "train_ba": 77.1442368482867,
+        "val_ba": 42.60132905094578
+      },
+      "ref:r1": {
+        "train_ba": 88.45419649341218,
+        "val_ba": 42.23789264914933
+      },
+      "ref:r100": {
+        "train_ba": 92.67822405070365,
+        "val_ba": 38.46889784210092
+      }
+    }
+  },
+  "pilot": {
+    "cost": {
+      "devices": [
+        "NVIDIA A100 80GB PCIe",
+        "NVIDIA A100-PCIE-40GB",
+        "NVIDIA H100 PCIe"
+      ],
+      "gpu_seconds": 27547.605767671892,
+      "optimizer_steps": 2325,
+      "overhead_seconds_per_run": 336.56874521519865,
+      "restores": 3,
+      "runs": [
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100 80GB PCIe",
+          "draw": 0,
+          "extract_seconds": 437.5763876099372,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "A",
+          "save_steps": [
+            25,
+            75,
+            150
+          ],
+          "seconds": 883.9388229610631,
+          "split": 0,
+          "stop": 150,
+          "train_seconds": 391.1838605951052
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100 80GB PCIe",
+          "draw": 0,
+          "extract_seconds": 422.22943674586713,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25,
+            75,
+            150
+          ],
+          "seconds": 867.184091729112,
+          "split": 0,
+          "stop": 150,
+          "train_seconds": 380.87275196332484
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100 80GB PCIe",
+          "draw": 1,
+          "extract_seconds": 235.85305940010585,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 355.4738527329173,
+          "split": 0,
+          "stop": 25,
+          "train_seconds": 64.99148847104516
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100 80GB PCIe",
+          "draw": 2,
+          "extract_seconds": 230.25177120883018,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 358.18934093788266,
+          "split": 0,
+          "stop": 25,
+          "train_seconds": 64.74716615490615
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 3,
+          "extract_seconds": 258.07769426703453,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 398.2892512548715,
+          "split": 0,
+          "stop": 25,
+          "train_seconds": 71.6102384403348
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 4,
+          "extract_seconds": 260.2132167387754,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 403.3160423487425,
+          "split": 0,
+          "stop": 25,
+          "train_seconds": 72.96048881113529
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 5,
+          "extract_seconds": 259.65210538357496,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 400.5452919565141,
+          "split": 0,
+          "stop": 25,
+          "train_seconds": 72.21332609839737
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100 80GB PCIe",
+          "draw": 6,
+          "extract_seconds": 242.80338346213102,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 369.73278081417084,
+          "split": 0,
+          "stop": 25,
+          "train_seconds": 65.61309885419905
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA H100 PCIe",
+          "draw": 7,
+          "extract_seconds": 147.62421299144626,
+          "peak_gpu_mb": 17704.40869140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 258.1926168669015,
+          "split": 0,
+          "stop": 25,
+          "train_seconds": 44.513740710914135
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA H100 PCIe",
+          "draw": 8,
+          "extract_seconds": 150.21758211776614,
+          "peak_gpu_mb": 17704.40869140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 260.6284222919494,
+          "split": 0,
+          "stop": 25,
+          "train_seconds": 44.897599559277296
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100 80GB PCIe",
+          "draw": 9,
+          "extract_seconds": 246.6183444559574,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 376.8443139269948,
+          "split": 0,
+          "stop": 25,
+          "train_seconds": 65.1751724164933
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100 80GB PCIe",
+          "draw": 0,
+          "extract_seconds": 240.94094906700775,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 363.5918281399645,
+          "split": 0,
+          "stop": 25,
+          "train_seconds": 65.3249194859527
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 1,
+          "extract_seconds": 262.2290139440447,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 400.59231138043106,
+          "split": 0,
+          "stop": 25,
+          "train_seconds": 71.67824575677514
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 2,
+          "extract_seconds": 258.2463148739189,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 397.5586018040776,
+          "split": 0,
+          "stop": 25,
+          "train_seconds": 71.697209963575
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 3,
+          "extract_seconds": 260.71911596879363,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 402.4961774479598,
+          "split": 0,
+          "stop": 25,
+          "train_seconds": 72.35918520390987
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA H100 PCIe",
+          "draw": 4,
+          "extract_seconds": 150.48031792230904,
+          "peak_gpu_mb": 17704.40869140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 261.06957390345633,
+          "split": 0,
+          "stop": 25,
+          "train_seconds": 44.906887859106064
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100 80GB PCIe",
+          "draw": 5,
+          "extract_seconds": 242.50174340500962,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 366.2270287310239,
+          "split": 0,
+          "stop": 25,
+          "train_seconds": 65.16703738493379
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 6,
+          "extract_seconds": 260.3623074423522,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 399.8166137840599,
+          "split": 0,
+          "stop": 25,
+          "train_seconds": 71.57243343815207
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100 80GB PCIe",
+          "draw": 7,
+          "extract_seconds": 237.50718419789337,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 358.0985550240148,
+          "split": 0,
+          "stop": 25,
+          "train_seconds": 64.77378220693208
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 8,
+          "extract_seconds": 263.7087407503277,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 403.21511695347726,
+          "split": 0,
+          "stop": 25,
+          "train_seconds": 71.95835670828819
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 9,
+          "extract_seconds": 262.07773091085255,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 406.5982479285449,
+          "split": 0,
+          "stop": 25,
+          "train_seconds": 72.32192689180374
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100 80GB PCIe",
+          "draw": 0,
+          "extract_seconds": 349.92150936461985,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "A",
+          "save_steps": [
+            25,
+            75,
+            150
+          ],
+          "seconds": 793.5953803211451,
+          "split": 1,
+          "stop": 150,
+          "train_seconds": 388.06956469267607
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA H100 PCIe",
+          "draw": 0,
+          "extract_seconds": 210.90220857225358,
+          "peak_gpu_mb": 17704.40869140625,
+          "recipe": "B",
+          "save_steps": [
+            25,
+            75,
+            150
+          ],
+          "seconds": 529.1069656666368,
+          "split": 1,
+          "stop": 150,
+          "train_seconds": 259.2280704751611
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100 80GB PCIe",
+          "draw": 1,
+          "extract_seconds": 348.9755077920854,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 469.63130272366107,
+          "split": 1,
+          "stop": 25,
+          "train_seconds": 65.57678617164493
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100 80GB PCIe",
+          "draw": 2,
+          "extract_seconds": 330.1524741444737,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 447.06580298766494,
+          "split": 1,
+          "stop": 25,
+          "train_seconds": 64.71021887473762
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 3,
+          "extract_seconds": 377.16625905781984,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 513.0696276575327,
+          "split": 1,
+          "stop": 25,
+          "train_seconds": 71.92402539215982
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA H100 PCIe",
+          "draw": 4,
+          "extract_seconds": 221.1372833251953,
+          "peak_gpu_mb": 17704.40869140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 325.94116800278425,
+          "split": 1,
+          "stop": 25,
+          "train_seconds": 44.46773665212095
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100 80GB PCIe",
+          "draw": 5,
+          "extract_seconds": 350.70620275102556,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 471.76979676261544,
+          "split": 1,
+          "stop": 25,
+          "train_seconds": 65.96512877568603
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 6,
+          "extract_seconds": 373.6767288222909,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 511.52184727601707,
+          "split": 1,
+          "stop": 25,
+          "train_seconds": 72.01060672104359
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 7,
+          "extract_seconds": 371.85731807537377,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 506.64515403844416,
+          "split": 1,
+          "stop": 25,
+          "train_seconds": 71.99201053194702
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 8,
+          "extract_seconds": 370.8536470979452,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 507.54481441900134,
+          "split": 1,
+          "stop": 25,
+          "train_seconds": 71.53359225392342
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA H100 PCIe",
+          "draw": 9,
+          "extract_seconds": 221.64760868996382,
+          "peak_gpu_mb": 17704.40869140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 326.3520695567131,
+          "split": 1,
+          "stop": 25,
+          "train_seconds": 45.1590617634356
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 0,
+          "extract_seconds": 373.7144333887845,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 511.62634303979576,
+          "split": 1,
+          "stop": 25,
+          "train_seconds": 72.94610492326319
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 1,
+          "extract_seconds": 371.94611820578575,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 509.3549174051732,
+          "split": 1,
+          "stop": 25,
+          "train_seconds": 72.74428155273199
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 2,
+          "extract_seconds": 380.9819188658148,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 516.2870878763497,
+          "split": 1,
+          "stop": 25,
+          "train_seconds": 72.30255918391049
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 3,
+          "extract_seconds": 372.72177249751985,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 507.0902839321643,
+          "split": 1,
+          "stop": 25,
+          "train_seconds": 71.78444509021938
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100 80GB PCIe",
+          "draw": 4,
+          "extract_seconds": 345.21414179797284,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 462.5905524060363,
+          "split": 1,
+          "stop": 25,
+          "train_seconds": 65.14993160299491
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA H100 PCIe",
+          "draw": 5,
+          "extract_seconds": 221.48073198460042,
+          "peak_gpu_mb": 17704.40869140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 326.3869079928845,
+          "split": 1,
+          "stop": 25,
+          "train_seconds": 44.8813651856035
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100 80GB PCIe",
+          "draw": 6,
+          "extract_seconds": 341.0702694909414,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 456.7158300210722,
+          "split": 1,
+          "stop": 25,
+          "train_seconds": 64.86346655106172
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 7,
+          "extract_seconds": 374.72470360808074,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 511.42560601979494,
+          "split": 1,
+          "stop": 25,
+          "train_seconds": 72.78936437703669
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 8,
+          "extract_seconds": 369.6822830941528,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 505.59976365603507,
+          "split": 1,
+          "stop": 25,
+          "train_seconds": 71.82698570936918
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA H100 PCIe",
+          "draw": 9,
+          "extract_seconds": 214.80881126300665,
+          "peak_gpu_mb": 17704.40869140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 313.37908700099797,
+          "split": 1,
+          "stop": 25,
+          "train_seconds": 44.282413609995274
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100 80GB PCIe",
+          "draw": 0,
+          "extract_seconds": 349.14462631195784,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "A",
+          "save_steps": [
+            25,
+            75,
+            150
+          ],
+          "seconds": 806.6580839380622,
+          "split": 2,
+          "stop": 150,
+          "train_seconds": 403.2922957316041
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA H100 PCIe",
+          "draw": 0,
+          "extract_seconds": 199.38495632447302,
+          "peak_gpu_mb": 17704.40869140625,
+          "recipe": "B",
+          "save_steps": [
+            25,
+            75,
+            150
+          ],
+          "seconds": 513.3376459479332,
+          "split": 2,
+          "stop": 150,
+          "train_seconds": 256.3790594730526
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100 80GB PCIe",
+          "draw": 1,
+          "extract_seconds": 246.79142378643155,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 371.576312687248,
+          "split": 2,
+          "stop": 25,
+          "train_seconds": 66.20844614878297
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100 80GB PCIe",
+          "draw": 2,
+          "extract_seconds": 239.01270698395092,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 353.6612159620272,
+          "split": 2,
+          "stop": 25,
+          "train_seconds": 65.2340959419962
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100 80GB PCIe",
+          "draw": 3,
+          "extract_seconds": 235.48257610946894,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 354.1110841454938,
+          "split": 2,
+          "stop": 25,
+          "train_seconds": 64.57551417965442
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA H100 PCIe",
+          "draw": 4,
+          "extract_seconds": 154.18248859792948,
+          "peak_gpu_mb": 17704.40869140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 257.9864282850176,
+          "split": 2,
+          "stop": 25,
+          "train_seconds": 44.623505217954516
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA H100 PCIe",
+          "draw": 5,
+          "extract_seconds": 154.76178448274732,
+          "peak_gpu_mb": 17704.40869140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 258.0494057033211,
+          "split": 2,
+          "stop": 25,
+          "train_seconds": 44.93341311067343
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100 80GB PCIe",
+          "draw": 6,
+          "extract_seconds": 241.04196454584599,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 354.16292842908297,
+          "split": 2,
+          "stop": 25,
+          "train_seconds": 64.98571017209906
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 7,
+          "extract_seconds": 263.3025490846485,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 400.84196834266186,
+          "split": 2,
+          "stop": 25,
+          "train_seconds": 72.8621757030487
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 8,
+          "extract_seconds": 267.04852938465774,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 402.5843682140112,
+          "split": 2,
+          "stop": 25,
+          "train_seconds": 73.03914253599942
+        },
+        {
+          "arm": "r100",
+          "device": "NVIDIA H100 PCIe",
+          "draw": 9,
+          "extract_seconds": 150.9977235159895,
+          "peak_gpu_mb": 17704.40869140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 248.3805472899985,
+          "split": 2,
+          "stop": 25,
+          "train_seconds": 44.33341118499811
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 0,
+          "extract_seconds": 259.42779851704836,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 394.77117950096726,
+          "split": 2,
+          "stop": 25,
+          "train_seconds": 71.29358296096325
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 1,
+          "extract_seconds": 267.14435254223645,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 403.9239573460072,
+          "split": 2,
+          "stop": 25,
+          "train_seconds": 72.27535688877106
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 2,
+          "extract_seconds": 259.73513475619256,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 394.60866427980363,
+          "split": 2,
+          "stop": 25,
+          "train_seconds": 71.29783120192587
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100 80GB PCIe",
+          "draw": 3,
+          "extract_seconds": 253.48018336109817,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 378.4425862636417,
+          "split": 2,
+          "stop": 25,
+          "train_seconds": 65.48125363327563
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 4,
+          "extract_seconds": 260.7237459216267,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 394.1625677794218,
+          "split": 2,
+          "stop": 25,
+          "train_seconds": 71.08498377725482
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 5,
+          "extract_seconds": 264.08774987608194,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 398.4710549879819,
+          "split": 2,
+          "stop": 25,
+          "train_seconds": 71.77094915695488
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 6,
+          "extract_seconds": 264.74007391370833,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 400.3969332948327,
+          "split": 2,
+          "stop": 25,
+          "train_seconds": 72.22490709275007
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 7,
+          "extract_seconds": 264.3256185129285,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 402.4138908237219,
+          "split": 2,
+          "stop": 25,
+          "train_seconds": 72.94963513314724
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 8,
+          "extract_seconds": 262.22853893600404,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 396.59189145825803,
+          "split": 2,
+          "stop": 25,
+          "train_seconds": 71.72309157438576
+        },
+        {
+          "arm": "r1",
+          "device": "NVIDIA A100-PCIE-40GB",
+          "draw": 9,
+          "extract_seconds": 265.207219671458,
+          "peak_gpu_mb": 17655.87744140625,
+          "recipe": "B",
+          "save_steps": [
+            25
+          ],
+          "seconds": 402.62976506352425,
+          "split": 2,
+          "stop": 25,
+          "train_seconds": 72.9157249815762
+        }
+      ],
+      "train_seconds_per_step": 2.5814027854542108,
+      "training_runs": 63
+    },
+    "curves": {
+      "0_A": {
+        "150": {
+          "drift": {
+            "train": {
+              "mean_cosine": 0.8209084248537866,
+              "mean_rel_l2": 0.5951646122218142
+            },
+            "val": {
+              "mean_cosine": 0.8258062088423017,
+              "mean_rel_l2": 0.5744016827016124
+            }
+          },
+          "head_val_ba": 28.031354727377188,
+          "train_ba": 82.03740038083458,
+          "val_ba": 37.38711564527887
+        },
+        "25": {
+          "drift": {
+            "train": {
+              "mean_cosine": 0.9575000869668573,
+              "mean_rel_l2": 0.28034965511712323
+            },
+            "val": {
+              "mean_cosine": 0.9574178240230509,
+              "mean_rel_l2": 0.2776748892351352
+            }
+          },
+          "head_val_ba": 25.76886855113804,
+          "train_ba": 81.33111831185612,
+          "val_ba": 38.04521567615699
+        },
+        "75": {
+          "drift": {
+            "train": {
+              "mean_cosine": 0.8714888713388322,
+              "mean_rel_l2": 0.4988656133438316
+            },
+            "val": {
+              "mean_cosine": 0.8753708767457267,
+              "mean_rel_l2": 0.48064424199582817
+            }
+          },
+          "head_val_ba": 28.42152618328789,
+          "train_ba": 81.40463515732567,
+          "val_ba": 37.7224099400796
+        }
+      },
+      "0_B": {
+        "150": {
+          "drift": {
+            "train": {
+              "mean_cosine": 0.9999203208146471,
+              "mean_rel_l2": 0.012450122675212972
+            },
+            "val": {
+              "mean_cosine": 0.9999161301534732,
+              "mean_rel_l2": 0.012766551866846186
+            }
+          },
+          "head_val_ba": 33.83677999775165,
+          "train_ba": 81.63613804800902,
+          "val_ba": 38.262544517008415
+        },
+        "25": {
+          "drift": {
+            "train": {
+              "mean_cosine": 0.9999911029042834,
+              "mean_rel_l2": 0.004184267764445195
+            },
+            "val": {
+              "mean_cosine": 0.9999905824405494,
+              "mean_rel_l2": 0.004307325513580752
+            }
+          },
+          "head_val_ba": 34.00251773080057,
+          "train_ba": 81.46066138334156,
+          "val_ba": 38.25611376957556
+        },
+        "75": {
+          "drift": {
+            "train": {
+              "mean_cosine": 0.9999466345183915,
+              "mean_rel_l2": 0.010185569613975246
+            },
+            "val": {
+              "mean_cosine": 0.9999437794096714,
+              "mean_rel_l2": 0.010456337150852
+            }
+          },
+          "head_val_ba": 33.742856463886326,
+          "train_ba": 81.63857616058479,
+          "val_ba": 38.24851033020196
+        }
+      },
+      "1_A": {
+        "150": {
+          "drift": {
+            "train": {
+              "mean_cosine": 0.863451503732375,
+              "mean_rel_l2": 0.5010452150861299
+            },
+            "val": {
+              "mean_cosine": 0.8987418384398832,
+              "mean_rel_l2": 0.4295131205014142
+            }
+          },
+          "head_val_ba": 29.051125985173325,
+          "train_ba": 79.39952681640085,
+          "val_ba": 46.83214226655646
+        },
+        "25": {
+          "drift": {
+            "train": {
+              "mean_cosine": 0.9605692168733586,
+              "mean_rel_l2": 0.265552164262997
+            },
+            "val": {
+              "mean_cosine": 0.9701095974231397,
+              "mean_rel_l2": 0.22887252302579197
+            }
+          },
+          "head_val_ba": 22.6530455070794,
+          "train_ba": 78.33095705486363,
+          "val_ba": 47.4396057977351
+        },
+        "75": {
+          "drift": {
+            "train": {
+              "mean_cosine": 0.9071412162978526,
+              "mean_rel_l2": 0.4098054900318904
+            },
+            "val": {
+              "mean_cosine": 0.9317176928339163,
+              "mean_rel_l2": 0.34828435389393403
+            }
+          },
+          "head_val_ba": 26.488148553997426,
+          "train_ba": 78.86579329401778,
+          "val_ba": 46.855892344231584
+        }
+      },
+      "1_B": {
+        "150": {
+          "drift": {
+            "train": {
+              "mean_cosine": 0.9997869120220719,
+              "mean_rel_l2": 0.020433502332529357
+            },
+            "val": {
+              "mean_cosine": 0.9998039684892086,
+              "mean_rel_l2": 0.019517158425548856
+            }
+          },
+          "head_val_ba": 38.31094496772461,
+          "train_ba": 78.86530836552788,
+          "val_ba": 47.13106998666472
+        },
+        "25": {
+          "drift": {
+            "train": {
+              "mean_cosine": 0.9999810521860407,
+              "mean_rel_l2": 0.006040538164674237
+            },
+            "val": {
+              "mean_cosine": 0.999983450373668,
+              "mean_rel_l2": 0.005632220449970097
+            }
+          },
+          "head_val_ba": 38.48746145974856,
+          "train_ba": 78.66463586377449,
+          "val_ba": 47.247592695030434
+        },
+        "75": {
+          "drift": {
+            "train": {
+              "mean_cosine": 0.9998700389288231,
+              "mean_rel_l2": 0.015868129681532075
+            },
+            "val": {
+              "mean_cosine": 0.999883854015655,
+              "mean_rel_l2": 0.014948034692829168
+            }
+          },
+          "head_val_ba": 38.20701518682827,
+          "train_ba": 78.79091565475144,
+          "val_ba": 47.28854375829164
+        }
+      },
+      "2_A": {
+        "150": {
+          "drift": {
+            "train": {
+              "mean_cosine": 0.8665958396272609,
+              "mean_rel_l2": 0.5193012872507491
+            },
+            "val": {
+              "mean_cosine": 0.8696785614366573,
+              "mean_rel_l2": 0.5068755797449883
+            }
+          },
+          "head_val_ba": 32.73383184466076,
+          "train_ba": 86.48537428949447,
+          "val_ba": 39.19144786014549
+        },
+        "25": {
+          "drift": {
+            "train": {
+              "mean_cosine": 0.9782850345322894,
+              "mean_rel_l2": 0.20931643248647305
+            },
+            "val": {
+              "mean_cosine": 0.9790359128407934,
+              "mean_rel_l2": 0.20304098920546107
+            }
+          },
+          "head_val_ba": 23.164308291902564,
+          "train_ba": 84.26158215922709,
+          "val_ba": 39.85485843734416
+        },
+        "75": {
+          "drift": {
+            "train": {
+              "mean_cosine": 0.9122775857924068,
+              "mean_rel_l2": 0.4217213249652431
+            },
+            "val": {
+              "mean_cosine": 0.9152390469953878,
+              "mean_rel_l2": 0.4089380635561087
+            }
+          },
+          "head_val_ba": 31.637702519483042,
+          "train_ba": 85.81309929966653,
+          "val_ba": 39.51110825473443
+        }
+      },
+      "2_B": {
+        "150": {
+          "drift": {
+            "train": {
+              "mean_cosine": 0.9998490487460718,
+              "mean_rel_l2": 0.017349104298663258
+            },
+            "val": {
+              "mean_cosine": 0.9998617982294733,
+              "mean_rel_l2": 0.01670837843155997
+            }
+          },
+          "head_val_ba": 34.49200618608286,
+          "train_ba": 85.79525725557843,
+          "val_ba": 39.58184952386553
+        },
+        "25": {
+          "drift": {
+            "train": {
+              "mean_cosine": 0.9999847341080482,
+              "mean_rel_l2": 0.005427239685609682
+            },
+            "val": {
+              "mean_cosine": 0.999986250841825,
+              "mean_rel_l2": 0.0051742148525831845
+            }
+          },
+          "head_val_ba": 34.231961658043126,
+          "train_ba": 85.326466769763,
+          "val_ba": 39.616978755937446
+        },
+        "75": {
+          "drift": {
+            "train": {
+              "mean_cosine": 0.9999095892349436,
+              "mean_rel_l2": 0.013415914753154531
+            },
+            "val": {
+              "mean_cosine": 0.9999174051400952,
+              "mean_rel_l2": 0.012895361869355963
+            }
+          },
+          "head_val_ba": 34.51491530398832,
+          "train_ba": 85.60247426002728,
+          "val_ba": 39.594459999240854
+        }
+      }
+    },
+    "gate": {
+      "diagnostic": {
+        "0_1": {
+          "original_lora_mlr": 35.742784688613725,
+          "pretrained_mlr": 40.92778496686867
+        },
+        "0_2": {
+          "original_lora_mlr": 40.40129044962355,
+          "pretrained_mlr": 40.84780458933566
+        },
+        "1_1": {
+          "original_lora_mlr": 42.86432105921719,
+          "pretrained_mlr": 47.002934469264
+        },
+        "1_2": {
+          "original_lora_mlr": 43.24079667552373,
+          "pretrained_mlr": 47.25876443939111
+        },
+        "2_1": {
+          "original_lora_mlr": 34.12046985585336,
+          "pretrained_mlr": 38.43818844640261
+        },
+        "2_2": {
+          "original_lora_mlr": 33.9821173282564,
+          "pretrained_mlr": 37.13766211110257
+        }
+      },
+      "draws": {
+        "0_1": {
+          "gain": 5.1896556469969894,
+          "new": 40.932440335610714,
+          "ref": 35.742784688613725
+        },
+        "0_2": {
+          "gain": 0.43724745639134,
+          "new": 40.83853790601489,
+          "ref": 40.40129044962355
+        },
+        "1_1": {
+          "gain": 4.331027411462159,
+          "new": 47.19534847067935,
+          "ref": 42.86432105921719
+        },
+        "1_2": {
+          "gain": 4.02517067469536,
+          "new": 47.26596735021909,
+          "ref": 43.24079667552373
+        },
+        "2_1": {
+          "gain": 4.289165815934652,
+          "new": 38.40963567178801,
+          "ref": 34.12046985585336
+        },
+        "2_2": {
+          "gain": 3.131232713306048,
+          "new": 37.11335004156245,
+          "ref": 33.9821173282564
+        }
+      },
+      "lock": {
+        "0": [
+          "B",
+          25
+        ],
+        "1": [
+          "B",
+          25
+        ],
+        "2": [
+          "B",
+          25
+        ]
+      },
+      "mean_gain": 3.5672499531310913,
+      "passed": true,
+      "positive_splits": 3,
+      "split_gain": {
+        "0": 2.8134515516941647,
+        "1": 4.17809904307876,
+        "2": 3.71019926462035
+      }
+    },
+    "reference_r100": {
+      "drift_train_cosine": 0.6305208640549536,
+      "drift_val_cosine": 0.6789205717731397,
+      "train_ba": 95.70751898713775,
+      "val_ba": 38.24037630121572
+    },
+    "selection": {
+      "diagnostic": {
+        "0": {
+          "original_lora_mlr": 34.70157485330599,
+          "pretrained_mlr": 38.29740102975863
+        },
+        "1": {
+          "original_lora_mlr": 42.7464165107627,
+          "pretrained_mlr": 47.24473330103919
+        },
+        "2": {
+          "original_lora_mlr": 36.363615289784875,
+          "pretrained_mlr": 39.82237998661112
+        }
+      },
+      "scores": {
+        "0": {
+          "A150": 37.38711564527887,
+          "A25": 38.04521567615699,
+          "A75": 37.7224099400796,
+          "B150": 38.262544517008415,
+          "B25": 38.25611376957556,
+          "B75": 38.24851033020196
+        },
+        "1": {
+          "A150": 46.83214226655646,
+          "A25": 47.4396057977351,
+          "A75": 46.855892344231584,
+          "B150": 47.13106998666472,
+          "B25": 47.247592695030434,
+          "B75": 47.28854375829164
+        },
+        "2": {
+          "A150": 39.19144786014549,
+          "A25": 39.85485843734416,
+          "A75": 39.51110825473443,
+          "B150": 39.58184952386553,
+          "B25": 39.616978755937446,
+          "B75": 39.594459999240854
+        }
+      },
+      "selected": {
+        "0": {
+          "recipe": "B",
+          "step": 25
+        },
+        "1": {
+          "recipe": "B",
+          "step": 25
+        },
+        "2": {
+          "recipe": "B",
+          "step": 25
+        }
+      }
+    }
+  }
+}

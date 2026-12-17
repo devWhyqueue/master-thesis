@@ -1,0 +1,139 @@
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lrrrrrrrrrl}
+\toprule
+Split & A25 & A75 & A150 & B25 & B75 & B150 & Orig. & Pretr. & Selected \\
+\midrule
+0 & 38.05 & 37.72 & 37.39 & 38.26 & 38.25 & 38.26 & 34.70 & 38.30 & B25 \\
+1 & 47.44 & 46.86 & 46.83 & 47.25 & 47.29 & 47.13 & 42.75 & 47.24 & B25 \\
+2 & 39.85 & 39.51 & 39.19 & 39.62 & 39.59 & 39.58 & 36.36 & 39.82 & B25 \\
+\bottomrule
+\end{tabular}
+\caption{Screening (draw 0, $\rho=100$): validation patient-macro BA (\%) of the balanced MLR readout per recipe and checkpoint. Orig.: original LoRA CE embeddings, same readout; Pretr.: frozen Virchow2, same readout (diagnostic, not a candidate).}
+\label{tab:screening}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{llrrrrr}
+\toprule
+Recipe & Step & Train BA & Val BA & Head val BA & Val cosine & Val rel. $L_2$ \\
+\midrule
+A & 25 & 81.31 & 41.78 & 23.86 & 0.9689 & 0.237 \\
+A & 75 & 82.03 & 41.36 & 28.85 & 0.9074 & 0.413 \\
+A & 150 & 82.64 & 41.14 & 29.94 & 0.8647 & 0.504 \\
+B & 25 & 81.82 & 41.71 & 35.57 & 1.0000 & 0.005 \\
+B & 75 & 82.01 & 41.71 & 35.49 & 0.9999 & 0.013 \\
+B & 150 & 82.10 & 41.66 & 35.55 & 0.9999 & 0.016 \\
+\midrule
+Orig. & 600 & 95.71 & 38.24 & -- & 0.6789 & -- \\
+\bottomrule
+\end{tabular}
+\caption{Training versus validation BA (\%) of the balanced MLR readout, the LoRA CE head's own validation BA, and drift of validation embeddings from the pretrained cache (mean cosine, mean relative $L_2$); means over the three draw-0 screening runs ($\rho=100$). Orig.: original LoRA, draws 0--2.}
+\label{tab:readout}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Split & New, d1 & Orig., d1 & New, d2 & Orig., d2 & Mean gain \\
+\midrule
+0 & 40.93 & 35.74 & 40.84 & 40.40 & +2.81 \\
+1 & 47.20 & 42.86 & 47.27 & 43.24 & +4.18 \\
+2 & 38.41 & 34.12 & 37.11 & 33.98 & +3.71 \\
+\midrule
+\multicolumn{6}{l}{Mean gain +3.57 pp; positive splits 3/3; gate passed} \\
+\bottomrule
+\end{tabular}
+\caption{Advancement gate (draws 1 and 2, $\rho=100$): validation BA (\%) of each split's locked recipe and of the original LoRA embeddings with the same balanced MLR readout. Pass: mean gain $\geq 1$ pp over the six draws and a positive split mean in at least two of three splits.}
+\label{tab:gate}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lrrr}
+\toprule
+Stage & Runs & Steps & GPU hours \\
+\midrule
+Screening & 6 & 900 & 1.22 \\
+Gate & 6 & 150 & 0.65 \\
+Confirmation & 51 & 1,275 & 5.78 \\
+\midrule
+Total & 63 & 2,325 & 7.65 \\
+\bottomrule
+\end{tabular}
+\caption{Measured GPU cost per stage (wall time of each GPU job's process, including model loading, image decoding and feature extraction; confirmation includes 3 test extractions from stored adapters). Training takes 2.58 s per step; loading, decoding and extraction 337 s per run. Screening rates projected at most 6.28 h for the remaining 51 confirmation runs. Budget: 63 runs, 9,450 steps. Devices: NVIDIA A100 80GB PCIe, NVIDIA A100-PCIE-40GB, NVIDIA H100 PCIe.}
+\label{tab:cost}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Representation, readout & $\rho=1$ & $\rho=100$ & Head & Middle & Tail \\
+\midrule
+Frozen CE & 42.46 [39.58, 45.44] & 33.55 [31.06, 35.92] & 55.5 & 27.4 & 6.7 \\
+Frozen BS & 42.46 [39.58, 45.44] & 38.72 [35.96, 41.54] & 47.3 & 41.4 & 23.1 \\
+Original LoRA, MLR & 40.36 [37.37, 43.40] & 36.05 [33.36, 38.67] & 49.6 & 34.7 & 17.1 \\
+Efficient LoRA, MLR & 42.66 [39.79, 45.64] & 38.80 [36.06, 41.61] & 47.5 & 41.6 & 23.0 \\
+\bottomrule
+\end{tabular}
+\caption{Test patient-macro BA (\%, 95\% paired bootstrap interval, 30 draws) and head/middle/tail recall (\%) at $\rho=100$. Frozen BS at $\rho=1$ equals frozen CE (uniform weights).}
+\label{tab:ba}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Method & $R$ & $R/D$ & $G$ & $R-G$ \\
+\midrule
+Original LoRA, MLR & 2.50 [1.27, 3.82] & 0.28 [0.16, 0.39] & -2.10 [-3.11, -1.04] & 4.60 [3.01, 6.19] \\
+Efficient LoRA, MLR & 5.25 [3.82, 6.81] & 0.59 [0.47, 0.71] & 0.20 [-0.06, 0.68] & 5.06 [3.50, 6.69] \\
+Frozen BS & 5.17 [3.72, 6.75] & 0.58 [0.47, 0.70] & 0 (constr.) & 5.17 [3.72, 6.75] \\
+\bottomrule
+\end{tabular}
+\caption{Recovery $R$ of the frozen-CE damage $D=8.91 [7.10, 10.83]$ pp, share $R/D$, balanced gain $G$ and imbalance-specific recovery $R-G$ (pp, 95\% intervals).}
+\label{tab:recovery}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lrl}
+\toprule
+Contrast & Difference & Verdict \\
+\midrule
+Efficient minus original LoRA, $\rho=100$ & 2.75 [1.81, 3.72] & material \\
+Efficient minus original LoRA, $\rho=1$ & 2.30 [1.29, 3.26] & material \\
+Efficient LoRA minus frozen BS, $\rho=100$ & 0.08 [-0.18, 0.43] & not material \\
+Efficient LoRA minus frozen BS, $\rho=1$ & 0.20 [-0.06, 0.68] & not material \\
+\bottomrule
+\end{tabular}
+\caption{Paired test contrasts (pp). Material: point $\geq 1$ pp and lower bound $> 0$.}
+\label{tab:paired}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{lrr}
+\toprule
+Readout, ratio & Train BA & Val BA \\
+\midrule
+Efficient LoRA, MLR, $\rho=1$ & 68.13 & 45.28 \\
+Efficient LoRA, MLR, $\rho=100$ & 77.14 & 42.60 \\
+Original LoRA, MLR, $\rho=1$ & 88.45 & 42.24 \\
+Original LoRA, MLR, $\rho=100$ & 92.68 & 38.47 \\
+\bottomrule
+\end{tabular}
+\caption{Mean training and validation BA (\%) of the selected readouts over 30 draws. Efficient-LoRA drift from the pretrained cache: validation cosine 0.9999, relative $L_2$ 0.010; original LoRA validation cosine 0.7000 ($\rho=100$).}
+\label{tab:trainval}
+\end{table}

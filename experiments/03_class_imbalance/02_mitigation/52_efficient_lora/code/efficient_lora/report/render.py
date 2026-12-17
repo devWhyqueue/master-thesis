@@ -30,15 +30,6 @@ def _panel(axis: Any, pilot: dict[str, Any], split: int) -> None:
             ms=6,
             label=f"Recipe {recipe}",
         )
-        axis.annotate(
-            recipe,
-            (CHECKPOINTS[-1], values[-1]),
-            xytext=(6, 0),
-            textcoords="offset points",
-            va="center",
-            color=_INK,
-            fontsize=9,
-        )
     diagnostic = pilot["selection"]["diagnostic"][str(split)]
     axis.axhline(
         diagnostic["original_lora_mlr"],
@@ -69,7 +60,7 @@ def _panel(axis: Any, pilot: dict[str, Any], split: int) -> None:
 def learning_curves(pilot: dict[str, Any], path: Path) -> None:
     """Validation BA of the balanced MLR readout per checkpoint (draw 0, rho 100), one panel per split."""
     plt.switch_backend("Agg")
-    figure, axes = plt.subplots(1, 3, figsize=(9.5, 3.2), sharey=True)
+    figure, axes = plt.subplots(1, 3, figsize=(9.5, 3.2))
     for split, axis in zip(_SPLITS, axes):
         _panel(axis, pilot, split)
         axis.set_xlabel("Optimizer steps", fontsize=9)

@@ -1,0 +1,74 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,array,tabularx,graphicx}
+\usepackage[authoryear,round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\title{Shorter Low-Rank Adaptation for Classifier Re-Training\\under Class Imbalance on BRACS}
+\author{Yannik Queisler}
+\date{December 17, 2026}
+
+\begin{document}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlength{\emergencystretch}{2em}
+\maketitle
+\input{abstract}
+
+\section{Motivation}
+\label{sec:motivation}
+On BRACS, a linear readout of frozen Virchow2 features \citep{zimmermann2024virchow2} loses 8.91 points of patient-macro balanced accuracy (BA) when the class ratio rises from $\rho=1$ to $\rho=100$: BA falls from 42.46 to 33.55 \citep{queisler2026prevalenceBracs}. Classifier re-training (cRT) \citep{kang2020decouplingRepresentation} is meant to recover this damage in two stages. The first stage learns a representation with ordinary cross-entropy (CE) on the imbalanced data; the second stage re-trains a linear readout on that representation with balanced classes. In the mitigation studies, the first stage adapts Virchow2 through low-rank adaptation (LoRA) \citep{hu2022lora} for 600 optimizer steps, and the second stage trains a linear head by stochastic gradient descent \citep{queisler2026mitigationBracs}. This cRT recovers 1.57 points (BA 35.13, 18\% of the damage) \citep{queisler2026intendedMitigation}.
+
+Two reference points frame the question. Refitting the second stage as the class-balanced multinomial logistic regression (MLR) that balanced sampling uses on frozen features raises cRT to 36.05 (28\% of the damage). The same balanced MLR on the pretrained, unadapted features reaches 38.72 (58\%) \citep{queisler2026intendedMitigation}. With an identical readout, the adapted representation is therefore 2.67 points worse than no adaptation at all. Fine-tuning a large encoder on 3,213 imbalanced patches for 600 steps at one learning rate may move the features away from what the balanced readout needs. A shorter adaptation, a smaller encoder learning rate, or a head that starts from a sensible solution could keep more of the pretrained structure.
+
+This study asks: \emph{does a more conservative LoRA first stage improve cRT at $\rho=100$ when the second stage is the same balanced MLR?} The primary comparison is against the original LoRA representation with the same readout (36.05). The pretrained representation with balanced MLR (38.72) is the stronger, secondary reference.
+
+\section{Design}
+\label{sec:design}
+Everything except the first-stage recipe is held fixed. The study reuses the damage studies' BRACS design: three patient-disjoint splits with ten patient draws each, 17 training patients per class and a budget of 3,213 training patches, allocated at $\rho=1$ (27 patches per patient) or at $\rho=100$ with a class-to-rank permutation per draw. Validation and test patients, patches and class order are unchanged. Images are resized bicubically, and features are extracted in half precision, matching the cached pretrained features; training uses bfloat16. The encoder uses CLS plus mean patch-token pooling (2,560 dimensions).
+
+\paragraph{First stage.}
+LoRA has rank 8 and scale $\alpha=16$ on all attention projections (query-key-value and output) of Virchow2. Training uses ordinary CE with empirical sampling (no rebalancing), batch size 256, AdamW with weight decay $10^{-4}$, and a cosine learning-rate decay over 150 steps. Table~\ref{tab:recipes} lists the two candidate recipes. Recipe A keeps the original learning rate and random head initialization and only shortens training. Recipe B starts the head at the frozen-feature CE logistic regression of the same draw and arm (at its validation-selected regularization) and lowers the encoder learning rate tenfold, so the first steps mostly adjust the adapter towards an already reasonable decision rule. Adapter initialization, head initialization and the patch sampling order each come from a fixed per-split and per-draw random seed, so both recipes see the same patch stream.
+
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Recipe & Head initialization & Adapter LR & Head LR & Checkpoints (steps) \\
+\midrule
+Original & random & $10^{-4}$ & $10^{-4}$ & 600 \\
+A & random & $10^{-4}$ & $10^{-4}$ & 25, 75, 150 \\
+B & frozen CE logistic regression & $10^{-5}$ & $10^{-4}$ & 25, 75, 150 \\
+\bottomrule
+\end{tabular}
+\caption{First-stage recipes (LR: learning rate). Both candidates use a cosine decay over 150 steps; a checkpoint before step 150 is the representation at that point of the same schedule. All other settings match the original recipe.}
+\label{tab:recipes}
+\end{table}
+
+\paragraph{Second stage.}
+Each checkpoint's train, validation and test features are frozen and read out with the balanced MLR of the intended-mitigation study: class weights $w_c\propto n_c^{-1}$, L2 strength $\lambda$ selected on validation patient-macro BA from nine values between $10^{-6}$ and $100$. The original LoRA reference applies the same readout to the stored features of the original 600-step runs; it reproduces the intended-mitigation study's values: the selected $\lambda$ matches in all 60 split-draw-arm combinations, at least 99.997\% of test predictions agree (the rest are near-ties), and test BA differs by at most 0.001 points per combination.
+
+\paragraph{Staged evaluation.}
+The study runs in three stages, each gated by validation data only.
+\begin{enumerate}
+\item \emph{Screening.} Both recipes train on draw 0 of each split at $\rho=100$. For each split, the selected checkpoint is the earliest one whose validation BA is within 0.25 points of that split's best candidate; if both recipes qualify at that checkpoint, recipe B wins. The selection is then locked.
+\item \emph{Advancement gate.} Each split's locked recipe and checkpoint trains on draws 1 and 2 at $\rho=100$. The study proceeds only if the mean validation BA over these six runs exceeds the original LoRA with the same readout by at least 1 point, and the split mean is positive in at least two of the three splits.
+\item \emph{Confirmation.} Only after the gate passes, the locked recipes train on all 30 draws at both $\rho=1$ and $\rho=100$; runs from the earlier stages are reused. Test data enter only here.
+\end{enumerate}
+The pretrained representation with balanced MLR is shown alongside the screening and gate results for orientation, but it never enters the selection or the gate.
+
+\paragraph{Outcomes.}
+Let $\mathrm{BA}_m(\rho)$ be the test BA of method $m$. The damage is $D=\mathrm{BA}_\mathrm{CE}(1)-\mathrm{BA}_\mathrm{CE}(100)$ for the frozen CE readout, the recovery $R_m=\mathrm{BA}_m(100)-\mathrm{BA}_\mathrm{CE}(100)$, the share $R_m/D$, the balanced gain $G_m=\mathrm{BA}_m(1)-\mathrm{BA}_\mathrm{CE}(1)$, and the imbalance-specific recovery $R_m-G_m$. Primary contrasts are the paired differences between the new representation and the original LoRA representation (same readout) and between the new representation and frozen balanced sampling, both at $\rho=100$. Intervals come from the 10,000-replicate paired bootstrap over test patients and draws of the intended-mitigation study. A difference is material if its point estimate is at least 1 point and its lower 95\% bound is above 0. With one recipe chosen per split from two candidates and three checkpoints, the findings are exploratory: they describe the whole recipe, not the separate effects of step count, learning rate or head initialization.
+
+\paragraph{Checks.}
+Before training, the zero-update adapter must reproduce the cached pretrained features on 32 training patches (cosine at least 0.999, relative $L_2$ error at most 0.01). After training, the frozen Virchow2 weights must be bit-identical, every LoRA tensor must have received a finite nonzero gradient, and the training rows must equal the cached design's rows. Test features of a checkpoint restored from its stored adapter must reproduce the stored validation features within the same tolerances. The study also records validation BA of the CE head itself, training BA of the readout, and the drift of each representation from the pretrained features (mean cosine similarity and relative $L_2$ distance per patch).
+
+\section{Results}
+\label{sec:results}
+\input{results}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

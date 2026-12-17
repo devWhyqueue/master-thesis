@@ -25,14 +25,13 @@ from intended.analyze import _interval, share_summary, summarize
 from intended.fit_lr import LAMBDA_NAME
 
 from efficient_lora import REFERENCE_POINTS, frozen_dir, record_dir, run_root
+from efficient_lora.readout.reference import BA_TOLERANCE_PP
 from efficient_lora.report.pilot import read_json as _read
 from efficient_lora.report.pilot import reference_summary as _reference
 from efficient_lora.report.pilot import val_ba
 from efficient_lora.selection import load_lock, summary_path
 
 __all__ = ["confirmation"]
-
-_REFERENCE_TOLERANCE = 1e-6
 
 
 def _locate(config: dict[str, Any], label: str, s: int, d: int) -> Path:
@@ -78,7 +77,7 @@ def _require_paired(dirs: dict[str, dict[tuple[int, int], Path]]) -> None:
 def _check_reference(dists: dict[str, np.ndarray]) -> dict[str, float]:
     found = {label: float(dists[label][0]) for label in REFERENCE_POINTS}
     for label, point in found.items():
-        if abs(point - REFERENCE_POINTS[label]) > _REFERENCE_TOLERANCE:
+        if abs(point - REFERENCE_POINTS[label]) > BA_TOLERANCE_PP:
             raise ValueError(
                 f"{label} = {point} does not reproduce issue #12's {REFERENCE_POINTS[label]}"
             )

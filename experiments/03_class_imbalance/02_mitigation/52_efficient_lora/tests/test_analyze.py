@@ -31,6 +31,8 @@ def test_blocks_define_recovery_gain_and_paired_rules() -> None:
 def test_reference_must_reproduce_issue12() -> None:
     dists = {label: np.array([value, value]) for label, value in REFERENCE_POINTS.items()}
     assert _check_reference(dists) == REFERENCE_POINTS
-    dists["ref:r100"] = np.array([36.06, 36.06])
+    dists["ref:r1"] = dists["ref:r1"] - 1e-5  # near-tie refit noise passes
+    _check_reference(dists)
+    dists["ref:r100"] = np.array([36.08, 36.08])
     with pytest.raises(ValueError, match="reproduce"):
         _check_reference(dists)

@@ -108,31 +108,47 @@ def _gate(gate: dict[str, Any]) -> str:
     return _table(caption, "tab:gate", "lrrrrr", header, rows)
 
 
+def _phase(run: dict[str, Any]) -> str:
+    if len(run["save_steps"]) > 1:
+        return "Screening"
+    return (
+        "Gate" if run["arm"] == "r100" and run["draw"] in GATE_DRAWS else "Confirmation"
+    )
+
+
 def projected_seconds(pilot: dict[str, Any]) -> float:
-    """Projected GPU seconds of the remaining confirmation runs at each split's locked step."""
-    cost = pilot["cost"]
+    """Upper-bound confirmation GPU seconds from screening rates (screening extracts three checkpoints, not one)."""
+    screen = [r for r in pilot["cost"]["runs"] if _phase(r) == "Screening"]
+    per_step = float(np.mean([r["train_seconds"] / r["stop"] for r in screen]))
+    overhead = float(np.mean([r["seconds"] - r["train_seconds"] for r in screen]))
     steps = [pilot["selection"]["selected"][str(s)]["step"] for s in _SPLITS]
-    per_run = [
-        cost["overhead_seconds_per_run"] + cost["train_seconds_per_step"] * t
-        for t in steps
-    ]
-    return float(_PER_SPLIT_CONFIRM * sum(per_run))
+    return float(_PER_SPLIT_CONFIRM * sum(overhead + per_step * t for t in steps))
 
 
 def _cost(pilot: dict[str, Any]) -> str:
     cost = pilot["cost"]
-    rows = [
-        f"Training runs & {cost['training_runs']} \\\\",
-        f"Optimizer steps & {cost['optimizer_steps']:,} \\\\",
-        f"Restored checkpoints (test extraction) & {cost['restores']} \\\\",
-        f"Measured GPU time (h) & {cost['gpu_seconds'] / 3600:.2f} \\\\",
-        f"Training seconds per step & {cost['train_seconds_per_step']:.2f} \\\\",
-        f"Load, decode and extraction seconds per run & {cost['overhead_seconds_per_run']:.0f} \\\\",
-        f"Projected remaining confirmation (h, {3 * _PER_SPLIT_CONFIRM} runs) & {projected_seconds(pilot) / 3600:.2f} \\\\",
-        f"Devices & {', '.join(cost['devices'])} \\\\",
-    ]
-    caption = "Measured GPU cost of all finished runs (wall time of each GPU job's process) and the projection."
-    return _table(caption, "tab:cost", "lr", "Quantity & Value", rows)
+    runs = cost["runs"]
+    restore_seconds = cost["gpu_seconds"] - sum(r["seconds"] for r in runs)
+    rows = []
+    for phase in ("Screening", "Gate", "Confirmation"):
+        part = [r for r in runs if _phase(r) == phase]
+        extra = restore_seconds if phase == "Confirmation" else 0.0
+        hours = (sum(r["seconds"] for r in part) + extra) / 3600
+        rows.append(
+            f"{phase} & {len(part)} & {sum(r['stop'] for r in part):,} & {hours:.2f} \\\\"
+        )
+    rows.append(
+        f"\\midrule\nTotal & {cost['training_runs']} & {cost['optimizer_steps']:,} & {cost['gpu_seconds'] / 3600:.2f} \\\\"
+    )
+    caption = (
+        "Measured GPU cost per stage (wall time of each GPU job's process, including model loading, image decoding "
+        f"and feature extraction; confirmation includes {cost['restores']} test extractions from stored adapters). "
+        f"Training takes {cost['train_seconds_per_step']:.2f} s per step; loading, decoding and extraction "
+        f"{cost['overhead_seconds_per_run']:.0f} s per run. Screening rates projected at most "
+        f"{projected_seconds(pilot) / 3600:.2f} h for the remaining {3 * _PER_SPLIT_CONFIRM} confirmation runs. "
+        f"Budget: 63 runs, 9,450 steps. Devices: {', '.join(cost['devices'])}."
+    )
+    return _table(caption, "tab:cost", "lrrr", "Stage & Runs & Steps & GPU hours", rows)
 
 
 def pilot_tables(pilot: dict[str, Any]) -> list[str]:
@@ -208,7 +224,7 @@ def _paired(conf: dict[str, Any]) -> str:
 
 def _train_val(conf: dict[str, Any]) -> str:
     rows = [
-        f"{label.replace(':', ', ')} & {v['train_ba']:.2f} & {v['val_ba']:.2f} \\\\"
+        f"{_NAMES[label.split(':')[0]]}, $\\rho={label.split(':r')[1]}$ & {v['train_ba']:.2f} & {v['val_ba']:.2f} \\\\"
         for label, v in conf["train_val"].items()
     ]
     drift = conf["drift_lora"]
