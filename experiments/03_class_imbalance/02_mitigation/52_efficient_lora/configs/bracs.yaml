@@ -1,0 +1,28 @@
+# Efficient LoRA investigation on BRACS (exp-52, protocol efficient-lora-v1). Fixed before any fit.
+# Base: exp-49's merged config (exp-41 recipe and outputs, exp-26 design, exp-49 frozen records).
+# Recipes (code constants, efficient_lora.RECIPES): rank 8, alpha 16, attention qkv/proj, batch 256,
+# AdamW weight decay 1e-4, cosine schedule over 150 steps, ordinary CE, empirical sampling.
+#   A: random head, adapter lr 1e-4, head lr 1e-4.   B: head from exp-49 frozen CE MLR, adapter 1e-5, head 1e-4.
+# Checkpoints 25/75/150; bicubic decode, FP16 extraction, BF16 training. Seeds: adapter 520000+100s+d,
+# head 530000+100s+d, sampler d (exp-41's). Readout: balanced MLR (s=1), nine lambdas, validation selection.
+# Selection per split on draw 0 (r100) validation BA: earliest checkpoint within 0.25 pp of best, then B.
+# Gate (draws 1-2, r100): mean validation gain >= 1 pp over the original-LoRA matched MLR and a positive
+# split mean in >= 2 of 3 splits; else stop and report the pilot. Confirmation: 30 draws x r1/r100,
+# 10,000 paired replicates, material iff point >= 1 pp and lower bound > 0. Exploratory (test cohorts seen).
+intended_config: experiments/03_class_imbalance/02_mitigation/49_intended_mitigation/configs/bracs.yaml
+
+paths:
+  outputs: experiments/03_class_imbalance/02_mitigation/52_efficient_lora/outputs/bracs
+
+protocol:
+  id: efficient-lora-v1
+  issue12_dir: experiments/03_class_imbalance/02_mitigation/49_intended_mitigation/outputs/crt-check.3EOfeh
+
+slurm:
+  code_dir: /home/yannik.qu/master-thesis/experiments/03_class_imbalance/02_mitigation/52_efficient_lora/code
+  output_dir: /home/yannik.qu/master-thesis/experiments/03_class_imbalance/02_mitigation/52_efficient_lora
+  resources:
+    train: {partition: gpu-2h, gpus: 1, constraint: "80gb|h100|h200|blackwell", cpus: 8, memory: 96G}
+    mlr: {partition: cpu-2h, gpus: 0, cpus: 16, memory: 64G}
+    reference: {partition: cpu-2h, gpus: 0, cpus: 16, memory: 64G}
+    analyze: {partition: cpu-5h, gpus: 0, cpus: 8, memory: 64G}
