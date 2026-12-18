@@ -1,0 +1,27 @@
+# cRT with LoRA adaptation on TCGA-UT, measured on test (exp-54, protocol lora-crt-tcga-v1). Fixed before any fit.
+# Motivation: exp-53's validation screening chose recipe A at step 150 in all 3 splits (gains +1.28/+1.29/+0.35 pp
+# over the pretrained features), but its stop rule (mean >= 1 pp) fired at +0.97, so cRT was reported as frozen BS.
+# This study measures that candidate as intended cRT, with no further selection.
+# Candidate (fixed, lock copied from exp-53 report/analysis.json, must be A150 in every split): exp-52 recipe A
+# (LoRA r8/alpha16 on qkv/proj, ordinary CE, empirical sampling, batch 256, AdamW wd 1e-4, random head, adapter and
+# head lr 1e-4), cosine over 1,200 steps, stopped at step 150. Seeds as exp-52/53 (adapter 520000+100s+d, head
+# 530000+100s+d, sampler d), shared by both arms. Bicubic decode, FP16 extraction, BF16 training.
+# Runs: 3 splits x 10 draws x {r1, r100} = 60 fresh runs (draw 0 r100 retrained, not reused from exp-53).
+# Readout: exp-49 balanced MLR (w_c ~ n_c^-1, nine lambdas, validation patient-macro BA) per run; train rows must
+# equal exp-49's cache rows. References: exp-49 frozen CE (r1, r100) and frozen BS (r100; at r1 BS = CE, G_BS = 0).
+# Estimates (10,000 paired replicates, exp-45 _Design): D = CE(1) - CE(100); LoRA cRT R = cRT(100) - CE(100),
+# share R/D, G = cRT(1) - CE(1), R - G; BS R and share; LoRA cRT - BS at r100 (total) and R - G - R_BS (specific).
+# Material iff point >= 1 pp and lower bound > 0. Claims: "beats BS" iff total contrast material; "resolved but
+# small" iff lower > 0 and point < 1; otherwise no difference resolved. Gain called generic iff G lower > 0 and the
+# specific contrast is not material. The slide's TCGA-UT cRT value becomes LoRA cRT's share R/D with its interval,
+# whatever the outcome. Checks: frozen BS reproduces exp-49 D and R within 0.01 pp (else no report); per-run audit
+# (zero-update cosine >= 0.999, rel L2 <= 0.01, one frozen digest, all LoRA tensors get gradients, finite loss);
+# draw-0 r100 validation BA vs exp-53's screening score reported (descriptive: GPU nondeterminism only).
+# Budget: 60 runs x ~0.5-0.7 GPU h (gpu-5h, 40gb|80gb|h100|h200|blackwell), ~30-40 GPU h.
+intended_config: experiments/03_class_imbalance/02_mitigation/49_intended_mitigation/configs/tcga_ut.yaml
+
+paths:
+  outputs: experiments/03_class_imbalance/02_mitigation/54_lora_crt_tcga_ut/outputs/tcga_ut
+
+protocol:
+  id: lora-crt-tcga-v1
