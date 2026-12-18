@@ -185,7 +185,7 @@ def _final_checks(
 
 def _loop(session: Session, arm: CacheArm, spec: RunSpec) -> tuple[Loop, GradientProbe]:
     optimizer, scheduler = make_optimizer(
-        session.encoder, session.head, RECIPES[spec.recipe]
+        session.encoder, session.head, RECIPES[spec.recipe], spec.max_steps
     )
     probe = GradientProbe(session.encoder, optimizer)
     weights = sample_weights(arm.y, len(arm.counts), "power", 0.0)

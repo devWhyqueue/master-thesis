@@ -1,0 +1,25 @@
+# Does LoRA adaptation help cRT on TCGA-UT? (exp-53, protocol efficient-lora-tcga-v1). Fixed before any fit.
+# Base: exp-49's merged config (exp-43 recipe and outputs, exp-25 design: 3 splits x 10 draws, 30 patients/class,
+# 32,400 rows, Virchow2), exp-49 frozen CE/BS records. Code: exp-52 (efficient_lora), with max_steps passthrough.
+# Hypothesis: LoRA adaptation plus a balanced readout cannot beat frozen balanced sampling (BS) on TCGA-UT either.
+# Recipe (exp-52's A, code constants lora_tcga.*): LoRA r8/alpha16 on qkv/proj, ordinary CE, empirical sampling,
+# batch 256, AdamW weight decay 1e-4, random head, adapter and head lr 1e-4, cosine schedule over 1,200 steps
+# (exp-43 pilot plateau), checkpoints 150/600/1,200. Bicubic decode, FP16 extraction, BF16 training. Seeds as
+# exp-52: adapter 520000+100s+d, head 530000+100s+d, sampler d. Recipe B not run (exp-52: cosine 0.9999, i.e. the
+# pretrained readout). Readout: exp-49 balanced MLR (w_c ~ n_c^-1, nine lambdas, validation patient-macro BA).
+# Screening: draw 0 of each split, rho 100, 3 GPU runs. Candidates per split: step 0 (pretrained features; its
+# readout is exp-49 frozen BS s=1, validation score read from r100_bs1/lambda.json and checked by a CPU refit),
+# A150, A600, A1200. Selection: earliest candidate within 0.25 pp of the best (step 0 wins ties).
+# Stop rule: stop unless the selected candidates beat step 0 by >= 1 pp mean validation BA over the 3 splits with a
+# positive gain in >= 2 splits. On stop, cRT on TCGA-UT reduces to BS by selection: slide value = BS share 0.79
+# [0.73, 0.86] (exp-49). Confirmation (pre-approved, only if the rule passes): locked step per split, remaining 27
+# draws at rho 100 plus draw-0 test restore (max 30 runs), balanced MLR per shard, 10,000 paired replicates vs
+# exp-49 frozen CE and BS: R, share R/D, LoRA - BS; material iff point >= 1 pp and lower bound > 0. rho 1 not run
+# (G not measured). Budget: screening ~3 x 1.4 GPU h (gpu-5h, 40gb|80gb|h100|h200|blackwell), confirmation <= 40 h.
+intended_config: experiments/03_class_imbalance/02_mitigation/49_intended_mitigation/configs/tcga_ut.yaml
+
+paths:
+  outputs: experiments/03_class_imbalance/02_mitigation/53_efficient_lora_tcga_ut/outputs/tcga_ut
+
+protocol:
+  id: efficient-lora-tcga-v1

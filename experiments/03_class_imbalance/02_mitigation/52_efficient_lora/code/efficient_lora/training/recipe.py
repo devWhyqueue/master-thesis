@@ -1,8 +1,8 @@
 """Run specification, head initialization, optimizer groups and the segmented cosine trajectory.
 
-The cosine schedule always spans ``MAX_STEPS``; a run that stops at an earlier checkpoint follows
-the same trajectory up to it, because every segment continues the same optimizer, scheduler and
-row-sampler state.
+The cosine schedule always spans the run's ``max_steps`` (exp-52: ``MAX_STEPS``); a run that stops
+at an earlier checkpoint follows the same trajectory up to it, because every segment continues the
+same optimizer, scheduler and row-sampler state.
 """
 
 from __future__ import annotations
@@ -36,7 +36,7 @@ __all__ = ["Loop", "RunSpec", "build_head", "make_optimizer", "train_segments"]
 
 
 class RunSpec(NamedTuple):
-    """One run: where, which recipe, where to stop, and which steps to export."""
+    """One run: where, which recipe, where to stop, which steps to export, and the schedule length."""
 
     split: int
     draw: int
@@ -44,6 +44,7 @@ class RunSpec(NamedTuple):
     recipe: str
     stop: int
     save_steps: tuple[int, ...]
+    max_steps: int = MAX_STEPS
 
 
 class Loop(NamedTuple):
@@ -73,9 +74,9 @@ def build_head(
 
 
 def make_optimizer(
-    encoder: nn.Module, head: nn.Module, recipe: Recipe
+    encoder: nn.Module, head: nn.Module, recipe: Recipe, max_steps: int = MAX_STEPS
 ) -> tuple[torch.optim.Optimizer, torch.optim.lr_scheduler.LRScheduler]:
-    """AdamW with separate adapter/head learning rates and a cosine schedule over ``MAX_STEPS``."""
+    """AdamW with separate adapter/head learning rates and a cosine schedule over ``max_steps``."""
     adapters = [p for p in encoder.parameters() if p.requires_grad]
     groups = [
         {"params": adapters, "lr": recipe.adapter_lr},
@@ -83,7 +84,7 @@ def make_optimizer(
     ]
     fused = adapters[0].device.type == "cuda"
     optimizer = torch.optim.AdamW(groups, weight_decay=WEIGHT_DECAY, fused=fused)
-    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=MAX_STEPS)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=max_steps)
     return optimizer, scheduler
 
 
