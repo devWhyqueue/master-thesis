@@ -4,7 +4,7 @@
 \usepackage{amsmath,amssymb,booktabs,array,tabularx,graphicx}
 \usepackage[authoryear,round]{natbib}
 \usepackage[hidelinks]{hyperref}
-\title{Shorter Low-Rank Adaptation for Classifier Re-Training\\under Class Imbalance on BRACS}
+\title{Does Representation Adaptation Help Classifier Re-Training\\under Class Imbalance on BRACS?}
 \author{Yannik Queisler}
 \date{December 17, 2026}
 
@@ -22,7 +22,7 @@ On BRACS, a linear readout of frozen Virchow2 features \citep{zimmermann2024virc
 
 Two reference points frame the question. Refitting the second stage as the class-balanced multinomial logistic regression (MLR) that balanced sampling uses on frozen features raises cRT to 36.05 (28\% of the damage). The same balanced MLR on the pretrained, unadapted features reaches 38.72 (58\%) \citep{queisler2026intendedMitigation}. With an identical readout, the adapted representation is therefore 2.67 points worse than no adaptation at all. Fine-tuning a large encoder on 3,213 imbalanced patches for 600 steps at one learning rate may move the features away from what the balanced readout needs. A shorter adaptation, a smaller encoder learning rate, or a head that starts from a sensible solution could keep more of the pretrained structure.
 
-This study asks: \emph{does a more conservative LoRA first stage improve cRT at $\rho=100$ when the second stage is the same balanced MLR?} The primary comparison is against the original LoRA representation with the same readout (36.05). The pretrained representation with balanced MLR (38.72) is the stronger, secondary reference.
+This study asks: \emph{does a more conservative LoRA first stage improve cRT at $\rho=100$ when the second stage is the same balanced MLR?} The primary comparison is against the original LoRA representation with the same readout (36.05). The pretrained representation with balanced MLR (38.72) is the stronger, secondary reference. It also marks what cRT reduces to without a representation stage: a recipe that only matches it removes the harm of adaptation, but with it the step that defines the method. The study therefore reports how far each candidate moves the features alongside its accuracy.
 
 \section{Design}
 \label{sec:design}
