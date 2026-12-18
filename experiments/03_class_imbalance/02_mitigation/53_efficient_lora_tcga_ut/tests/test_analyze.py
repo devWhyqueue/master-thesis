@@ -50,7 +50,7 @@ def test_render_writes_tables_and_figure(tmp_path: Path, confirmed: bool) -> Non
             "lora_minus_bs": CI,
         }
     report.render({"screening": _screen(confirmed), "confirmation": confirmation}, tmp_path)
-    tables = (tmp_path / "tables.tex").read_text(encoding="utf-8")
-    assert "decision: stop" in tables or confirmed
-    assert ("tab:confirmation" in tables) == confirmed
-    assert (tmp_path / "validation_curves.pdf").stat().st_size > 0
+    screening = (tmp_path / "tab_screening.tex").read_text(encoding="utf-8")
+    assert "0 & 73.00 & 73.10 & 72.50 & 72.00 & Step 0 & +0.00" in screening
+    assert (tmp_path / "tab_confirmation.tex").is_file() == confirmed
+    assert (tmp_path / "validation_gain.pdf").stat().st_size > 0

@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import _bootstrap  # noqa: F401
+import torch
 
 from centre import N_DRAWS
 
@@ -68,6 +69,7 @@ def main(argv: list[str] | None = None) -> None:
     """Dispatch one subcommand."""
     args = _parser().parse_args(argv)
     logging.basicConfig(level=logging.INFO)
+    torch.multiprocessing.set_sharing_strategy("file_system")
     _COMMANDS[args.command](load_study_config(Path(args.config)), args)
 
 

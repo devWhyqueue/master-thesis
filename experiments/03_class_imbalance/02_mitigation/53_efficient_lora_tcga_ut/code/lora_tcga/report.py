@@ -1,4 +1,4 @@
-"""LaTeX tables and the validation-curve figure of exp-53 from ``analysis.json``."""
+"""Tabular fragments (captions live in ``results.tex``) and the validation-gain figure from ``analysis.json``."""
 
 from __future__ import annotations
 
@@ -8,19 +8,20 @@ from typing import Any
 import matplotlib.pyplot as plt
 import numpy as np
 
-from lora_tcga import CHECKPOINTS, SPLITS, STEP0
+from lora_tcga import CHECKPOINTS, SPLITS, STEP0, STOP_MIN_GAIN_PP
 
 __all__ = ["render"]
 
-_COLOR, _INK, _MUTED = "#257de0", "#191919", "#666666"
+_SERIES = ("#257de0", "#f47230", "#00b894")
+_INK, _MUTED, _GRID = "#191919", "#666666", "#e5e5e5"
+_STEPS = (STEP0, *CHECKPOINTS)
 
 
-def _table(caption: str, label: str, spec: str, header: str, rows: list[str]) -> str:
+def _tabular(spec: str, header: str, rows: list[str]) -> str:
     body = "\n".join(rows)
     return (
-        "\\begin{table}[htbp]\n\\centering\n\\small\n"
-        f"\\begin{{tabular}}{{{spec}}}\n\\toprule\n{header} \\\\\n\\midrule\n{body}\n\\bottomrule\n"
-        f"\\end{{tabular}}\n\\caption{{{caption}}}\n\\label{{{label}}}\n\\end{{table}}"
+        f"\\begin{{tabular}}{{{spec}}}\n\\toprule\n{header} \\\\\n\\midrule\n{body}\n"
+        "\\bottomrule\n\\end{tabular}\n"
     )
 
 
@@ -32,29 +33,22 @@ def _name(step: int) -> str:
     return "Step 0" if step == STEP0 else f"A{step}"
 
 
-def _screening_table(screen: dict[str, Any]) -> str:
+def _screening(screen: dict[str, Any]) -> str:
     selection = screen["selection"]
     decision = selection["decision"]
-    steps = (STEP0, *CHECKPOINTS)
     rows = []
     for s in SPLITS:
         scores = selection["scores"][str(s)]
         chosen = selection["selected"][str(s)]["step"]
-        cells = " & ".join(f"{scores[str(t)]:.2f}" for t in steps)
+        cells = " & ".join(f"{scores[str(t)]:.2f}" for t in _STEPS)
         gain = decision["split_gain"][str(s)]
         rows.append(f"{s} & {cells} & {_name(chosen)} & {gain:+.2f} \\\\")
-    verdict = "continue" if decision["passed"] else "stop"
     rows.append(
-        f"\\midrule\n\\multicolumn{{7}}{{l}}{{Mean gain {decision['mean_gain']:+.2f} pp; positive splits "
-        f"{decision['positive_splits']}/3; decision: {verdict}}} \\\\"
+        f"\\midrule\nMean & \\multicolumn{{5}}{{l}}{{positive gain in {decision['positive_splits']} of 3 splits}} "
+        f"& {decision['mean_gain']:+.2f} \\\\"
     )
-    header = "Split & " + " & ".join(_name(t) for t in steps) + " & Selected & Gain"
-    caption = (
-        "Screening (draw 0, $\\rho=100$): validation patient-macro BA (\\%) of the balanced MLR readout. "
-        "Step 0: pretrained features (exp-49 frozen BS, $s=1$); A$t$: recipe A after $t$ of 1,200 cosine steps. "
-        "Gain: selected minus step 0. Continue iff mean gain $\\geq 1$ pp and positive in $\\geq 2$ splits."
-    )
-    return _table(caption, "tab:screening", "lrrrrlr", header, rows)
+    header = "Split & " + " & ".join(_name(t) for t in _STEPS) + " & Selected & Gain"
+    return _tabular("lrrrrlr", header, rows)
 
 
 def _readout_means(points: list[dict[str, Any]]) -> list[float]:
@@ -72,110 +66,95 @@ def _readout_means(points: list[dict[str, Any]]) -> list[float]:
     return [float(v) for v in np.mean(rows, axis=0)]
 
 
-def _readout_table(screen: dict[str, Any]) -> str:
+def _readout(screen: dict[str, Any]) -> str:
     rows = []
     for t in CHECKPOINTS:
         train, val, head, cosine, l2 = _readout_means(
             [screen["curves"][str(s)][str(t)] for s in SPLITS]
         )
         rows.append(
-            f"A{t} & {train:.2f} & {val:.2f} & {head:.2f} & {cosine:.4f} & {l2:.3f} \\\\"
+            f"{t:,} & {train:.2f} & {val:.2f} & {head:.2f} & {cosine:.4f} & {l2:.3f} \\\\"
         )
-    header = (
-        "Checkpoint & Train BA & Val BA & Head val BA & Val cosine & Val rel. $L_2$"
-    )
-    caption = (
-        "Training and validation BA (\\%) of the balanced MLR readout, validation BA of the LoRA CE head, and "
-        "drift of validation embeddings from the pretrained cache; means over the three screening runs."
-    )
-    return _table(caption, "tab:readout", "lrrrrr", header, rows)
+    header = "Step & Train BA & Val BA & Head val BA & Cosine & Rel.\\ $L_2$"
+    return _tabular("rrrrrr", header, rows)
 
 
-def _cost_table(screen: dict[str, Any]) -> str:
+def _cost(screen: dict[str, Any]) -> str:
     cost = screen["cost"]
     rows = [
         f"{r['split']} & {r['draw']} & {r['stop']:,} & {r['train_seconds'] / 3600:.2f} & "
         f"{r['extract_seconds'] / 3600:.2f} & {r['seconds'] / 3600:.2f} & {r['peak_gpu_mb'] / 1024:.1f} \\\\"
         for r in cost["runs"]
     ]
-    rows.append(
-        f"\\midrule\n\\multicolumn{{5}}{{l}}{{Total, {cost['training_runs']} runs, {cost['restores']} restores}} "
-        f"& {cost['gpu_seconds'] / 3600:.2f} & \\\\"
-    )
-    caption = (
-        "Measured GPU cost per run (hours; process wall time includes model loading and image decoding). "
-        f"Devices: {', '.join(cost['devices'])}."
-    )
-    header = "Split & Draw & Steps & Train & Extract & Total & Peak GB"
-    return _table(caption, "tab:cost", "rrrrrrr", header, rows)
+    rows.append(f"\\midrule\nTotal & & & & & {cost['gpu_seconds'] / 3600:.2f} & \\\\")
+    header = "Split & Draw & Steps & Train (h) & Extract (h) & Total (h) & Peak GB"
+    return _tabular("rrrrrrr", header, rows)
 
 
-def _confirmation_table(conf: dict[str, Any]) -> str:
+def _confirmation(conf: dict[str, Any]) -> str:
     rows = [
         f"Frozen CE & {_ci(conf['ba']['ce:r100'])} & -- & -- \\\\",
         f"Frozen BS & {_ci(conf['ba']['bs:r100'])} & {_ci(conf['methods']['bs']['R'])} & "
         f"{_ci(conf['methods']['bs']['share'])} \\\\",
         f"LoRA + balanced MLR & {_ci(conf['ba']['lora:r100'])} & {_ci(conf['methods']['lora']['R'])} & "
         f"{_ci(conf['methods']['lora']['share'])} \\\\",
+        f"\\midrule\nLoRA minus BS & {_ci(conf['lora_minus_bs'])} & & \\\\",
     ]
-    paired = conf["lora_minus_bs"]
-    caption = (
-        f"Confirmation at $\\rho=100$ (30 draws, 10,000 paired replicates): test BA (\\%), recovery $R$ of "
-        f"$D={_ci(conf['D'])}$ pp and share $R/D$. LoRA minus BS: {_ci(paired)} pp "
-        f"({paired['verdict'].replace('_', ' ')})."
-    )
-    return _table(
-        caption, "tab:confirmation", "lrrr", "Method & BA & $R$ & $R/D$", rows
-    )
+    return _tabular("lrrr", "Method & BA & $R$ & $R/D$", rows)
 
 
-def _curves(screen: dict[str, Any], path: Path) -> None:
+def _gain_figure(screen: dict[str, Any], path: Path) -> None:
     plt.switch_backend("Agg")
-    figure, axes = plt.subplots(1, 3, figsize=(9.5, 3.2), sharey=True)
-    selection = screen["selection"]
-    for split, axis in zip(SPLITS, axes):
-        scores = selection["scores"][str(split)]
-        steps = (STEP0, *CHECKPOINTS)
+    figure, axis = plt.subplots(figsize=(5.2, 3.2))
+    for split, color in zip(SPLITS, _SERIES):
+        scores = screen["selection"]["scores"][str(split)]
+        gains = [scores[str(t)] - scores[str(STEP0)] for t in _STEPS]
         axis.plot(
-            steps,
-            [scores[str(t)] for t in steps],
-            color=_COLOR,
-            lw=2,
-            marker="o",
-            ms=6,
-            label="Recipe A, balanced MLR",
+            _STEPS, gains, color=color, lw=2, marker="o", ms=6, label=f"Split {split}"
         )
-        axis.axhline(
-            scores[str(STEP0)],
-            color=_MUTED,
-            lw=1,
-            ls=":",
-            label="Step 0 (pretrained, frozen BS)",
+        axis.annotate(
+            f"Split {split}",
+            (_STEPS[-1], gains[-1]),
+            xytext=(6, 0),
+            textcoords="offset points",
+            va="center",
+            fontsize=8,
+            color=_INK,
         )
-        chosen = selection["selected"][str(split)]["step"]
-        axis.set_title(
-            f"Split {split}: selected {_name(chosen)}", fontsize=10, color=_INK
-        )
-        axis.set_xticks(steps)
-        axis.set_xlabel("Optimizer steps", fontsize=9)
-        axis.grid(axis="y", color="#e5e5e5", lw=0.6)
-        for side in ("top", "right"):
-            axis.spines[side].set_visible(False)
-    axes[0].set_ylabel("Validation BA (%)", fontsize=9)
-    handles, labels = axes[0].get_legend_handles_labels()
-    figure.legend(
-        handles, labels, loc="lower center", ncol=2, frameon=False, fontsize=8
+    axis.axhline(0.0, color=_MUTED, lw=1, ls=":")
+    axis.axhline(STOP_MIN_GAIN_PP, color=_MUTED, lw=1, ls="--")
+    axis.annotate(
+        "required mean gain",
+        (0, STOP_MIN_GAIN_PP),
+        xytext=(2, 3),
+        textcoords="offset points",
+        fontsize=8,
+        color=_MUTED,
     )
-    figure.tight_layout(rect=(0, 0.1, 1, 1))
+    axis.set_xticks(_STEPS)
+    axis.set_xlabel(
+        "LoRA optimizer steps (0 = pretrained features)", fontsize=9, color=_INK
+    )
+    axis.set_ylabel("Validation BA minus step 0 (pp)", fontsize=9, color=_INK)
+    axis.legend(frameon=False, fontsize=8, loc="lower left")
+    axis.grid(axis="y", color=_GRID, lw=0.6)
+    for side in ("top", "right"):
+        axis.spines[side].set_visible(False)
+    figure.tight_layout()
     figure.savefig(path)
     plt.close(figure)
 
 
 def render(analysis: dict[str, Any], report_dir: Path) -> None:
-    """Write ``tables.tex`` and ``validation_curves.pdf``."""
+    """Write ``tab_*.tex`` fragments and ``validation_gain.pdf``."""
     screen = analysis["screening"]
-    _curves(screen, report_dir / "validation_curves.pdf")
-    parts = [_screening_table(screen), _readout_table(screen), _cost_table(screen)]
+    _gain_figure(screen, report_dir / "validation_gain.pdf")
+    parts = {
+        "screening": _screening(screen),
+        "readout": _readout(screen),
+        "cost": _cost(screen),
+    }
     if analysis["confirmation"] is not None:
-        parts.append(_confirmation_table(analysis["confirmation"]))
-    (report_dir / "tables.tex").write_text("\n\n".join(parts) + "\n", encoding="utf-8")
+        parts["confirmation"] = _confirmation(analysis["confirmation"])
+    for name, text in parts.items():
+        (report_dir / f"tab_{name}.tex").write_text(text, encoding="utf-8")
