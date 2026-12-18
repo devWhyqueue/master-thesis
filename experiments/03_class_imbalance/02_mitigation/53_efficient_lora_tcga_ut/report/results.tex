@@ -1,0 +1,43 @@
+The stop rule applies. Adaptation raises validation BA in all three splits, but the mean gain of the selected candidates is 0.97 points, just short of the required 1 point. The rule therefore keeps the pretrained representation, cRT on TCGA-UT reduces to frozen BS, and no test score was computed. The sections below report the checks, the screening result and the cost.
+
+\subsection*{Checks}
+All checks pass. Refitting the balanced MLR on the cached pretrained features reproduces the stored $\lambda$ in every split and all nine validation scores exactly (largest difference 0.00 points), so the step-0 candidate is the frozen BS readout of the intended-mitigation study. Before training, the zero-update adapter reproduces the cached features (cosine similarity at least 0.999998, relative $L_2$ error at most 0.0017). After training, the frozen Virchow2 weights carry the same digest in all three runs, all 128 LoRA tensors receive a nonzero gradient by the last step, and the training loss stays finite.
+
+\subsection*{Screening}
+Figure~\ref{fig:gain} and Table~\ref{tab:screening} show validation BA per checkpoint. In splits 0 and 1, every adapted checkpoint beats the pretrained features by 1.0 to 1.3 points. In split 2, only step 150 lies above them ($+0.35$); steps 600 and 1,200 fall slightly below. Step 150 is selected in every split. In split 0 step 600 is best, but step 150 lies within 0.25 points of it and is earlier. The selected gains are $+1.28$, $+1.29$ and $+0.35$ points, positive in all three splits, with a mean of $+0.97$. The second condition of the rule holds, the first misses by 0.03 points, and the study stops. Selecting the best checkpoint instead of the earliest one within 0.25 points would not change this: the mean gain would be 0.99 points.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{validation_gain.pdf}
+\caption{Validation BA of the balanced MLR readout relative to the pretrained features (step 0), per split (draw 0, $\rho=100$). Adaptation helps by about 1.3 points in splits 0 and 1 but by at most 0.35 points in split 2, so the mean gain of the selected checkpoints stays just below the required 1 point (dashed).}
+\label{fig:gain}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\input{tab_screening}
+\caption{Validation patient-macro BA (\%) of the balanced MLR readout per candidate (draw 0, $\rho=100$). Step 0 is the pretrained representation; A150, A600 and A1200 are the LoRA checkpoints. The selected candidate is the earliest within 0.25 points of the best; the gain is its BA minus step 0. All gains are positive, but their mean falls 0.03 points short of the 1-point stop threshold.}
+\label{tab:screening}
+\end{table}
+
+Unlike on BRACS, the adapted candidates move the features far from the pretrained ones and still gain validation BA (Table~\ref{tab:readout}). After 150 steps the validation features keep a mean cosine similarity of only 0.74 with the pretrained features (BRACS selected candidate: 0.9999), falling to 0.61 at 1,200 steps. The balanced readout fits the training patches almost perfectly at every checkpoint (training BA 96.5 to 98.1). Most of the gain is already present at step 150; longer training moves the features further without raising validation BA. The CE head trained with LoRA is itself a much weaker classifier of the validation patients than the balanced readout of its features (58.4 versus 74.6 points at step 150, 69.8 versus 74.3 at step 1,200). Re-training the readout is thus essential on adapted features, consistent with the low cRT share of the intended-mitigation study when its second stage used a stochastic-gradient head.
+
+\begin{table}[htbp]
+\centering
+\input{tab_readout}
+\caption{Readout diagnostics per checkpoint, mean over the three splits (draw 0). Train BA and val BA belong to the balanced MLR readout; head val BA belongs to the CE head trained with LoRA; cosine similarity and relative $L_2$ distance compare each checkpoint's validation features with the pretrained features. The features move far from the pretrained ones while the readout's validation BA changes little after step 150.}
+\label{tab:readout}
+\end{table}
+
+\subsection*{Consequence for cRT}
+Because the rule stops, cRT on TCGA-UT is the balanced MLR on the pretrained features, that is, frozen BS. Its test values are those of the intended-mitigation study: recovery $R=2.17$ $[1.82, 2.53]$ points of the damage $D=2.73$ $[2.35, 3.10]$, a share of 0.79 $[0.73, 0.86]$. This replaces the share of 0.73 of the stochastic-gradient cRT. On both datasets, cRT under a balanced readout and validation selection therefore equals frozen BS. On BRACS adaptation lowers validation BA; on TCGA-UT it raises it by about 1 point, which is not enough to meet the pre-specified threshold. Whether this gain would carry over to test data was not measured; with one draw per split, validation BA differences near 1 point remain uncertain.
+
+\subsection*{Cost}
+Screening used three runs of 1,200 steps, 5.4 GPU hours in total on A100 GPUs (Table~\ref{tab:cost}). Training took 2.7 seconds per step; extracting validation and test features at three checkpoints took about as long as training. The confirmation stage, which the rule did not reach, would have needed 27 further runs of the selected 150 steps.
+
+\begin{table}[htbp]
+\centering
+\input{tab_cost}
+\caption{Cost of the screening runs. Extraction computes validation and test features at every checkpoint. Peak GB is the peak GPU memory.}
+\label{tab:cost}
+\end{table}

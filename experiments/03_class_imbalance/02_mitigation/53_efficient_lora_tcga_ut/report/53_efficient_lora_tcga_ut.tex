@@ -1,0 +1,52 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,array,tabularx,graphicx}
+\usepackage[authoryear,round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\title{Does Representation Adaptation Help Classifier Re-Training\\under Class Imbalance on TCGA-UT?}
+\author{Yannik Queisler}
+\date{December 18, 2026}
+
+\begin{document}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlength{\emergencystretch}{2em}
+\maketitle
+\input{abstract}
+
+\section{Motivation}
+\label{sec:motivation}
+On TCGA-UT \citep{komura2022universalEncoding}, a linear readout of frozen Virchow2 features \citep{zimmermann2024virchow2} loses 2.73 points of patient-macro balanced accuracy (BA) when the class ratio rises from $\rho=1$ to $\rho=100$ \citep{queisler2026prevalenceTcga}. Classifier re-training (cRT) \citep{kang2020decouplingRepresentation} first learns a representation with ordinary cross-entropy (CE) on the imbalanced data and then re-trains a linear readout with balanced classes. In the intended-mitigation study, the first stage adapts Virchow2 through low-rank adaptation (LoRA) \citep{hu2022lora} for 2,400 optimizer steps and the second stage trains a linear head by stochastic gradient descent \citep{queisler2026mitigationTcga,queisler2026intendedMitigation}. This cRT recovers 2.00 points, a share of 0.73 of the damage. Balanced sampling (BS) on the frozen features, a class-balanced multinomial logistic regression (MLR), recovers 2.17 points (share 0.79 [0.73, 0.86]).
+
+On BRACS, a companion study held the readout fixed at this balanced MLR and varied only the first stage \citep{queisler2026efficientLora}. Validation selection chose a first stage that left the pretrained features practically unchanged, so the selected cRT equalled frozen BS; every candidate that moved the features lost validation accuracy. TCGA-UT differs in ways that could favour adaptation: it has 30 classes, ten times as many training patches (32,400) and a much higher balanced accuracy, and LoRA CE was not weaker than the frozen readout at $\rho=1$ \citep{queisler2026mitigationTcga}.
+
+This study asks: \emph{on TCGA-UT at $\rho=100$, does LoRA adaptation followed by the balanced MLR beat the same readout of the pretrained features, that is, frozen BS?} The hypothesis is that it does not. The study is designed to settle this with as few GPU runs as possible and to place cRT on TCGA-UT on the same footing as on BRACS: as the better of adapted and unadapted features under one balanced readout.
+
+\section{Design}
+\label{sec:design}
+Everything except the amount of adaptation is fixed. The study reuses the damage study's TCGA-UT design: three patient-disjoint splits with ten patient draws each, 30 training patients per class and a budget of 32,400 training patches, allocated at $\rho=100$ with a class-to-rank permutation per draw. Validation (243,100 patches) and test patients (238,530 patches) and the class order are unchanged. Images are resized bicubically and features are extracted in half precision, matching the cached pretrained features; training uses bfloat16. The encoder uses CLS plus mean patch-token pooling (2,560 dimensions).
+
+\paragraph{Candidates.}
+The first stage uses LoRA with rank 8 and scale $\alpha=16$ on all attention projections (query-key-value and output) of Virchow2, ordinary CE with empirical sampling, batch size 256, AdamW with weight decay $10^{-4}$, a randomly initialized linear head, and a learning rate of $10^{-4}$ for adapter and head with a cosine decay over 1,200 steps. This is the more adaptive of the two BRACS recipes; the conservative one, which starts the head at the frozen CE solution and lowers the encoder learning rate tenfold, left the BRACS features at a mean cosine similarity of 0.9999 with the pretrained ones \citep{queisler2026efficientLora} and so would reproduce the unadapted candidate. The schedule length follows the CE pilot of the TCGA-UT mitigation study, whose validation BA reached 69.1\% at 1,200 steps against 69.8\% at 2,400 and no further gain at 4,800 \citep{queisler2026mitigationTcga}; half the original schedule keeps most of the adaptation at half the cost. Checkpoints at 150, 600 and 1,200 steps are the adapted candidates. The unadapted candidate is the pretrained representation itself (step 0). Adapter initialization, head initialization and the patch sampling order come from fixed per-split and per-draw random seeds.
+
+\paragraph{Readout.}
+Each candidate representation is frozen and read out with the balanced MLR of the intended-mitigation study: class weights $w_c\propto n_c^{-1}$ and an L2 strength $\lambda$ selected on validation patient-macro BA from nine values between $10^{-6}$ and $100$. At step 0 this readout is frozen BS at full strength, so its validation BA is taken from the intended-mitigation records; a refit on the cached features must reproduce the stored $\lambda$ and all nine validation scores within 0.01 points.
+
+\paragraph{Selection and stop rule.}
+Screening uses draw 0 of each split at $\rho=100$ and validation data only. Per split, the selected candidate is the earliest one whose validation BA lies within 0.25 points of the best, so step 0 wins ties. The study stops unless the selected candidates beat step 0 by at least 1 point of validation BA on average over the three splits, with a positive gain in at least two splits. A stop means that validation selection does not adapt the representation: cRT then reduces to frozen BS, with the same features and the same readout, and its test values are those of BS.
+
+\paragraph{Confirmation.}
+If the rule passes, each split's locked step trains on all ten draws at $\rho=100$; draw 0 reuses the screening run. Test data enter only here. Recovery $R=\mathrm{BA}(100)-\mathrm{BA}_\mathrm{CE}(100)$, its share $R/D$ of the frozen-CE damage $D=\mathrm{BA}_\mathrm{CE}(1)-\mathrm{BA}_\mathrm{CE}(100)$, and the paired difference to frozen BS use the 10,000-replicate paired bootstrap over test patients and draws of the intended-mitigation study. A difference is material if its point estimate is at least 1 point and its lower 95\% bound is above 0. The study does not train at $\rho=1$, so the balanced gain of the adapted representation is not measured.
+
+\paragraph{Checks.}
+Before training, the zero-update adapter must reproduce the cached pretrained features on 32 training patches (cosine at least 0.999, relative $L_2$ error at most 0.01). After training, the frozen Virchow2 weights must be bit-identical, every LoRA tensor must have received a finite nonzero gradient, and the training rows must equal the cached design's rows. The study also records validation BA of the CE head itself, training BA of the readout, and the drift of each checkpoint's validation features from the pretrained features (mean cosine similarity and relative $L_2$ distance per patch).
+
+\section{Results}
+\label{sec:results}
+\input{results}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
