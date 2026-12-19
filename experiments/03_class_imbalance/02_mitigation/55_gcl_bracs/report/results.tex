@@ -1,0 +1,60 @@
+The revised GCL reaches 38.42\% BA at $\rho=100$, 0.30 points below frozen BS ($[-1.17, 0.58]$). The original GCL fell 1.49 points short of BS ($[-2.78, -0.13]$). The revision therefore removes most of the point deficit, but the remaining difference to BS is not resolved in either direction. Most of the change comes from the balanced class ratio: the revised GCL no longer loses accuracy against frozen CE at $\rho=1$, while its imbalance-specific recovery stays in the range of the original GCL and of BS.
+
+\subsection*{Checks}
+All checks pass. The six refitted diagnostic allocations reproduce their validation BA with a mean difference of $+0.04$ points and a largest absolute difference of 0.36 points (Table~\ref{tab:reproduction}), within the limits of 0.25 and 0.5 points. The re-selected reference records reproduce the intended-mitigation study exactly ($D=8.91$, $R_\mathrm{BS}=5.17$, and $R=3.69$, $G=-2.69$ for the original GCL). All 60 fits carry one digest of the frozen Virchow2 weights, give all 128 LoRA tensors a gradient in the last update and keep a finite loss. The cloud multipliers are 0.693 and 0.139 at $\rho=100$ in every draw and 0 at $\rho=1$. All 30 allocations have complete test predictions with the same patients, labels and training class counts as the CE record of their ratio.
+
+\begin{table}[htbp]
+\centering
+\input{tab_reproduction}
+\caption{Validation patient-macro BA (\%) of the six diagnostic allocations at $\rho=100$: diagnostic score and refit with the same settings and seeds. The differences are small, and the refits reproduce the diagnostic within the limits fixed before any test evaluation.}
+\label{tab:reproduction}
+\end{table}
+
+\subsection*{Recovery}
+Table~\ref{tab:ba} gives the test BA of every arm and Table~\ref{tab:recovery} the derived estimates. The revised GCL recovers $R=4.87$ $[3.36, 6.43]$ of the 8.91 points of damage (share 0.55 $[0.42, 0.67]$), compared with 3.69 (0.41) for the original GCL and 5.17 (0.58) for BS. No method recovers the damage fully.
+
+\begin{table}[htbp]
+\centering
+\input{tab_ba}
+\caption{Test patient-macro BA (\%) with 95\% intervals over 30 draws. The revised GCL lies close to frozen CE at $\rho=1$ and close to frozen BS at $\rho=100$; frozen BS equals frozen CE at $\rho=1$ because its class weights are then uniform.}
+\label{tab:ba}
+\end{table}
+
+The balanced gain explains most of the difference from the original GCL. At $\rho=1$, the revised GCL lies $G=-0.59$ $[-1.67, 0.49]$ points below frozen CE, a deficit not distinguishable from 0, where the original GCL lost 2.69 points. The revised features stay close to the pretrained ones: the mean cosine similarity between adapted and pretrained validation features is 0.999 at both ratios. The imbalance-specific recovery $R-G$ is 5.47 $[3.71, 7.34]$ points (share 0.61), between BS (5.17) and the original GCL (6.38).
+
+\begin{table}[htbp]
+\centering
+\small
+\input{tab_recovery}
+\caption{Recovery $R$, share $R/D$, balanced gain $G$ and imbalance-specific recovery $R-G$ in BA points, against frozen CE ($D=8.91$). The revised GCL recovers more than the original GCL because it no longer loses accuracy at $\rho=1$; its imbalance-specific recovery is not larger.}
+\label{tab:recovery}
+\end{table}
+
+\subsection*{Paired contrasts}
+Table~\ref{tab:paired} answers the central question. Against BS at $\rho=100$, the revised GCL lies 0.30 points lower, with an interval from $-1.17$ to $+0.58$. The deficit of 1.49 points thus shrinks to a difference that the data do not resolve, although a deficit of about one point remains compatible with them. In imbalance-specific form, the revised GCL exceeds BS by 0.29 $[-0.43, 1.03]$ points, which is also unresolved.
+
+\begin{table}[htbp]
+\centering
+\small
+\input{tab_paired}
+\caption{Paired differences in BA points with 95\% intervals. Columns give the difference at $\rho=1$ and $\rho=100$ and in imbalance-specific recovery $R-G$; for contrasts with BS, the $\rho=1$ column is the balanced gain $G$ of the respective GCL, because BS equals CE there. Only the gain over the original GCL at $\rho=1$ is material.}
+\label{tab:paired}
+\end{table}
+
+Against the original GCL, the revision gains 2.10 $[0.85, 3.33]$ points at $\rho=1$, the only material paired difference between methods. At $\rho=100$ it gains 1.19 points, but the lower bound lies just below 0 ($[-0.03, 2.38]$), so the improvement does not meet the material rule. Its imbalance-specific recovery is 0.91 points smaller than that of the original GCL ($[-2.37, 0.51]$). The revision therefore improves GCL mainly by removing a cost that the original first stage imposed at every class ratio, not by correcting the imbalance more strongly.
+
+\subsection*{Recall by class rank}
+Table~\ref{tab:thirds} splits recall at $\rho=100$ by the class's rank in the training allocation. The revised GCL raises tail recall from 6.7\% under frozen CE to 26.0\%, slightly more than BS (23.1\%) but less than the original GCL (33.9\%). It keeps more head recall than the original GCL (43.5 versus 37.1\%), though less than BS (47.3\%), and has the highest middle-third recall (43.3\%). Compared with the original GCL, the trade-off thus moves back toward the frequent classes, consistent with the weaker classifier cloud.
+
+\begin{table}[htbp]
+\centering
+\input{tab_thirds}
+\caption{Mean patient-macro recall (\%) at $\rho=100$ in the head, middle and tail thirds of the class ranks, over 30 draws. The revised GCL lies between BS and the original GCL in the head and tail and has the highest middle-third recall.}
+\label{tab:thirds}
+\end{table}
+
+\subsection*{Discussion}
+On BRACS, the revised GCL performs about as well as frozen BS: it recovers 0.55 of the damage, against 0.58 for BS. The adaptation budget and the classifier noise of the original implementation explain most of its deficit. With 25 conservative updates the encoder stays at the pretrained features, so GCL keeps the frozen features' balanced accuracy, and the rank-third recall is consistent with the weaker classifier cloud trading less head recall for tail recall. Neither change makes GCL a better correction of the imbalance than BS. The cloud and the effective-number sampler correct the readout's bias toward frequent classes about as much as reweighting the frozen readout. The evidence does not favour GCL over the simpler frozen method on this dataset. As for cRT, short adaptation helps here only by staying close to the pretrained features \citep{queisler2026efficientLora}.
+
+\subsection*{Limitations}
+The study is exploratory. The original test results motivated the diagnostic, and the diagnostic's validation patients selected the recipe, so this is not an independent test of the revised GCL. The recipe is one point in a space of adaptation budgets, learning rates and noise strengths; the noise strengths and the 25-update budget depart from the published method. The test intervals do not cover the variability of that recipe search or of retraining on a new cohort. Nondeterministic GPU arithmetic moved single-allocation validation BA by up to 0.36 points between identical refits. The design covers one encoder, one dataset and one severe class ratio. The comparison with frozen BS also compares a cosine classifier trained by stochastic gradient descent with a logistic-regression readout, so it combines differences in readout and in imbalance correction.

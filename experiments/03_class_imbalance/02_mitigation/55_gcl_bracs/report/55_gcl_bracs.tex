@@ -1,0 +1,59 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,array,tabularx,graphicx}
+\usepackage[authoryear,round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\title{Revised Gaussian Clouded Logit Adjustment\\under Class Imbalance on BRACS}
+\author{Yannik Queisler}
+\date{December 19, 2026}
+
+\begin{document}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlength{\emergencystretch}{2em}
+\maketitle
+\input{abstract}
+
+\section{Motivation}
+\label{sec:motivation}
+On BRACS \citep{brancati2022bracs}, a linear readout of frozen Virchow2 features \citep{zimmermann2024virchow2} loses 8.91 points of patient-macro balanced accuracy (BA) when the class ratio rises from $\rho=1$ to $\rho=100$ \citep{queisler2026prevalenceBracs}. Gaussian clouded logit adjustment (GCL) \citep{li2022gaussianClouded} addresses this damage in two stages. The first stage learns a representation with a cosine classifier whose logits are perturbed by class-dependent noise: the rarer a class, the larger the Gaussian ``cloud'' that pushes its logit down during training, so rare classes need a larger margin. The second stage freezes the representation and trains a new classifier with class-balanced sampling and a weaker cloud.
+
+In the intended-mitigation study, this two-stage GCL used a low-rank adaptation (LoRA) \citep{hu2022lora} of Virchow2 in the first stage and recovered 3.69 of the 8.91 points at $\rho=100$ \citep{queisler2026intendedMitigation}. Balanced sampling (BS) on the frozen features recovered 5.17 points, so GCL fell 1.49 points short. GCL also lost 2.69 points at $\rho=1$, where it should behave like ordinary cross-entropy (CE).
+
+A validation-only diagnostic of that implementation found three departures from the method as published. The first stage trained for 600 updates, the budget of the CE reference, and overfitted: on balanced data, training BA rose by 16 points while validation BA fell by 3 points. Both stages shared one noise scale, although the best classifier noise depended on how far the encoder had moved. And the implementation omitted the paper's normalization and clipping of the cloud and its first-stage mixup \citep{zhang2018mixup}. A revised recipe that stopped the first stage after 25 updates, lowered the classifier noise and restored normalization, clipping and mixup reached 41.41\% mean validation BA at $\rho=100$ over six training draws, against 39.28\% for the original validation-selected GCL and 41.94\% for BS. A similarly short first stage left cRT on BRACS at the pretrained features \citep{queisler2026efficientLora}.
+
+This study measures the revised GCL on test data. It asks whether correcting the adaptation budget and the classifier noise closes the 1.49-point deficit of GCL to BS at $\rho=100$, and how much of any change comes from removing the balanced-class deficit rather than from a better correction of the imbalance. The original test results informed the diagnostic that produced the recipe, so the study is an exploratory follow-up, not an independent test.
+
+\section{Design}
+\label{sec:design}
+The study uses the damage study's BRACS design: three patient-disjoint splits with ten patient draws each, 17 training patients per class and 3,213 training patches, allocated at $\rho=1$ (equal classes) or $\rho=100$ with a class-to-rank permutation per draw. Training rows, validation and test patients and the class order are those of the intended-mitigation study, so every comparison with its records is paired. Each draw is fitted at both ratios (60 complete two-stage fits).
+
+\paragraph{First stage.}
+Virchow2 is adapted through LoRA with rank 8 and scale $\alpha=16$ on all attention projections, as in the earlier mitigation studies \citep{queisler2026mitigationBracs}, together with a cosine classifier with logit scale $s=30$. Rows are sampled in proportion to their frequency (batch size 256). AdamW (weight decay $10^{-4}$) uses learning rates of $10^{-5}$ for the adapter and $10^{-4}$ for the classifier under the original cosine schedule over 600 updates, stopped after 25. Each batch is mixed with a random permutation of itself using one coefficient drawn from $\mathrm{Beta}(1,1)$, applied to the images and to the one-hot targets. For class $j$ with $n_j$ training patches, the cloud size is $\delta_j=\log n_{\max}-\log n_j$. The clouded logit of class $j$ is
+\begin{equation}
+z_j = s\left(\cos\theta_j - m\,\frac{\delta_j}{\max_k \delta_k}\,\bigl|\mathrm{clip}(\varepsilon_j/3,\,-1,\,1)\bigr|\right),\qquad \varepsilon_j\sim\mathcal N(0,1),
+\label{eq:cloud}
+\end{equation}
+with one draw $\varepsilon_j$ per example and class. Normalization by the largest gap and clipping follow the paper. The multiplier $m=3\sigma\max_k\delta_k$ keeps the original implementation's perturbation amplitude up to three standard deviations, with $\sigma=0.05$. At the BRACS gap $\log(1730/17)$, this gives $m=0.693$. At $\rho=1$ all gaps are zero, so the cloud vanishes and the first stage is mixup with CE.
+
+\paragraph{Second stage.}
+The adapted encoder is frozen and its features are extracted once. A new cosine classifier, initialized independently of the first stage, is trained for 200 updates (batch size 512, AdamW with learning rate $10^{-3}$) with the cloud of Eq.~\eqref{eq:cloud} at $\sigma=0.01$ ($m=0.139$) and without mixup. Rows are sampled by the class-balanced effective number \citep{cui2019classBalanced} with the constants of the authors' implementation ($a=0.9999$, $b=10^{-5}$). At $\rho=1$ this sampler is uniform. Predictions use the noise-free logits $s\cos\theta_j$.
+
+\paragraph{Fixed settings.}
+All settings are those of the diagnostic recipe, fixed before any test evaluation, including preprocessing and the seeds of the adapter, the classifiers, the row samplers, the clouds and mixup. The noise strengths and the reduced adaptation budget are adaptations of the published method; no setting is tuned in this study. The intended-mitigation study reported a one-stage GCL and a two-stage variant; the two-stage variant is the published method, and this study reports only that form, called GCL below. Its counterpart from the intended-mitigation study, with $\sigma$ selected on validation from $\{0.02, 0.05, 0.2\}$, is called the original GCL.
+
+\paragraph{Estimates.}
+The references are the intended-mitigation study's validation-selected records of frozen CE (both ratios), frozen BS ($\rho=100$) and the original GCL (both ratios). The damage is $D=\mathrm{CE}(1)-\mathrm{CE}(100)$. For each GCL version, recovery is $R=\mathrm{GCL}(100)-\mathrm{CE}(100)$ with share $R/D$, the balanced gain is $G=\mathrm{GCL}(1)-\mathrm{CE}(1)$, and $R-G$ is the imbalance-specific recovery. BS has $G=0$ by construction, because its class weights are uniform at $\rho=1$. Paired contrasts compare the revised GCL with the original GCL and with BS at each ratio and in imbalance-specific form. Recall is also reported for the head, middle and tail thirds of the class ranks. All intervals come from 10,000 paired bootstrap replicates over test patients and draws; a difference is material if its point estimate is at least 1 point and its lower 95\% bound is above 0.
+
+\paragraph{Checks.}
+Before any test prediction is scored, the six diagnostic allocations ($\rho=100$, draws 1 and 2 of each split) are refitted and must reproduce their diagnostic validation BA within 0.25 points on average and 0.5 points individually. The re-selected reference records must reproduce the intended-mitigation study's $D$, $R_\mathrm{BS}$, $R$ and $G$ of the original GCL within 0.01 points. Every fit must keep the frozen Virchow2 weights bit-identical, give every LoRA tensor a gradient and keep a finite loss. Every record must have complete test predictions and the same test patients, labels and training class counts as the CE record of its allocation.
+
+\section{Results}
+\label{sec:results}
+\input{results}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
