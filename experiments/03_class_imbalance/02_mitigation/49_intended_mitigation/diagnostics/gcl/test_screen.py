@@ -1,5 +1,6 @@
 """Small CPU checks of matched GCL training and validation-only evaluation."""
 
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -9,6 +10,7 @@ import torch
 import evaluate
 import fidelity
 import screen
+import tcga
 from mitigation.methods import CosineHead, gcl_delta, gcl_loss
 from mitigation.train import Stage1Artifacts
 from mitigation.train.stage1_step import StepModel
@@ -79,6 +81,9 @@ def test_matched_readout(tmp_path: Path) -> None:
     }
     cases = np.arange(len(labels))
     data = evaluate.Allocation(cases, cases, cached, config, 1, trial)
+    matched = tcga._score(data, cached, 0.01)
+    assert matched == tcga._score(data, cached, 0.01)
+    assert 0.0 <= matched <= 100.0
     results = evaluate._compare(data, cached)
     assert results == evaluate._compare(data, cached)
     assert np.isfinite(evaluate._score(data, cached, None)["validation"])
@@ -88,6 +93,32 @@ def test_matched_readout(tmp_path: Path) -> None:
         evaluate._check_rows(cached, labels, labels[::-1], cached.counts)
     with pytest.raises(FileNotFoundError):
         evaluate._checkpoint(data, trial, 25)
+
+
+def test_tcga_ce_control(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Only the matched CE training and validation checkpoint should be needed."""
+    monkeypatch.setattr(tcga, "CRT", tmp_path / "records")
+    root = tmp_path / "lora/split=1/r100_A/draw_2"
+    root.mkdir(parents=True)
+    trial = screen.Trial(1, 2, "r100", "slow_matched_mix", tmp_path)
+    cache = _features()
+    cases = np.arange(len(cache.train_y))
+    data = evaluate.Allocation(cases, cases, cache, {}, 1002, trial)
+    checkpoint = {
+        "step": 150,
+        "train_y": cache.train_y,
+        "val_y": cache.val_y,
+        "counts": cache.counts,
+        "train_embeddings": cache.train_embeddings + 1,
+        "val_embeddings": cache.val_embeddings + 2,
+    }
+    torch.save(checkpoint, root / "ckpt_150.pt")
+    assert tcga._features(data, "frozen") is cache
+    ce = tcga._features(data, "ce150")
+    torch.testing.assert_close(ce.val_embeddings, cache.val_embeddings + 2)
+    mismatch = data._replace(cached=replace(cache, val_y=cache.val_y[::-1]))
+    with pytest.raises(ValueError, match="Mismatched"):
+        tcga._features(mismatch, "ce150")
 
 
 def test_paper_cloud() -> None:

@@ -1,4 +1,4 @@
-"""Refit identical GCL heads and score only the BRACS validation partition."""
+"""Refit identical GCL heads and score only the validation partition."""
 
 from __future__ import annotations
 
@@ -39,8 +39,8 @@ class Allocation(NamedTuple):
     trial: Trial
 
 
-def _context(trial: Trial) -> Allocation:
-    config = load_protocol_config("configs/bracs.yaml")
+def _context(trial: Trial, config_path: str = "configs/bracs.yaml") -> Allocation:
+    config = load_protocol_config(config_path)
     shard = load_shard(config, trial.split)
     where = trial.split, trial.draw, trial.arm
     cache = cache_arm(config, (shard.train_df, shard.classes), where)

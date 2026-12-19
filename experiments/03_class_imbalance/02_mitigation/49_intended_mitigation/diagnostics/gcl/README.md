@@ -1,5 +1,7 @@
 # BRACS GCL validation diagnostic
 
+The [TCGA-UT follow-up](tcga.md) compares this revision with a 150-update schedule.
+
 This is an exploratory follow-up to exp-49. Every GCL score comes from a new cosine classifier trained with the exp-41 class-based effective number sampler on fixed embeddings. The zero-update and frozen-cache rows are controls. The diagnostic uses training and validation rows only. It makes no new test predictions.
 
 ## Results
