@@ -1,0 +1,49 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,array,tabularx,graphicx}
+\usepackage[authoryear,round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\title{Recovery by Classifier Re-Training with LoRA Adaptation\\under Class Imbalance on TCGA-UT}
+\author{Yannik Queisler}
+\date{December 19, 2026}
+
+\begin{document}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlength{\emergencystretch}{2em}
+\maketitle
+\input{abstract}
+
+\section{Motivation}
+\label{sec:motivation}
+On TCGA-UT \citep{komura2022universalEncoding}, a linear readout of frozen Virchow2 features \citep{zimmermann2024virchow2} loses 2.73 points of patient-macro balanced accuracy (BA) when the class ratio rises from $\rho=1$ to $\rho=100$ \citep{queisler2026prevalenceTcga}. Classifier re-training (cRT) \citep{kang2020decouplingRepresentation} first learns a representation with ordinary cross-entropy (CE) on the imbalanced data and then re-trains a readout with balanced classes. Balanced sampling (BS) on the frozen features, a class-balanced multinomial logistic regression (MLR), recovers 2.17 of the 2.73 points (share 0.79); cRT with a 2,400-step low-rank adaptation (LoRA) \citep{hu2022lora} and a stochastic-gradient head recovers 2.00 points (share 0.73) \citep{queisler2026intendedMitigation}.
+
+A validation screening then held the readout fixed at the balanced MLR and asked whether any amount of LoRA adaptation beats the pretrained features \citep{queisler2026efficientLoraTcga}. Adaptation for 150 steps was the best candidate in every split and raised validation BA by 0.97 points on average, positive in all three splits but just below the pre-specified 1-point threshold. The screening therefore stopped and reported cRT as frozen BS, as on BRACS, where selection chose not to adapt at all \citep{queisler2026efficientLora}.
+
+This study measures that candidate on test data. It asks two questions: \emph{does cRT with the screened adaptation beat frozen BS at $\rho=100$}, and \emph{is any gain specific to imbalance or does it also appear with balanced classes}? The second question matters because cRT is meant to fix the readout's bias toward frequent classes; a better representation that helps at every class ratio is a different benefit.
+
+\section{Design}
+\label{sec:design}
+Everything except the representation is shared with the frozen references. The study uses the damage study's TCGA-UT design: three patient-disjoint splits with ten patient draws each, 30 training patients per class and 32,400 training patches, allocated at $\rho=1$ (equal classes) or $\rho=100$ with a class-to-rank permutation per draw. Validation (243,100 patches) and test patients (238,530 patches) and the class order are unchanged. Images are resized bicubically, features are extracted in half precision and training uses bfloat16; the encoder pools the CLS and mean patch tokens (2,560 dimensions).
+
+\paragraph{Candidate.}
+The candidate is fixed by the screening and not selected again. LoRA with rank 8 and scale $\alpha=16$ on all attention projections of Virchow2 is trained with ordinary CE, empirical sampling, batch size 256, AdamW with weight decay $10^{-4}$, a randomly initialized linear head and a learning rate of $10^{-4}$ under a cosine decay over 1,200 steps, and stopped at step 150. Every draw is trained at both ratios (60 runs); adapter initialization, head initialization and patch order come from fixed seeds per split and draw, shared by both ratios. The screening's draw-0 runs are retrained rather than reused, which shows how much nondeterministic GPU arithmetic alone moves validation BA.
+
+\paragraph{Readout and references.}
+Each run's features are frozen and read out with the balanced MLR of the intended-mitigation study: class weights $w_c\propto n_c^{-1}$ and an L2 strength selected on validation patient-macro BA from nine values. The references are that study's frozen records: CE at both ratios and BS at $\rho=100$. At $\rho=1$ the balanced weights are uniform, so BS equals CE there.
+
+\paragraph{Estimates and decision rules.}
+The damage is $D=\mathrm{CE}(1)-\mathrm{CE}(100)$. For LoRA cRT, recovery is $R=\mathrm{cRT}(100)-\mathrm{CE}(100)$ with share $R/D$, the balanced gain is $G=\mathrm{cRT}(1)-\mathrm{CE}(1)$, and $R-G$ is the imbalance-specific recovery. BS has $G=0$ by construction. Two paired contrasts compare LoRA cRT with BS: the total difference at $\rho=100$ and the imbalance-specific difference $(R-G)-R_\mathrm{BS}$. All intervals come from 10,000 paired bootstrap replicates over test patients and draws. Fixed before any fit: LoRA cRT beats BS if the total contrast is material (point at least 1 point, lower 95\% bound above 0); a lower bound above 0 with a smaller point is a resolved but small gain; the gain is called generic if $G$ has a lower bound above 0 and the imbalance-specific contrast is not material.
+
+\paragraph{Checks.}
+Frozen BS must reproduce the intended-mitigation study's $D$ and $R$ within 0.01 points. Each run must pass the zero-update check on 32 training patches (cosine at least 0.999, relative $L_2$ error at most 0.01), keep the frozen Virchow2 weights bit-identical, give every LoRA tensor a nonzero gradient and keep a finite loss; the readout refuses training rows that differ from the cached design.
+
+\section{Results}
+\label{sec:results}
+\input{results}
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

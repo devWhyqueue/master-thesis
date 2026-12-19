@@ -1,0 +1,47 @@
+LoRA cRT reaches 74.30\% BA at $\rho=100$, 0.96 points above frozen BS ($[0.64, 1.29]$). By the pre-specified rule this is a resolved but small gain: the lower bound is above 0, but the point estimate is just below 1 point. The gain is not specific to imbalance. The adapted representation is better at both class ratios, and its imbalance-specific recovery equals that of BS.
+
+\subsection*{Checks}
+All checks pass. Frozen BS reproduces the intended-mitigation study exactly ($D=2.73$, $R_\mathrm{BS}=2.17$). In all 60 runs the zero-update adapter reproduces the cached features (cosine at least 0.999995, relative $L_2$ error at most 0.0031), the frozen weights carry one digest, every LoRA tensor receives a gradient and the loss stays finite. The retrained draw-0 runs at $\rho=100$ differ from the screening runs with the same seeds by $-0.46$, $+0.26$ and $+0.57$ points of validation BA in the three splits. Nondeterministic GPU arithmetic alone thus moves a single draw's validation BA by about half a point, as much as the screening's smallest split gain.
+
+\subsection*{Recovery}
+Table~\ref{tab:ba} gives the test BA of every arm and Table~\ref{tab:contrasts} the derived estimates. LoRA cRT recovers 3.13 points at $\rho=100$, more than the frozen damage of 2.73: its share is 1.15 $[1.02, 1.29]$. At $\rho=100$ it even exceeds frozen CE at $\rho=1$ (74.30 versus 73.90). A share above 1 does not mean that cRT removes more than the damage; it means that the share mixes two effects. At $\rho=1$, LoRA cRT also lies above frozen CE, by $G=1.10$ $[0.77, 1.42]$ points. Removing this balanced gain leaves an imbalance-specific recovery of $R-G=2.03$ $[1.66, 2.40]$ points (share 0.74 $[0.67, 0.82]$), which matches BS: the imbalance-specific contrast is $-0.13$ $[-0.34, 0.07]$. By the pre-specified rule the gain over BS is therefore generic. Adaptation improves the representation for the balanced readout at any class ratio. The balanced readout then removes the imbalance damage of the adapted features about as well as it removes that of the pretrained features: LoRA cRT loses 0.69 points from $\rho=1$ to $\rho=100$, against 0.57 for BS.
+
+\begin{table}[htbp]
+\centering
+\input{tab_ba}
+\caption{Test patient-macro BA (\%) with 95\% intervals over 30 draws. LoRA cRT lies above the frozen references at both class ratios; frozen BS equals frozen CE at $\rho=1$ because its class weights are then uniform.}
+\label{tab:ba}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\input{tab_contrasts}
+\caption{Recovery $R$, share $R/D$, balanced gain $G$ and imbalance-specific recovery $R-G$ in BA points, against frozen CE ($D=2.73$). The SGD-head cRT row is the intended-mitigation study's 2,400-step adaptation with a stochastic-gradient head. The last row gives the paired differences between LoRA cRT and frozen BS: the total gain is resolved but below 1 point, and the imbalance-specific difference is indistinguishable from 0.}
+\label{tab:contrasts}
+\end{table}
+
+Figure~\ref{fig:share} places the shares side by side. Compared with the SGD-head cRT of the intended-mitigation study, shorter adaptation and the balanced MLR readout turn a balanced-class deficit ($G=-0.47$) into a gain ($G=+1.10$). The imbalance-specific recovery stays in the same range (2.03 versus 2.47 points). The improvement of cRT on TCGA-UT thus comes from the representation stage no longer harming balanced accuracy, and then improving it, not from a better correction of the imbalance.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{recovery_share.pdf}
+\caption{Share of the frozen-CE damage recovered at $\rho=100$, with 95\% intervals. LoRA cRT's total share exceeds 1 because adaptation also improves balanced accuracy; its imbalance-specific share ($R-G$) matches frozen BS. Dashed: full recovery.}
+\label{fig:share}
+\end{figure}
+
+\subsection*{Readout diagnostics}
+Table~\ref{tab:diagnostics} shows why the balanced readout matters on adapted features. The CE head trained with LoRA reaches 72.9\% validation BA at $\rho=1$ but only 59.4\% at $\rho=100$; the balanced MLR on the same features reaches 75.2\% and 74.6\%. The imbalanced CE head is strongly biased toward frequent classes, while the representation it shaped still separates the rare classes well. The features move far from the pretrained ones at both ratios (mean validation cosine 0.72 and 0.74). The readout fits the training patches almost perfectly (training BA 95.5 to 95.6), as in the screening.
+
+\begin{table}[htbp]
+\centering
+\input{tab_diagnostics}
+\caption{Readout diagnostics of LoRA cRT, mean over 30 draws. Train BA and val BA belong to the balanced MLR readout; head val BA belongs to the CE head trained with LoRA; cosine compares validation features with the pretrained ones. Only at $\rho=100$ does the CE head fall far behind the balanced readout of its own features.}
+\label{tab:diagnostics}
+\end{table}
+
+\subsection*{Cost}
+The 60 runs took 39.2 GPU hours on A100, H100 and H200 GPUs: 2.3 seconds per training step (about 6 minutes per run) and about 33 minutes per run to extract training, validation and test features.
+
+\subsection*{Discussion}
+On TCGA-UT, cRT with a short LoRA adaptation and a balanced readout reaches a higher test BA at $\rho=100$ than every mitigation of the intended-mitigation study, 0.96 points above the best of them, frozen BS. The gain is real but not an imbalance correction. It appears equally with balanced classes, so it belongs to the representation, not to cRT's decoupling of representation and classifier. BRACS shows the opposite case: there, every amount of adaptation lowers validation BA, and cRT reduces to frozen BS \citep{queisler2026efficientLora}. Whether adaptation helps thus depends on the dataset rather than on imbalance. Two limits apply. The adapted candidate was chosen on validation draw 0 of each split, which also enters the test estimate, although selection never saw test patients. And the share relative to frozen CE overstates cRT as an imbalance method; the imbalance-specific share of 0.74 is the comparable number.
