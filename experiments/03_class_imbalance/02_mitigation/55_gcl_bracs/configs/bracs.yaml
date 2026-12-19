@@ -1,0 +1,30 @@
+# Revised two-stage GCL on BRACS (exp-55, protocol gcl-bracs-v1). Fixed before any fit; no further tuning.
+# Exploratory follow-up to exp-49: the original exp-49 test results informed the investigation that produced this recipe
+# (exp-49 diagnostics/gcl, validation only). exp-49 and all its outputs stay unchanged; its GCL2 records are the
+# "original GCL" comparator. One method is reported: GCL (no separate GCL2).
+# Recipe (diagnostic `slow_matched_mix` encoder + `matched` classifier, mean validation BA 41.41 % over six allocations):
+#   stage 1: Virchow2 + LoRA (exp-41 r8/alpha16), cosine head (s = 30), empirical sampling, batch 256, AdamW wd 1e-4,
+#            adapter lr 1e-5, head lr 1e-4, cosine schedule over 600 steps stopped after 25 updates, mixup Beta(1, 1)
+#            with one cloud draw per mixed example, normalized and clipped cloud with multiplier 3 * 0.05 * max gap.
+#   stage 2: encoder frozen, new cosine head, exp-41 stage-2 loop (200 updates, batch 512, lr 1e-3, wd 0), CBEN
+#            sampler with the authors' implementation constants (a = 0.9999, b = 1e-5), normalized and clipped cloud
+#            with multiplier 3 * 0.01 * max gap, no mixup. No noise at inference.
+#   At the r100 gap ln(1730/17) the multipliers are 0.693 and 0.139; at rho = 1 every gap is zero, so no cloud.
+# Preprocessing: exp-41 decode transform and BF16 extraction (`forward_embeddings`), as in the diagnostic.
+# Seeds: exp-52 adapter/head seeds, sampler and cloud generators = draw, mixup generators = 17000 + draw,
+#   stage-2 head = 1000 * split + draw.
+# Runs: 3 splits x 10 draws x {r1, r100} = 60 complete fits on exp-49's patient allocations.
+# Validation reproduction gate (before any test record): the six diagnostic allocations (r100, splits 0-2, draws 1-2)
+#   must match `fidelity.json` slow_matched_mix/matched within 0.25 pp on average and 0.5 pp individually;
+#   otherwise investigate before writing test records.
+# Analysis: exp-49 patient-macro BA, 10,000 paired replicates (exp-45 _Design). References are exp-49's validation-
+#   selected frozen CE (r1, r100), BS (r100) and GCL2 (r1, r100) records, reproduced within 0.01 pp of exp-49.
+#   Reported: BA, R, R/D, G, R - G, (R - G)/D; GCL - original GCL and GCL - BS with 95 % intervals; head/middle/tail recall.
+#   Central question: does the revision close exp-49's 1.49 pp deficit of GCL2 to BS at rho = 100? Reported either way.
+intended_config: experiments/03_class_imbalance/02_mitigation/49_intended_mitigation/configs/bracs.yaml
+
+paths:
+  outputs: experiments/03_class_imbalance/02_mitigation/55_gcl_bracs/outputs/bracs
+
+protocol:
+  id: gcl-bracs-v1
