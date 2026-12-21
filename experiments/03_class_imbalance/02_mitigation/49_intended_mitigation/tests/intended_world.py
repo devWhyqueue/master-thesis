@@ -158,15 +158,21 @@ def manifest_test_labels(config: dict[str, Any]) -> np.ndarray:
     return manifest.query("split == 'test'")["cancer_type"].map(CLASSES.index).to_numpy()
 
 
-def write_record(directory: Path, labels: np.ndarray, preds: np.ndarray, validation_ba: float = 0.5) -> None:
-    """One minimal run record: test labels/preds, a validation BA endpoint, a selected lambda."""
+def write_record(
+    directory: Path, labels: np.ndarray, preds: np.ndarray, validation_ba: float = 0.5, test_ba: float = 1.0
+) -> None:
+    """One minimal run record: test labels/preds and BA endpoints, a selected lambda."""
     write_run_record(
         directory,
         {
             "selected_lambda": 1e-2,
             "splits": {
                 "validation": {"endpoints": {"patient_macro_balanced_accuracy": validation_ba}},
-                "test": {"labels": labels, "preds": preds},
+                "test": {
+                    "labels": labels,
+                    "preds": preds,
+                    "endpoints": {"patient_macro_balanced_accuracy": test_ba},
+                },
             },
         },
     )

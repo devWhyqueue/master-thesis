@@ -4,7 +4,8 @@ Every distribution comes from exp-40's validation-only ``select`` and patient-ma
 (``selected_ba``) pooled with exp-45's shared design (contexts, canonical class order, one set
 of draw weights), so all contrasts are paired. Column zero is the observed estimate; intervals
 use the replicate columns. Frozen-feature and LoRA methods are measured against the frozen
-logistic-regression CE; CUDA against CE_SGD through its own code path. Analysis refuses inputs
+logistic-regression CE, corrected CUDA (cuda-v2, locked joint selection) included; its matched
+AdamW CE and exp-45's CUDA enter secondary contrasts only. Analysis refuses inputs
 whose gates failed, any missing record, and any shard whose records disagree on test labels.
 """
 
@@ -34,6 +35,7 @@ from intended import (
     lr_paths,
     sgd_paths,
 )
+from intended.cuda.analyze import cuda_dirs, cuda_summaries, secondary
 from intended.render import render_results
 
 __all__ = ["analyze_dataset", "contrasts", "run_analyze", "share_summary", "summarize"]
@@ -84,15 +86,15 @@ def contrasts(dists: dict[str, np.ndarray]) -> dict[str, Any]:
         by_construction = m in G_BY_CONSTRUCTION
         g = np.zeros_like(r) if by_construction else dists[f"{m}:r1"] - dists["ce:r1"]
         methods[m] = {**_block(r, d_lr, g), "G_by_construction": by_construction}
-    d_sgd = dists["sgd_ce:r1"] - dists["sgd_ce:r100"]
-    cuda_r = dists["sgd_cuda:r100"] - dists["sgd_ce:r100"]
-    methods["cuda"] = _block(cuda_r, d_sgd, dists["sgd_cuda:r1"] - dists["sgd_ce:r1"])
-    ba = {
-        k: _interval(v) for k, v in dists.items() if k.split(":")[0] in ("ce", "sgd_ce")
-    }
+    for name, label in (("cuda", "cuda"), ("cuda_original", "sgd_cuda")):
+        r = dists[f"{label}:r100"] - dists["ce:r100"]
+        methods[name] = _block(r, d_lr, dists[f"{label}:r1"] - dists["ce:r1"])
+    references = ("ce", "sgd_ce", "ce_matched")
+    ba = {k: _interval(v) for k, v in dists.items() if k.split(":")[0] in references}
     return {
-        "baseline": {"ba": ba, "D": summarize(d_lr), "D_sgd": summarize(d_sgd)},
+        "baseline": {"ba": ba, "D": summarize(d_lr)},
         "methods": methods,
+        "cuda_secondary": {k: summarize(v) for k, v in secondary(dists).items()},
         "sensitivity": _sensitivity(dists),
     }
 
@@ -200,6 +202,8 @@ def analyze_dataset(
     """All contrasts, selection frequencies and rank-third recall of one dataset."""
     _require_gates(config, report_dir)
     selections, dirs = _selected_dirs(_specs(config))
+    cuda = cuda_dirs(config, report_dir)
+    dirs.update(cuda)
     _require_paired(dirs)
     design = _Design(config)
     k = len(design.names)
@@ -215,6 +219,7 @@ def analyze_dataset(
         "selection_frequency": {
             label: selected_frequency(sel) for label, sel in selections.items()
         },
+        **cuda_summaries(config, cuda, k, report_dir),
         "thirds": {
             label: selected_thirds(dirs[label], design.ctxs, k) for label in r100
         },

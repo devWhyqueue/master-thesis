@@ -15,9 +15,10 @@ _NAMES = {
     "crt": "cRT",
     "gcl": "GCL",
     "gcl2": "GCL2",
-    "cuda": r"CUDA (vs CE$_\mathrm{SGD}$)",
+    "cuda": "CUDA",
+    "cuda_original": r"CUDA, exp-45 rule$^{\ddagger}$",
 }
-_GROUPS = (("la", "bs", "disalign"), ("crt", "gcl", "gcl2"), ("cuda",))
+_GROUPS = (("la", "bs", "disalign"), ("crt", "gcl", "gcl2"), ("cuda", "cuda_original"))
 _BOLD_COLUMNS = ("R", "share", "R_minus_G")
 _MATERIAL = (
     r"$^{*}$ material (point estimate $\geq 1$ percentage point, lower bound $> 0$)."
@@ -25,22 +26,26 @@ _MATERIAL = (
 _BASELINE_HEAD = (
     r"\begin{table}[t]\centering\small",
     r"\caption{Cross-entropy (CE) references: patient-macro balanced accuracy (BA, \%) for"
-    r" logistic regression (LR) and stochastic gradient descent (SGD). r1 and r100 denote"
-    r" class ratios $\rho=1$ and $\rho=100$. Damage $D$ = BA(r1) $-$ BA(r100), with"
-    r" 95\,\% intervals; " + _MATERIAL + "}",
+    r" logistic regression (LR), the reference of every contrast, and for the matched"
+    r" AdamW head trained at CUDA's selected learning rate without augmentation."
+    r" r1 and r100 denote class ratios $\rho=1$ and $\rho=100$. Damage"
+    r" $D$ = BA(r1) $-$ BA(r100), with 95\,\% intervals; " + _MATERIAL + "}",
     r"\label{tab:baselines}",
     r"\begin{tabular}{lrrlrrl}\toprule",
-    r"Dataset & LR r1 & LR r100 & $D$ & SGD r1 & SGD r100 & $D_\mathrm{SGD}$ \\ \midrule",
+    r"Dataset & LR r1 & LR r100 & $D$ & AdamW r1 & AdamW r100 & $D_\mathrm{AdamW}$ \\ \midrule",
 )
 _CONTRAST_HEAD = (
     r"\begin{table}[t]\centering\small",
     r"\caption{Recovery of the class-imbalance damage at $\rho=100$, with 95\,\% intervals."
     r" Contrasts are in percentage points of balanced accuracy; $R/D$ is the share of the"
     r" damage $D$ recovered. LA, BS and DisAlign use frozen features; cRT, GCL and GCL2"
-    r" use LoRA; CUDA is compared with its SGD-trained reference and $D_\mathrm{SGD}$."
+    r" use LoRA; CUDA trains an AdamW head through the frozen encoder. Every method uses"
+    r" the logistic-regression reference and its $D$."
     r" Bold: largest point estimate per dataset and column. "
     + _MATERIAL
-    + r" $^{\dagger}$ zero by construction (equal class counts at $\rho=1$).}",
+    + r" $^{\dagger}$ zero by construction (equal class counts at $\rho=1$)."
+    r" $^{\ddagger}$ previous implementation (exp-45 curriculum, learning rate $10^{-4}$),"
+    r" shown for comparison and excluded from bold.}",
     r"\label{tab:contrasts}",
     r"\begin{tabular}{@{}lllll@{}}\toprule",
     r" & Recovery & Share of damage & Balanced gain & Imbalance-specific \\",
@@ -75,12 +80,12 @@ def _row(method: str, block: dict[str, Any], best: dict[str, str]) -> str:
 
 def _dataset_rows(dataset: str, analysis: dict[str, Any]) -> list[str]:
     methods = analysis["methods"]
+    ranked = [m for m in methods if m != "cuda_original"]
     best = {
-        column: max(methods, key=lambda m, c=column: methods[m][c]["point"])
+        column: max(ranked, key=lambda m, c=column: methods[m][c]["point"])
         for column in _BOLD_COLUMNS
     }
-    base = analysis["baseline"]
-    damage = rf"$D={base['D']['point']:.2f}$, $D_\mathrm{{SGD}}={base['D_sgd']['point']:.2f}$"
+    damage = rf"$D={analysis['baseline']['D']['point']:.2f}$"
     rows = [rf"\multicolumn{{5}}{{@{{}}l}}{{\emph{{{_NAMES[dataset]}}} ({damage})}} \\"]
     for index, group in enumerate(_GROUPS):
         if index:
@@ -97,9 +102,9 @@ def _baseline_row(dataset: str, analysis: dict[str, Any]) -> str:
         f"{ba['ce:r1']['point']:.2f}",
         f"{ba['ce:r100']['point']:.2f}",
         _cell(base["D"]),
-        f"{ba['sgd_ce:r1']['point']:.2f}",
-        f"{ba['sgd_ce:r100']['point']:.2f}",
-        _cell(base["D_sgd"]),
+        f"{ba['ce_matched:r1']['point']:.2f}",
+        f"{ba['ce_matched:r100']['point']:.2f}",
+        _cell(analysis["cuda_secondary"]["D_matched"]),
     ]
     return " & ".join(cells) + r" \\"
 
@@ -113,4 +118,39 @@ def render_results(analysis: dict[str, Any]) -> str:
         if index:
             rows.append(r"\midrule")
         rows.extend(_dataset_rows(dataset, datasets[dataset]))
-    return "\n".join([*_BASELINE_HEAD, *baseline, _TAIL, *_CONTRAST_HEAD, *rows, _TAIL])
+    tables = [*_BASELINE_HEAD, *baseline, _TAIL, *_CONTRAST_HEAD, *rows, _TAIL]
+    return "\n".join([*tables, *_cuda_table(datasets), _TAIL])
+
+
+_CUDA_ROWS = (
+    ("augmentation", "CUDA $-$ matched AdamW CE"),
+    ("optimizer", "Matched AdamW CE $-$ LR CE"),
+    ("implementation", "Corrected CUDA $-$ exp-45 rule"),
+)
+_CUDA_HEAD = (
+    r"\begin{table}[t]\centering\small",
+    r"\caption{Decomposition of CUDA's balanced-accuracy difference to the LR reference, in"
+    r" percentage points with 95\,\% intervals. The matched AdamW CE shares CUDA's selected"
+    r" learning rate, seeds and training path without augmentation. The last row compares"
+    r" CUDA with balanced sampling (BS) at $\rho=100$. " + _MATERIAL + "}",
+    r"\label{tab:cuda}",
+    r"\begin{tabular}{@{}lllll@{}}\toprule",
+)
+
+
+def _cuda_table(datasets: dict[str, Any]) -> list[str]:
+    """Augmentation, optimizer and implementation contrasts of CUDA at both ratios."""
+    names = list(datasets)
+    head = " & ".join(["", *(rf"{_NAMES[d]} r1 & {_NAMES[d]} r100" for d in names)])
+    rows = [*_CUDA_HEAD, head + r" \\ \midrule"]
+    for key, label in _CUDA_ROWS:
+        cells = [
+            _cell(datasets[d]["cuda_secondary"][f"{key}_{arm}"])
+            for d in names
+            for arm in ("r1", "r100")
+        ]
+        rows.append(" & ".join([label, *cells]) + r" \\")
+    secondary = [datasets[d]["cuda_secondary"]["minus_bs_r100"] for d in names]
+    bs = [c for summary in secondary for c in ("", _cell(summary))]
+    rows.append(" & ".join(["CUDA $-$ BS", *bs]) + r" \\")
+    return rows

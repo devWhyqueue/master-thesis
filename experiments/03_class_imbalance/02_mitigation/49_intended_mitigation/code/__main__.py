@@ -14,6 +14,7 @@ from centre import N_DRAWS
 
 from intended import load_protocol_config, validate_protocol
 from intended.analyze import run_analyze
+from intended.cuda.crosscheck import run_crosscheck
 from intended.cuda.fit import fit_cuda_task, fit_matched_shard
 from intended.cuda.select import lock_selection
 from intended.cuda import N_TASKS
@@ -51,6 +52,7 @@ def _parser() -> argparse.ArgumentParser:
     commands.add_parser("check-ce", help="gate 3: CE refits against exp-25/26")
     commands.add_parser("select-cuda", help="lock the validation-selected CUDA knobs")
     commands.add_parser("analyze", help="all contrasts over both configs")
+    commands.add_parser("crosscheck", help="recompute CUDA contrasts independently")
     return parser
 
 
@@ -67,8 +69,9 @@ def main(argv: list[str] | None = None) -> None:
     configs = [load_protocol_config(Path(p)) for p in args.config]
     for config in configs:
         validate_protocol(config)
-    if args.command == "analyze":
-        logger.info("analysis written to %s", run_analyze(configs))
+    if args.command in ("analyze", "crosscheck"):
+        run = run_analyze if args.command == "analyze" else run_crosscheck
+        logger.info("written to %s", run(configs))
         return
     if len(configs) != 1:
         raise SystemExit(f"{args.command} takes exactly one --config")
