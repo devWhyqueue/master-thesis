@@ -36,6 +36,7 @@ __all__ = [
     "SOURCE_CONFIGS",
     "SPEC_GRIDS",
     "STAGE2_RECIPE",
+    "cuda_paths",
     "cuda_r100_dirs",
     "damage_dir",
     "load_protocol_config",
@@ -223,6 +224,11 @@ def lr_paths(config: dict[str, Any]) -> dict[int, dict[str, Path]]:
 def sgd_paths(config: dict[str, Any]) -> dict[int, dict[str, Path]]:
     """Own frozen-encoder SGD records (CE_SGD, CUDA r1) per split."""
     return _split_dirs(output_root(config) / "sgd")
+
+
+def cuda_paths(config: dict[str, Any]) -> dict[int, dict[str, Path]]:
+    """Own corrected-CUDA (cuda-v2) and matched AdamW CE records per split."""
+    return _split_dirs(output_root(config) / "cuda_v2")
 
 
 def damage_dir(config: dict[str, Any], split: int, arm: str, draw: int) -> Path:

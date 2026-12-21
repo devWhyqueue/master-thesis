@@ -39,7 +39,7 @@ from intended import ARMS, sgd_paths
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["SIDECAR_NAME", "fit_sgd_draw"]
+__all__ = ["SIDECAR_NAME", "arm_task", "draw_context", "fit_sgd_draw", "record_run"]
 
 SIDECAR_NAME = "sgd.json"
 
@@ -63,12 +63,13 @@ def _pending(config: dict[str, Any], paths: dict[str, Path], draw: int) -> list[
     ]
 
 
-def _record(
+def record_run(
     shard: ImageShard,
     out_dir: Path,
     run: tuple[Job, dict[str, Any], torch.nn.Module],
     features: tuple,
 ) -> None:
+    """Score one trained head on the cached val/test features and write its run record."""
     (arm, method, param), meta, head = run
     evaluate_and_record(
         out_dir,
@@ -86,10 +87,10 @@ def _record(
     )
 
 
-def _fit_arm(
-    config: dict[str, Any], context: dict[str, Any], arm: str, jobs: list[Job]
-) -> None:
-    """Decode one arm's training images once and fit its pending CE/CUDA runs."""
+def arm_task(
+    config: dict[str, Any], context: dict[str, Any], arm: str
+) -> tuple[frozen_cuda.CudaTask, dict[str, Any]]:
+    """Decode one arm's training images once; the task and the record metadata of its runs."""
     shard, device, encoder, data_config = (
         context[k] for k in ("shard", "device", "encoder", "data_config")
     )
@@ -104,18 +105,28 @@ def _fit_arm(
         ArmBatch(image_paths, y, counts, len(shard.classes)),
         images,
     )
-    seeds = (draw, init_seed(split, draw))
     meta = {
         "config": config,
         "by_class": dict(zip(shard.classes, (int(c) for c in counts))),
     }
+    return task, meta
+
+
+def _fit_arm(
+    config: dict[str, Any], context: dict[str, Any], arm: str, jobs: list[Job]
+) -> None:
+    """Decode one arm's training images once and fit its pending CE/CUDA runs."""
+    task, meta = arm_task(config, context, arm)
+    split, draw = context["where"]
+    device = context["device"]
+    seeds = (draw, init_seed(split, draw))
     for job in jobs:
         _, method, param = job
         head = frozen_cuda.run_frozen_cuda(
             config, device, task, float(param or 0.0), seeds, method=method
         )
         out_dir = run_dir(context["paths"], *job, draw)
-        _record(shard, out_dir, (job, meta, head), context["features"])
+        record_run(context["shard"], out_dir, (job, meta, head), context["features"])
         sidecar = {
             "method": method,
             "seeds": list(seeds),
@@ -128,7 +139,7 @@ def _fit_arm(
         )
 
 
-def _draw_context(config: dict[str, Any], split: int, draw: int) -> dict[str, Any]:
+def draw_context(config: dict[str, Any], split: int, draw: int) -> dict[str, Any]:
     """Shard, frozen encoder (cache-checked) and cached eval features of one draw."""
     shard = load_shard(config, split)
     device = resolve_device()
@@ -154,7 +165,7 @@ def fit_sgd_draw(config: dict[str, Any], split: int, draw: int) -> None:
     pending = _pending(config, sgd_paths(config)[split], draw)
     if not pending:
         return
-    context = _draw_context(config, split, draw)
+    context = draw_context(config, split, draw)
     before = encoder_fingerprint(context["encoder"])
     for arm in ARMS:
         jobs = [job for job in pending if job[0] == arm]
