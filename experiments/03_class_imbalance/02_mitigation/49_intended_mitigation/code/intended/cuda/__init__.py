@@ -34,12 +34,16 @@ from intended import ARMS
 from intended.cuda.curriculum import Curriculum
 
 __all__ = [
+    "EXTENSION_RATES",
+    "N_EXTENSION_TASKS",
     "N_TASKS",
     "PROBABILITIES",
     "PROTOCOL",
     "RATES",
     "SIDECAR_NAME",
+    "arm_rates",
     "candidate_dir",
+    "extension_jobs",
     "hardware",
     "hparams",
     "is_complete",
@@ -56,6 +60,13 @@ RATES = (0.0001, 0.0003, 0.001, 0.003)
 PROBABILITIES = (0.25, 0.5, 1.0)
 SIDECAR_NAME = "cuda.json"
 N_TASKS = len(ARMS) * 30 * len(RATES)
+EXTENSION_RATES: dict[str, tuple[float, ...]] = {"r1": (3e-5,)}
+N_EXTENSION_TASKS = 30 * sum(len(rates) for rates in EXTENSION_RATES.values())
+
+
+def arm_rates(arm: str) -> tuple[float, ...]:
+    """Searched rates, ascending; r1 adds one rate below its edge (1e-4 won 24/30 shards)."""
+    return (*EXTENSION_RATES.get(arm, ()), *RATES)
 
 
 def candidate_dir(
@@ -84,6 +95,17 @@ def task_jobs(task: int) -> tuple[str, int, int, float]:
     shard, rate_index = divmod(rest, len(RATES))
     split, draw = divmod(shard, 10)
     return ARMS[arm_index], split, draw, RATES[rate_index]
+
+
+def extension_jobs(task: int) -> tuple[str, int, int, float]:
+    """Extension array index -> (arm, split, draw, rate), shards within each extra rate."""
+    if not 0 <= task < N_EXTENSION_TASKS:
+        raise ValueError(f"task index {task} outside 0..{N_EXTENSION_TASKS - 1}")
+    jobs = [(arm, rate) for arm, rates in EXTENSION_RATES.items() for rate in rates]
+    job, shard = divmod(task, 30)
+    split, draw = divmod(shard, 10)
+    arm, rate = jobs[job]
+    return arm, split, draw, rate
 
 
 def hparams(config: dict[str, Any], rate: float) -> TrainHParams:

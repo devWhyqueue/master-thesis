@@ -21,7 +21,7 @@ from analyze.paths import Shard
 from intended import ARMS, REPORT_DIR, cuda_paths
 from intended.cuda import (
     PROBABILITIES,
-    RATES,
+    arm_rates,
     candidate_dir,
     is_complete,
     matched_dir,
@@ -121,7 +121,9 @@ def selection_summary(
             "joint": dict(Counter(f"lr={r:g},p={p:g}" for r, p in knobs)),
             "lr": dict(rates),
             "p": dict(probabilities),
-            "lr_at_boundary": sum(r in (RATES[0], RATES[-1]) for r, _ in knobs),
+            "lr_at_boundary": sum(
+                r in (arm_rates(arm)[0], arm_rates(arm)[-1]) for r, _ in knobs
+            ),
             "p_at_boundary": sum(
                 p in (PROBABILITIES[0], PROBABILITIES[-1]) for _, p in knobs
             ),

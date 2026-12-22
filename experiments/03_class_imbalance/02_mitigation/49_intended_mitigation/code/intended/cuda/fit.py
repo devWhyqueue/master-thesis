@@ -24,9 +24,11 @@ from intended import ARMS, REPORT_DIR, cuda_paths
 from intended.cuda import (
     PROBABILITIES,
     candidate_dir,
+    extension_jobs,
     hardware,
     is_complete,
     matched_dir,
+    read_sidecar,
     task_jobs,
     train_cuda,
     train_matched_ce,
@@ -105,9 +107,12 @@ def _where(
     }
 
 
-def fit_cuda_task(config: dict[str, Any], task_index: int) -> None:
-    """Fit every pending probability of one (arm, split, draw, rate)."""
-    arm, split, draw, rate = task_jobs(task_index)
+def fit_cuda_task(
+    config: dict[str, Any], task_index: int, extension: bool = False
+) -> None:
+    """Fit every pending probability of one base- or extension-grid (arm, split, draw, rate)."""
+    jobs = extension_jobs if extension else task_jobs
+    arm, split, draw, rate = jobs(task_index)
     paths = cuda_paths(config)[split]
     dirs = {p: candidate_dir(paths, arm, rate, p, draw) for p in PROBABILITIES}
     pending = [p for p, directory in dirs.items() if not is_complete(directory)]
@@ -123,13 +128,28 @@ def fit_cuda_task(config: dict[str, Any], task_index: int) -> None:
         raise ValueError("frozen encoder changed during CUDA training")
 
 
+def _stale(directory: Path, rate: float) -> bool:
+    """Missing, or fitted at a rate the lock no longer selects; a superseded run is kept aside."""
+    if not is_complete(directory):
+        return True
+    old = float(read_sidecar(directory)["lr"])
+    if old == rate:
+        return False
+    directory.rename(directory.with_name(f"{directory.name}_superseded_lr{old:g}"))
+    return True
+
+
 def fit_matched_shard(
     config: dict[str, Any], split: int, draw: int, report_dir: Path = REPORT_DIR
 ) -> None:
     """Fit unaugmented AdamW CE at each arm's locked CUDA rate for one (split, draw)."""
     selection = load_selection(config, report_dir)
     paths = cuda_paths(config)[split]
-    pending = [arm for arm in ARMS if not is_complete(matched_dir(paths, arm, draw))]
+    pending = [
+        arm
+        for arm in ARMS
+        if _stale(matched_dir(paths, arm, draw), selection[arm][(split, draw)][0])
+    ]
     if not pending:
         return
     context = draw_context(config, split, draw)

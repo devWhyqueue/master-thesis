@@ -15,7 +15,7 @@ from imbalance_benchmark.common import write_json
 from analyze.paths import run_dir, shard_keys
 
 from intended import cuda_paths, lr_paths, sgd_paths
-from intended.cuda import PROBABILITIES, RATES, candidate_dir, matched_dir
+from intended.cuda import PROBABILITIES, arm_rates, candidate_dir, matched_dir
 from intended.cuda.select import lock_selection
 from intended.analyze import analyze_dataset, contrasts, share_summary, summarize
 from intended.analyze import _selected_dirs, _specs
@@ -113,14 +113,14 @@ def _write_cuda_v2(config: dict, labels: np.ndarray) -> None:
     paths = cuda_paths(config)
     for arm in ("r1", "r100"):
         for s, d in shard_keys():
-            for rate in RATES:
+            for rate in arm_rates(arm):
                 for p in PROBABILITIES:
                     directory = candidate_dir(paths[s], arm, rate, p, d)
                     write_record(directory, labels, labels, validation_ba=0.5 + (p == 0.5) * 0.1)
                     write_json(directory / "cuda.json", {**sidecar, "lr": rate, "p": p})
             directory = matched_dir(paths[s], arm, d)
             write_record(directory, labels, labels)
-            write_json(directory / "cuda.json", {**sidecar, "lr": RATES[0], "p": 0.0})
+            write_json(directory / "cuda.json", {**sidecar, "lr": arm_rates(arm)[0], "p": 0.0})
 
 
 def test_analysis_runs_and_renders(world: dict) -> None:

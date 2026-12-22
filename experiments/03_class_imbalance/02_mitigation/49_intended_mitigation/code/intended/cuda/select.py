@@ -16,7 +16,13 @@ from imbalance_benchmark.common import read_run_record, write_json
 from analyze.paths import Shard, shard_keys
 
 from intended import ARMS, REPORT_DIR, cuda_paths
-from intended.cuda import PROBABILITIES, PROTOCOL, RATES, candidate_dir, is_complete
+from intended.cuda import (
+    PROBABILITIES,
+    PROTOCOL,
+    arm_rates,
+    candidate_dir,
+    is_complete,
+)
 
 __all__ = [
     "choose",
@@ -48,7 +54,7 @@ def _shard_scores(
     split, draw = shard
     dirs = {
         (rate, p): candidate_dir(paths[split], arm, rate, p, draw)
-        for rate in RATES
+        for rate in arm_rates(arm)
         for p in PROBABILITIES
     }
     missing = [str(d) for d in dirs.values() if not is_complete(d)]
@@ -77,6 +83,9 @@ def select_dataset(config: dict[str, Any]) -> dict[str, Any]:
         "protocol": PROTOCOL,
         "dataset": config["dataset"]["name"],
         "rule": "max validation BA; ties: lower p, then lower lr",
+        "grid": {
+            arm: {"lr": list(arm_rates(arm)), "p": list(PROBABILITIES)} for arm in ARMS
+        },
         "selection": selection,
     }
 

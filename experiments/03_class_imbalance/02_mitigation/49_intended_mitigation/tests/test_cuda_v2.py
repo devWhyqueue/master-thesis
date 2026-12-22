@@ -22,6 +22,7 @@ from intended import cuda as cuda_v2
 from intended.cuda import fit as cuda_fit
 from intended.cuda.select import choose, load_selection, lock_selection
 from intended.cuda import (
+    N_EXTENSION_TASKS,
     N_TASKS,
     PROBABILITIES,
     RATES,
@@ -29,6 +30,8 @@ from intended.cuda import (
     is_complete,
     matched_dir,
     read_sidecar,
+    arm_rates,
+    extension_jobs,
     task_jobs,
 )
 from intended.cuda.curriculum import Curriculum, check_sizes, passes
@@ -133,6 +136,15 @@ def test_task_index_covers_every_job_once() -> None:
         task_jobs(N_TASKS)
 
 
+def test_extension_adds_one_lower_rate_at_r1_only() -> None:
+    assert arm_rates("r1") == (3e-5, *RATES) and arm_rates("r100") == RATES
+    jobs = [extension_jobs(i) for i in range(N_EXTENSION_TASKS)]
+    assert len(set(jobs)) == N_EXTENSION_TASKS == 30
+    assert jobs[0] == ("r1", 0, 0, 3e-5) and jobs[-1] == ("r1", 2, 9, 3e-5)
+    with pytest.raises(ValueError):
+        extension_jobs(N_EXTENSION_TASKS)
+
+
 def test_choose_breaks_ties_low_probability_then_low_rate() -> None:
     scores = {(r, p): 0.5 for r in RATES for p in PROBABILITIES}
     assert choose(scores) == (RATES[0], 0.25)
@@ -195,7 +207,7 @@ def _selection_world(tmp_path, monkeypatch) -> tuple[dict, object]:
     labels = np.zeros(3, dtype=np.int64)
     for arm in ("r1", "r100"):
         for s, d in shard_keys():
-            for rate in RATES:
+            for rate in arm_rates(arm):
                 for p in PROBABILITIES:
                     directory = candidate_dir(paths[s], arm, rate, p, d)
                     write_record(directory, labels, labels, validation_ba=0.5 + (rate == 0.001) * 0.1)
@@ -219,3 +231,21 @@ def test_lock_and_matched_ce(tmp_path, monkeypatch) -> None:
     write_record(stale, np.zeros(3, dtype=np.int64), np.zeros(3, dtype=np.int64), validation_ba=0.9)
     with pytest.raises(ValueError, match="differs from the lock"):
         load_selection(config, report)
+
+
+def test_matched_refits_when_the_lock_moves_and_keeps_the_old_run(tmp_path, monkeypatch) -> None:
+    config, _ = _selection_world(tmp_path, monkeypatch)
+    _patch_recipe(monkeypatch)
+    report = tmp_path / "report"
+    lock = lock_selection(config, report)
+    cuda_fit.fit_matched_shard(config, 1, 4, report)
+    paths = cuda_paths(config)[1]
+    better = candidate_dir(paths, "r1", 3e-5, 0.25, 4)
+    write_record(better, np.zeros(3, dtype=np.int64), np.zeros(3, dtype=np.int64), validation_ba=0.9)
+    lock.unlink()
+    lock_selection(config, report)
+    cuda_fit.fit_matched_shard(config, 1, 4, report)
+    assert read_sidecar(matched_dir(paths, "r1", 4))["lr"] == 3e-5
+    assert read_sidecar(matched_dir(paths, "r100", 4))["lr"] == 0.001
+    old = matched_dir(paths, "r1", 4).with_name("draw_4_superseded_lr0.001")
+    assert read_sidecar(old)["lr"] == 0.001
