@@ -1,19 +1,19 @@
 \begin{table}[t]\centering\small
-\caption{Cross-entropy (CE) references: patient-macro balanced accuracy (BA, \%) for logistic regression (LR) and stochastic gradient descent (SGD). r1 and r100 denote class ratios $\rho=1$ and $\rho=100$. Damage $D$ = BA(r1) $-$ BA(r100), with 95\,\% intervals; $^{*}$ material (point estimate $\geq 1$ percentage point, lower bound $> 0$).}
+\caption{Cross-entropy (CE) references: patient-macro balanced accuracy (BA, \%) for logistic regression (LR), the reference of every contrast, and for the matched AdamW head trained at CUDA's selected learning rate without augmentation. r1 and r100 denote class ratios $\rho=1$ and $\rho=100$. Damage $D$ = BA(r1) $-$ BA(r100), with 95\,\% intervals; $^{*}$ material (point estimate $\geq 1$ percentage point, lower bound $> 0$).}
 \label{tab:baselines}
 \begin{tabular}{lrrlrrl}\toprule
-Dataset & LR r1 & LR r100 & $D$ & SGD r1 & SGD r100 & $D_\mathrm{SGD}$ \\ \midrule
-BRACS & 42.46 & 33.55 & 8.91 [7.10, 10.83]$^{*}$ & 42.14 & 31.91 & 10.23 [8.24, 12.32]$^{*}$ \\
-TCGA-UT & 73.90 & 71.17 & 2.73 [2.35, 3.10]$^{*}$ & 73.42 & 68.26 & 5.16 [4.65, 5.68]$^{*}$ \\
+Dataset & LR r1 & LR r100 & $D$ & AdamW r1 & AdamW r100 & $D_\mathrm{AdamW}$ \\ \midrule
+BRACS & 42.46 & 33.55 & 8.91 [7.10, 10.83]$^{*}$ & 42.00 & 33.60 & 8.40 [6.70, 10.21]$^{*}$ \\
+TCGA-UT & 73.90 & 71.17 & 2.73 [2.35, 3.10]$^{*}$ & 73.43 & 70.47 & 2.96 [2.57, 3.35]$^{*}$ \\
 \bottomrule\end{tabular}\end{table}
 
 \begin{table}[t]\centering\small
-\caption{Recovery of the class-imbalance damage at $\rho=100$, with 95\,\% intervals. Contrasts are in percentage points of balanced accuracy; $R/D$ is the share of the damage $D$ recovered. LA, BS and DisAlign use frozen features; cRT, GCL and GCL2 use LoRA; CUDA is compared with its SGD-trained reference and $D_\mathrm{SGD}$. Bold: largest point estimate per dataset and column. $^{*}$ material (point estimate $\geq 1$ percentage point, lower bound $> 0$). $^{\dagger}$ zero by construction (equal class counts at $\rho=1$).}
+\caption{Recovery of the class-imbalance damage at $\rho=100$, with 95\,\% intervals. Contrasts are in percentage points of balanced accuracy; $R/D$ is the share of the damage $D$ recovered. LA, BS and DisAlign use frozen features; cRT, GCL and GCL2 use LoRA; CUDA trains an AdamW head through the frozen encoder. Every method uses the logistic-regression reference and its $D$. Bold: largest point estimate per dataset and column. $^{*}$ material (point estimate $\geq 1$ percentage point, lower bound $> 0$). $^{\dagger}$ zero by construction (equal class counts at $\rho=1$). $^{\ddagger}$ original implementation (fixed check size, inclusive threshold, learning rate $10^{-4}$), shown for comparison and excluded from bold.}
 \label{tab:contrasts}
 \begin{tabular}{@{}lllll@{}}\toprule
  & Recovery & Share of damage & Balanced gain & Imbalance-specific \\
 Method & $R$ & $R/D$ & $G$ & $R-G$ \\ \midrule
-\multicolumn{5}{@{}l}{\emph{BRACS} ($D=8.91$, $D_\mathrm{SGD}=10.23$)} \\
+\multicolumn{5}{@{}l}{\emph{BRACS} ($D=8.91$)} \\
 LA & 4.94 [3.53, 6.49]$^{*}$ & 0.55 [0.43, 0.68] & 0$^{\dagger}$ & 4.94 [3.53, 6.49]$^{*}$ \\
 BS & \textbf{5.17} [3.72, 6.75]$^{*}$ & \textbf{0.58} [0.47, 0.70] & 0$^{\dagger}$ & 5.17 [3.72, 6.75]$^{*}$ \\
 DisAlign & 0.93 [0.64, 1.28] & 0.10 [0.07, 0.15] & $-$0.03 [$-$0.13, 0.04] & 0.97 [0.65, 1.34] \\
@@ -22,9 +22,10 @@ cRT & 1.57 [0.61, 2.59]$^{*}$ & 0.18 [0.08, 0.27] & $-$3.41 [$-$4.77, $-$2.08] &
 GCL & 2.00 [0.62, 3.50]$^{*}$ & 0.22 [0.07, 0.37] & $-$2.54 [$-$3.93, $-$1.16] & 4.54 [2.64, 6.57]$^{*}$ \\
 GCL2 & 3.69 [1.97, 5.53]$^{*}$ & 0.41 [0.25, 0.55] & $-$2.69 [$-$4.21, $-$1.19] & \textbf{6.38} [4.09, 8.84]$^{*}$ \\
 \addlinespace[2pt]
-CUDA (vs CE$_\mathrm{SGD}$) & 2.21 [1.14, 3.35]$^{*}$ & 0.22 [0.11, 0.33] & $-$0.45 [$-$0.95, 0.08] & 2.66 [1.53, 3.81]$^{*}$ \\
+CUDA & 2.09 [0.89, 3.26]$^{*}$ & 0.23 [0.11, 0.35] & $-$0.90 [$-$2.00, 0.14] & 2.99 [1.39, 4.55]$^{*}$ \\
+CUDA$^{\ddagger}$ & 0.57 [$-$0.94, 2.03] & 0.06 [$-$0.11, 0.22] & $-$0.76 [$-$1.76, 0.19] & 1.33 [$-$0.46, 3.10] \\
 \midrule
-\multicolumn{5}{@{}l}{\emph{TCGA-UT} ($D=2.73$, $D_\mathrm{SGD}=5.16$)} \\
+\multicolumn{5}{@{}l}{\emph{TCGA-UT} ($D=2.73$)} \\
 LA & 1.91 [1.64, 2.20]$^{*}$ & 0.70 [0.64, 0.77] & 0$^{\dagger}$ & 1.91 [1.64, 2.20]$^{*}$ \\
 BS & \textbf{2.17} [1.82, 2.53]$^{*}$ & \textbf{0.79} [0.73, 0.86] & 0$^{\dagger}$ & 2.17 [1.82, 2.53]$^{*}$ \\
 DisAlign & 0.99 [0.88, 1.11] & 0.36 [0.32, 0.41] & 0.01 [$-$0.00, 0.03] & 0.98 [0.87, 1.09] \\
@@ -33,5 +34,24 @@ cRT & 2.00 [1.57, 2.45]$^{*}$ & 0.73 [0.60, 0.88] & $-$0.47 [$-$0.87, $-$0.05] &
 GCL & 1.65 [1.16, 2.13]$^{*}$ & 0.61 [0.45, 0.76] & $-$0.55 [$-$0.95, $-$0.16] & 2.20 [1.66, 2.75]$^{*}$ \\
 GCL2 & 2.11 [1.62, 2.59]$^{*}$ & 0.77 [0.63, 0.90] & $-$0.68 [$-$1.08, $-$0.29] & \textbf{2.79} [2.25, 3.32]$^{*}$ \\
 \addlinespace[2pt]
-CUDA (vs CE$_\mathrm{SGD}$) & 1.41 [1.04, 1.81]$^{*}$ & 0.27 [0.21, 0.34] & $-$0.05 [$-$0.16, 0.05] & 1.46 [1.10, 1.86]$^{*}$ \\
+CUDA & $-$0.32 [$-$0.60, $-$0.03] & $-$0.12 [$-$0.24, $-$0.01] & $-$0.52 [$-$0.68, $-$0.35] & 0.20 [$-$0.06, 0.46] \\
+CUDA$^{\ddagger}$ & $-$1.50 [$-$1.94, $-$1.06] & $-$0.55 [$-$0.77, $-$0.36] & $-$0.53 [$-$0.70, $-$0.36] & $-$0.97 [$-$1.38, $-$0.56] \\
+\bottomrule\end{tabular}\end{table}
+
+\begin{table}[t]\centering\small
+\caption{Decomposition of CUDA's balanced-accuracy difference to the LR reference, in percentage points with 95\,\% intervals. The matched AdamW CE shares CUDA's selected learning rate, seeds and training path without augmentation. The last row compares CUDA with balanced sampling (BS) at $\rho=100$. $^{*}$ material (point estimate $\geq 1$ percentage point, lower bound $> 0$).}
+\label{tab:cuda}
+\begin{tabular}{@{}lll@{}}\toprule
+Contrast & $\rho=1$ & $\rho=100$ \\ \midrule
+\multicolumn{3}{@{}l}{\emph{BRACS}} \\
+CUDA $-$ matched AdamW CE & $-$0.44 [$-$0.84, $-$0.09] & 2.03 [1.04, 3.13]$^{*}$ \\
+Matched AdamW CE $-$ LR CE & $-$0.46 [$-$1.46, 0.51] & 0.05 [$-$0.65, 0.80] \\
+Corrected $-$ original CUDA & $-$0.14 [$-$0.63, 0.27] & 1.52 [0.26, 2.84]$^{*}$ \\
+CUDA $-$ BS &  & $-$3.08 [$-$4.55, $-$1.74] \\
+\addlinespace[2pt]
+\multicolumn{3}{@{}l}{\emph{TCGA-UT}} \\
+CUDA $-$ matched AdamW CE & $-$0.05 [$-$0.17, 0.06] & 0.38 [0.12, 0.65] \\
+Matched AdamW CE $-$ LR CE & $-$0.46 [$-$0.59, $-$0.34] & $-$0.70 [$-$0.88, $-$0.52] \\
+Corrected $-$ original CUDA & 0.01 [$-$0.07, 0.08] & 1.18 [0.82, 1.54]$^{*}$ \\
+CUDA $-$ BS &  & $-$2.48 [$-$2.83, $-$2.14] \\
 \bottomrule\end{tabular}\end{table}

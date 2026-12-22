@@ -14,6 +14,13 @@
 #   GCL2      LoRA stage 1 (GCL)      exp-40 stage 2, GCL loss + CB sampler (SGD)            exp-41 records
 #   CUDA      frozen                  exp-45 SGD trainer, linear head                       r100 exp-45; r1 new, GPU
 #   CUDA's control is CE_SGD through the same frozen_cuda path with augmentation off (r1, r100, new GPU).
+#   cuda-v2 (2026-12-21, issue #18; after the validation-only diagnostics in diagnostics/cuda, which used
+#   already inspected data): CUDA refit on both arms with checks of 10(s+1) samples per strength, pass iff
+#   strictly > 60 % correct, level update at each epoch start; AdamW head, (lr, p_aug) in
+#   {1e-4, 3e-4, 1e-3, 3e-3} x {0.25, 0.5, 1} chosen jointly per arm-shard on validation BA (ties: lower p, then
+#   lower lr), locked in report/cuda_v2_selection_<dataset>.json before any test read. Main reference is the
+#   logistic CE like every other method; CE_AdamW at the selected lr without augmentation is a secondary control.
+#   The "sgd" rows above (exp-45 mini-batch trainer: AdamW, lr 1e-4, exp-45 rule) stay as the original implementation.
 #
 # Decision rules, fixed before any fit:
 # - Strength selection per shard on validation BA only (exp-40 analyze.select); test never read for selection.

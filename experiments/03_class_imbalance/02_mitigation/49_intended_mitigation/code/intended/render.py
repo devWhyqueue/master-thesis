@@ -16,7 +16,7 @@ _NAMES = {
     "gcl": "GCL",
     "gcl2": "GCL2",
     "cuda": "CUDA",
-    "cuda_original": r"CUDA, exp-45 rule$^{\ddagger}$",
+    "cuda_original": r"CUDA$^{\ddagger}$",
 }
 _GROUPS = (("la", "bs", "disalign"), ("crt", "gcl", "gcl2"), ("cuda", "cuda_original"))
 _BOLD_COLUMNS = ("R", "share", "R_minus_G")
@@ -44,7 +44,7 @@ _CONTRAST_HEAD = (
     r" Bold: largest point estimate per dataset and column. "
     + _MATERIAL
     + r" $^{\dagger}$ zero by construction (equal class counts at $\rho=1$)."
-    r" $^{\ddagger}$ previous implementation (exp-45 curriculum, learning rate $10^{-4}$),"
+    r" $^{\ddagger}$ original implementation (fixed check size, inclusive threshold, learning rate $10^{-4}$),"
     r" shown for comparison and excluded from bold.}",
     r"\label{tab:contrasts}",
     r"\begin{tabular}{@{}lllll@{}}\toprule",
@@ -110,7 +110,7 @@ def _baseline_row(dataset: str, analysis: dict[str, Any]) -> str:
 
 
 def render_results(analysis: dict[str, Any]) -> str:
-    """Baseline table (logistic-regression and SGD CE) and the per-method contrast table."""
+    """Baseline table (logistic and matched AdamW CE), the per-method contrasts and the CUDA table."""
     datasets = analysis["datasets"]
     baseline = [_baseline_row(d, datasets[d]) for d in datasets]
     rows: list[str] = []
@@ -125,7 +125,7 @@ def render_results(analysis: dict[str, Any]) -> str:
 _CUDA_ROWS = (
     ("augmentation", "CUDA $-$ matched AdamW CE"),
     ("optimizer", "Matched AdamW CE $-$ LR CE"),
-    ("implementation", "Corrected CUDA $-$ exp-45 rule"),
+    ("implementation", "Corrected $-$ original CUDA"),
 )
 _CUDA_HEAD = (
     r"\begin{table}[t]\centering\small",
@@ -134,23 +134,22 @@ _CUDA_HEAD = (
     r" learning rate, seeds and training path without augmentation. The last row compares"
     r" CUDA with balanced sampling (BS) at $\rho=100$. " + _MATERIAL + "}",
     r"\label{tab:cuda}",
-    r"\begin{tabular}{@{}lllll@{}}\toprule",
+    r"\begin{tabular}{@{}lll@{}}\toprule",
 )
 
 
 def _cuda_table(datasets: dict[str, Any]) -> list[str]:
-    """Augmentation, optimizer and implementation contrasts of CUDA at both ratios."""
-    names = list(datasets)
-    head = " & ".join(["", *(rf"{_NAMES[d]} r1 & {_NAMES[d]} r100" for d in names)])
-    rows = [*_CUDA_HEAD, head + r" \\ \midrule"]
-    for key, label in _CUDA_ROWS:
-        cells = [
-            _cell(datasets[d]["cuda_secondary"][f"{key}_{arm}"])
-            for d in names
-            for arm in ("r1", "r100")
-        ]
-        rows.append(" & ".join([label, *cells]) + r" \\")
-    secondary = [datasets[d]["cuda_secondary"]["minus_bs_r100"] for d in names]
-    bs = [c for summary in secondary for c in ("", _cell(summary))]
-    rows.append(" & ".join(["CUDA $-$ BS", *bs]) + r" \\")
+    """Augmentation, optimizer and implementation contrasts of CUDA at both ratios, per dataset."""
+    rows = [*_CUDA_HEAD, r"Contrast & $\rho=1$ & $\rho=100$ \\ \midrule"]
+    for index, (dataset, analysis) in enumerate(datasets.items()):
+        secondary = analysis["cuda_secondary"]
+        if index:
+            rows.append(r"\addlinespace[2pt]")
+        rows.append(rf"\multicolumn{{3}}{{@{{}}l}}{{\emph{{{_NAMES[dataset]}}}}} \\")
+        for key, label in _CUDA_ROWS:
+            cells = [_cell(secondary[f"{key}_{arm}"]) for arm in ("r1", "r100")]
+            rows.append(" & ".join([label, *cells]) + r" \\")
+        rows.append(
+            " & ".join(["CUDA $-$ BS", "", _cell(secondary["minus_bs_r100"])]) + r" \\"
+        )
     return rows
