@@ -1,0 +1,270 @@
+{
+  "dataset": "bracs",
+  "fingerprint": "50a71d35a9760d20404a8d311268e3e0a64ca3faca6eca096e38b73689351bec",
+  "protocol": {
+    "balanced_gamma": 1.0,
+    "grids": {
+      "ablation": [
+        0.5,
+        1.0,
+        1.5,
+        2.0
+      ],
+      "revised": [
+        1.5,
+        2.0,
+        3.0,
+        4.0
+      ]
+    },
+    "id": "disalign-revision-v1",
+    "learning_rate": 0.01
+  },
+  "rule": "max validation patient-macro BA; ties: smaller gamma",
+  "selection": {
+    "ablation": {
+      "0-0": {
+        "gamma": 2.0,
+        "validation_ba": 34.672502609885555
+      },
+      "0-1": {
+        "gamma": 2.0,
+        "validation_ba": 33.175648258453
+      },
+      "0-2": {
+        "gamma": 2.0,
+        "validation_ba": 37.04386682665523
+      },
+      "0-3": {
+        "gamma": 0.5,
+        "validation_ba": 39.86525424455045
+      },
+      "0-4": {
+        "gamma": 2.0,
+        "validation_ba": 42.00178485330236
+      },
+      "0-5": {
+        "gamma": 2.0,
+        "validation_ba": 40.025085765945526
+      },
+      "0-6": {
+        "gamma": 1.5,
+        "validation_ba": 40.88828805409791
+      },
+      "0-7": {
+        "gamma": 2.0,
+        "validation_ba": 32.39942629170524
+      },
+      "0-8": {
+        "gamma": 2.0,
+        "validation_ba": 43.97316294915597
+      },
+      "0-9": {
+        "gamma": 1.5,
+        "validation_ba": 43.38289684016674
+      },
+      "1-0": {
+        "gamma": 2.0,
+        "validation_ba": 39.745798016019286
+      },
+      "1-1": {
+        "gamma": 2.0,
+        "validation_ba": 45.0932110437287
+      },
+      "1-2": {
+        "gamma": 1.5,
+        "validation_ba": 44.85676860255807
+      },
+      "1-3": {
+        "gamma": 2.0,
+        "validation_ba": 38.84203305705364
+      },
+      "1-4": {
+        "gamma": 2.0,
+        "validation_ba": 44.045564621300805
+      },
+      "1-5": {
+        "gamma": 1.0,
+        "validation_ba": 42.269570652680684
+      },
+      "1-6": {
+        "gamma": 2.0,
+        "validation_ba": 44.83619462590088
+      },
+      "1-7": {
+        "gamma": 2.0,
+        "validation_ba": 47.39710617193181
+      },
+      "1-8": {
+        "gamma": 2.0,
+        "validation_ba": 48.479997024759534
+      },
+      "1-9": {
+        "gamma": 2.0,
+        "validation_ba": 41.02743338876366
+      },
+      "2-0": {
+        "gamma": 1.5,
+        "validation_ba": 36.57343311673127
+      },
+      "2-1": {
+        "gamma": 2.0,
+        "validation_ba": 36.844579359872185
+      },
+      "2-2": {
+        "gamma": 2.0,
+        "validation_ba": 35.183864519579565
+      },
+      "2-3": {
+        "gamma": 2.0,
+        "validation_ba": 29.584598445660948
+      },
+      "2-4": {
+        "gamma": 2.0,
+        "validation_ba": 29.6366420279305
+      },
+      "2-5": {
+        "gamma": 2.0,
+        "validation_ba": 31.61417474557307
+      },
+      "2-6": {
+        "gamma": 1.5,
+        "validation_ba": 36.563316267116406
+      },
+      "2-7": {
+        "gamma": 2.0,
+        "validation_ba": 32.898680787512205
+      },
+      "2-8": {
+        "gamma": 2.0,
+        "validation_ba": 34.15749996490366
+      },
+      "2-9": {
+        "gamma": 0.5,
+        "validation_ba": 35.100177337556865
+      }
+    },
+    "revised": {
+      "0-0": {
+        "gamma": 4.0,
+        "validation_ba": 36.37567135538298
+      },
+      "0-1": {
+        "gamma": 4.0,
+        "validation_ba": 35.39887324439045
+      },
+      "0-2": {
+        "gamma": 3.0,
+        "validation_ba": 37.86640999653787
+      },
+      "0-3": {
+        "gamma": 2.0,
+        "validation_ba": 39.01827851266162
+      },
+      "0-4": {
+        "gamma": 2.0,
+        "validation_ba": 42.00178485330236
+      },
+      "0-5": {
+        "gamma": 2.0,
+        "validation_ba": 40.025085765945526
+      },
+      "0-6": {
+        "gamma": 1.5,
+        "validation_ba": 40.88828805409791
+      },
+      "0-7": {
+        "gamma": 3.0,
+        "validation_ba": 34.91634266916693
+      },
+      "0-8": {
+        "gamma": 2.0,
+        "validation_ba": 43.97316294915597
+      },
+      "0-9": {
+        "gamma": 1.5,
+        "validation_ba": 43.38289684016674
+      },
+      "1-0": {
+        "gamma": 4.0,
+        "validation_ba": 41.70544040878341
+      },
+      "1-1": {
+        "gamma": 4.0,
+        "validation_ba": 47.708417028790045
+      },
+      "1-2": {
+        "gamma": 1.5,
+        "validation_ba": 44.85676860255807
+      },
+      "1-3": {
+        "gamma": 3.0,
+        "validation_ba": 39.7978378860271
+      },
+      "1-4": {
+        "gamma": 3.0,
+        "validation_ba": 44.18512329313035
+      },
+      "1-5": {
+        "gamma": 1.5,
+        "validation_ba": 41.17742062071255
+      },
+      "1-6": {
+        "gamma": 2.0,
+        "validation_ba": 44.83619462590088
+      },
+      "1-7": {
+        "gamma": 4.0,
+        "validation_ba": 47.73944790437356
+      },
+      "1-8": {
+        "gamma": 2.0,
+        "validation_ba": 48.479997024759534
+      },
+      "1-9": {
+        "gamma": 2.0,
+        "validation_ba": 41.02743338876366
+      },
+      "2-0": {
+        "gamma": 1.5,
+        "validation_ba": 36.57343311673127
+      },
+      "2-1": {
+        "gamma": 4.0,
+        "validation_ba": 38.23891886547506
+      },
+      "2-2": {
+        "gamma": 4.0,
+        "validation_ba": 35.67819180270084
+      },
+      "2-3": {
+        "gamma": 3.0,
+        "validation_ba": 30.978566116840227
+      },
+      "2-4": {
+        "gamma": 4.0,
+        "validation_ba": 31.29188481129464
+      },
+      "2-5": {
+        "gamma": 4.0,
+        "validation_ba": 32.61392048714376
+      },
+      "2-6": {
+        "gamma": 3.0,
+        "validation_ba": 38.143339800923066
+      },
+      "2-7": {
+        "gamma": 4.0,
+        "validation_ba": 33.178880486180866
+      },
+      "2-8": {
+        "gamma": 3.0,
+        "validation_ba": 35.345901960985465
+      },
+      "2-9": {
+        "gamma": 2.0,
+        "validation_ba": 34.17109694766952
+      }
+    }
+  }
+}

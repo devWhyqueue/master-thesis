@@ -47,6 +47,7 @@ __all__ = [
     "PATH_NAME",
     "ArmData",
     "balanced_weights",
+    "disalign_artifacts",
     "disalign_logits",
     "fit_lr_shard",
 ]
@@ -79,6 +80,26 @@ def balanced_weights(y: np.ndarray, counts: np.ndarray, s: float) -> np.ndarray:
     return weights * len(y) / weights.sum()
 
 
+def disalign_artifacts(
+    arm: ArmData, evals: EvalPartition, fit: LinearFitResult
+) -> Stage1Artifacts:
+    """Frozen features and the logistic-regression CE head as exp-40 stage-two input."""
+    weight, bias = (torch.from_numpy(p).float() for p in (fit.coef, fit.intercept))
+    return Stage1Artifacts(
+        torch.from_numpy(arm.x).float(),
+        arm.y,
+        torch.from_numpy(np.asarray(evals.val_x)).float(),
+        evals.val_y,
+        torch.from_numpy(np.asarray(evals.test_x)).float(),
+        evals.test_y,
+        arm.counts,
+        {"weight": weight, "bias": bias},
+        False,
+        None,
+        None,
+    )
+
+
 def disalign_logits(
     config: dict[str, Any],
     arm: ArmData,
@@ -88,25 +109,8 @@ def disalign_logits(
     seed: int,
 ) -> tuple[np.ndarray, np.ndarray]:
     """exp-40 DisAlign trained on frozen features over one logistic-regression CE head."""
-    artifacts = Stage1Artifacts(
-        torch.from_numpy(arm.x).float(),
-        arm.y,
-        torch.from_numpy(np.asarray(evals.val_x)).float(),
-        evals.val_y,
-        torch.from_numpy(np.asarray(evals.test_x)).float(),
-        evals.test_y,
-        arm.counts,
-        {
-            "weight": torch.from_numpy(fit.coef).float(),
-            "bias": torch.from_numpy(fit.intercept).float(),
-        },
-        False,
-        None,
-        None,
-    )
-    return run_disalign(
-        artifacts, gamma, len(arm.counts), config, torch.device("cpu"), seed
-    )
+    artifacts, cpu = disalign_artifacts(arm, evals, fit), torch.device("cpu")
+    return run_disalign(artifacts, gamma, len(arm.counts), config, cpu, seed)
 
 
 def _out(ctx: _Context, arm: str, method: str, param: float | None) -> Path:

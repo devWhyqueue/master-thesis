@@ -1,0 +1,31 @@
+# Revised DisAlign on BRACS (exp-56, protocol disalign-revision-v1). Fixed before any fit; no further tuning.
+# Exploratory follow-up to issue #12: exp-49's test results motivated the investigation, and its validation-only
+# diagnostics (exp-49 diagnostics/disalign) informed the learning rate and the revised gamma grid. exp-49 stays unchanged.
+# Fixed: frozen Virchow2 features, exp-49's validation-selected logistic CE head, allocations, seeds and evaluation;
+#   200 AdamW updates, batch 512, cosine decay, weight decay 0, empirical sampling, identity initialization.
+# Configurations (3 splits x 10 draws per dataset; new fits over both datasets):
+#   original     lr 0.001, gamma {0.5, 1, 1.5, 2}   exp-49 records                         0
+#   ablation     lr 0.01,  gamma {0.5, 1, 1.5, 2}   isolates the learning rate            23 (37 of 60 shared with revised)
+#   revised      lr 0.01,  gamma {1.5, 2, 3, 4}     same number of candidates             60
+#   balanced     lr 0.01,  gamma 1 at rho = 1       shared control of ablation, revised   60
+# Selection: gamma is the only tuned knob, per r100 draw, on the stored diagnostic validation patient-macro BA;
+#   ties to the smaller gamma. Locked in report/selection_<dataset>.json before any fit.
+# Gates: inputs match exp-49 (class counts, CE penalty, CE predictions) and the diagnostic references; every r100 fit
+#   reproduces its diagnostic validation BA within 1e-8 pp on both datasets before any test prediction is made.
+#   exp-49's D, R_BS, and R and G of the original DisAlign must be reproduced within 0.01 pp before any contrast.
+# Analysis: exp-49 patient-macro BA, 10,000 paired replicates, 95 % intervals. BA at rho 1 and 100; R, R/D, G, R - G,
+#   (R - G)/D; head/middle/tail recall; gamma frequencies. Contrasts at rho = 100: ablation - original (optimization),
+#   revised - ablation (grid), revised - original (whole revision), revised - BS (remaining deficit).
+#   Material iff point >= 1 pp and lower bound > 0. Reported regardless of outcome.
+intended_config: experiments/03_class_imbalance/02_mitigation/49_intended_mitigation/configs/bracs.yaml
+
+paths:
+  outputs: experiments/03_class_imbalance/02_mitigation/56_disalign/outputs/bracs
+
+protocol:
+  id: disalign-revision-v1
+  learning_rate: 0.01
+  balanced_gamma: 1.0
+  grids:
+    ablation: [0.5, 1.0, 1.5, 2.0]
+    revised: [1.5, 2.0, 3.0, 4.0]

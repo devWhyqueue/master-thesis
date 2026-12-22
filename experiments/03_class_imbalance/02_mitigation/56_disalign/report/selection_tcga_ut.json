@@ -1,0 +1,270 @@
+{
+  "dataset": "tcga_ut",
+  "fingerprint": "d2538fdef7dfa3a0ace2b6d417f014145be04fd4fdab975fccdd9dc5592ba1fc",
+  "protocol": {
+    "balanced_gamma": 1.0,
+    "grids": {
+      "ablation": [
+        0.5,
+        1.0,
+        1.5,
+        2.0
+      ],
+      "revised": [
+        1.5,
+        2.0,
+        3.0,
+        4.0
+      ]
+    },
+    "id": "disalign-revision-v1",
+    "learning_rate": 0.01
+  },
+  "rule": "max validation patient-macro BA; ties: smaller gamma",
+  "selection": {
+    "ablation": {
+      "0-0": {
+        "gamma": 1.5,
+        "validation_ba": 72.99774736693934
+      },
+      "0-1": {
+        "gamma": 1.5,
+        "validation_ba": 71.71829029364231
+      },
+      "0-2": {
+        "gamma": 2.0,
+        "validation_ba": 73.83839482124375
+      },
+      "0-3": {
+        "gamma": 2.0,
+        "validation_ba": 72.9002440360002
+      },
+      "0-4": {
+        "gamma": 2.0,
+        "validation_ba": 72.8038103372556
+      },
+      "0-5": {
+        "gamma": 2.0,
+        "validation_ba": 72.99922630206875
+      },
+      "0-6": {
+        "gamma": 2.0,
+        "validation_ba": 72.24260795025307
+      },
+      "0-7": {
+        "gamma": 2.0,
+        "validation_ba": 72.3094609754375
+      },
+      "0-8": {
+        "gamma": 2.0,
+        "validation_ba": 73.34273802945093
+      },
+      "0-9": {
+        "gamma": 0.5,
+        "validation_ba": 70.7964461684048
+      },
+      "1-0": {
+        "gamma": 2.0,
+        "validation_ba": 72.76345840916697
+      },
+      "1-1": {
+        "gamma": 1.5,
+        "validation_ba": 73.18475527813862
+      },
+      "1-2": {
+        "gamma": 2.0,
+        "validation_ba": 73.80313218304163
+      },
+      "1-3": {
+        "gamma": 2.0,
+        "validation_ba": 73.23556698289039
+      },
+      "1-4": {
+        "gamma": 2.0,
+        "validation_ba": 71.6866364065061
+      },
+      "1-5": {
+        "gamma": 2.0,
+        "validation_ba": 71.2591449079605
+      },
+      "1-6": {
+        "gamma": 1.5,
+        "validation_ba": 72.86015587038986
+      },
+      "1-7": {
+        "gamma": 2.0,
+        "validation_ba": 71.94519567188709
+      },
+      "1-8": {
+        "gamma": 1.5,
+        "validation_ba": 73.73059471094555
+      },
+      "1-9": {
+        "gamma": 1.5,
+        "validation_ba": 73.95143441505128
+      },
+      "2-0": {
+        "gamma": 2.0,
+        "validation_ba": 72.94618082783391
+      },
+      "2-1": {
+        "gamma": 2.0,
+        "validation_ba": 72.87106102812373
+      },
+      "2-2": {
+        "gamma": 1.5,
+        "validation_ba": 73.7497459648763
+      },
+      "2-3": {
+        "gamma": 1.5,
+        "validation_ba": 72.68286766479991
+      },
+      "2-4": {
+        "gamma": 1.5,
+        "validation_ba": 73.47540281071558
+      },
+      "2-5": {
+        "gamma": 2.0,
+        "validation_ba": 71.81445229289149
+      },
+      "2-6": {
+        "gamma": 2.0,
+        "validation_ba": 73.87886333671763
+      },
+      "2-7": {
+        "gamma": 1.5,
+        "validation_ba": 73.82919211164794
+      },
+      "2-8": {
+        "gamma": 2.0,
+        "validation_ba": 72.51762577429537
+      },
+      "2-9": {
+        "gamma": 2.0,
+        "validation_ba": 74.19472132799021
+      }
+    },
+    "revised": {
+      "0-0": {
+        "gamma": 1.5,
+        "validation_ba": 72.99774736693934
+      },
+      "0-1": {
+        "gamma": 1.5,
+        "validation_ba": 71.71829029364231
+      },
+      "0-2": {
+        "gamma": 2.0,
+        "validation_ba": 73.83839482124375
+      },
+      "0-3": {
+        "gamma": 2.0,
+        "validation_ba": 72.9002440360002
+      },
+      "0-4": {
+        "gamma": 2.0,
+        "validation_ba": 72.8038103372556
+      },
+      "0-5": {
+        "gamma": 4.0,
+        "validation_ba": 73.26520557907638
+      },
+      "0-6": {
+        "gamma": 2.0,
+        "validation_ba": 72.24260795025307
+      },
+      "0-7": {
+        "gamma": 3.0,
+        "validation_ba": 72.64753602924343
+      },
+      "0-8": {
+        "gamma": 2.0,
+        "validation_ba": 73.34273802945093
+      },
+      "0-9": {
+        "gamma": 1.5,
+        "validation_ba": 70.3151641917777
+      },
+      "1-0": {
+        "gamma": 2.0,
+        "validation_ba": 72.76345840916697
+      },
+      "1-1": {
+        "gamma": 1.5,
+        "validation_ba": 73.18475527813862
+      },
+      "1-2": {
+        "gamma": 2.0,
+        "validation_ba": 73.80313218304163
+      },
+      "1-3": {
+        "gamma": 2.0,
+        "validation_ba": 73.23556698289039
+      },
+      "1-4": {
+        "gamma": 2.0,
+        "validation_ba": 71.6866364065061
+      },
+      "1-5": {
+        "gamma": 2.0,
+        "validation_ba": 71.2591449079605
+      },
+      "1-6": {
+        "gamma": 1.5,
+        "validation_ba": 72.86015587038986
+      },
+      "1-7": {
+        "gamma": 2.0,
+        "validation_ba": 71.94519567188709
+      },
+      "1-8": {
+        "gamma": 1.5,
+        "validation_ba": 73.73059471094555
+      },
+      "1-9": {
+        "gamma": 1.5,
+        "validation_ba": 73.95143441505128
+      },
+      "2-0": {
+        "gamma": 2.0,
+        "validation_ba": 72.94618082783391
+      },
+      "2-1": {
+        "gamma": 2.0,
+        "validation_ba": 72.87106102812373
+      },
+      "2-2": {
+        "gamma": 1.5,
+        "validation_ba": 73.7497459648763
+      },
+      "2-3": {
+        "gamma": 1.5,
+        "validation_ba": 72.68286766479991
+      },
+      "2-4": {
+        "gamma": 1.5,
+        "validation_ba": 73.47540281071558
+      },
+      "2-5": {
+        "gamma": 2.0,
+        "validation_ba": 71.81445229289149
+      },
+      "2-6": {
+        "gamma": 2.0,
+        "validation_ba": 73.87886333671763
+      },
+      "2-7": {
+        "gamma": 1.5,
+        "validation_ba": 73.82919211164794
+      },
+      "2-8": {
+        "gamma": 2.0,
+        "validation_ba": 72.51762577429537
+      },
+      "2-9": {
+        "gamma": 2.0,
+        "validation_ba": 74.19472132799021
+      }
+    }
+  }
+}

@@ -30,7 +30,14 @@ from mitigation.train.artifacts import Stage1Artifacts
 from mitigation.train.eval import head_logits
 from mitigation.train.loop import run_training_steps
 
-__all__ = ["run_posthoc_la", "run_crt", "run_disalign", "run_gcl2"]
+__all__ = [
+    "disalign_eval_logits",
+    "fit_disalign",
+    "run_crt",
+    "run_disalign",
+    "run_gcl2",
+    "run_posthoc_la",
+]
 
 
 def _rebuild_linear_head(
@@ -115,7 +122,7 @@ def run_crt(
 
 
 @torch.inference_mode()
-def _disalign_eval_logits(
+def disalign_eval_logits(
     artifacts: Stage1Artifacts,
     head_o: nn.Linear,
     calibration: DisAlign,
@@ -131,14 +138,14 @@ def _disalign_eval_logits(
     ), test_logits.cpu().numpy().astype(np.float64)
 
 
-def run_disalign(
+def fit_disalign(
     artifacts: Stage1Artifacts,
     rho: float,
     num_classes: int,
     config: dict[str, Any],
     device: torch.device,
     seed: int,
-) -> tuple[np.ndarray, np.ndarray]:
+) -> tuple[nn.Linear, DisAlign]:
     """DisAlign (Eq. disalign-calibration/-loss): learn alpha, beta, v on frozen CE logits."""
     embeddings = artifacts.train_embeddings.float().to(device)
     y_t = torch.from_numpy(artifacts.train_y).to(device)
@@ -163,7 +170,20 @@ def run_disalign(
         return F.cross_entropy(calibrated, y_t[idx], weight=class_weight)
 
     _train_embeddings_head(weights, calibration, step, config, generator)
-    return _disalign_eval_logits(artifacts, head_o, calibration, device)
+    return head_o, calibration
+
+
+def run_disalign(
+    artifacts: Stage1Artifacts,
+    rho: float,
+    num_classes: int,
+    config: dict[str, Any],
+    device: torch.device,
+    seed: int,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Fit DisAlign and return its calibrated validation and test logits."""
+    fitted = fit_disalign(artifacts, rho, num_classes, config, device, seed)
+    return disalign_eval_logits(artifacts, *fitted, device)
 
 
 def run_gcl2(
