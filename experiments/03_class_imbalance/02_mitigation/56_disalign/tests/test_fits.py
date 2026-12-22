@@ -9,6 +9,7 @@ import pandas as pd
 import pytest
 import torch
 from imbalance_benchmark.common import EVAL_ARRAYS_NAME, read_run_record
+from imbalance_benchmark.datasets.features import cache
 
 from analyze.paths import run_dir, shard_keys
 from analyze.select import _validation_ba
@@ -103,6 +104,17 @@ def test_fit_stage_withholds_test_data_and_resumes(world: dict, monkeypatch) -> 
     assert fit_split(world, 0, [0]) == 0
     with pytest.raises(ValueError, match="another protocol"):
         read_audit(world, REVISED, "other")
+
+
+def test_one_process_loads_both_datasets(world: dict, tmp_path, monkeypatch) -> None:
+    second = tmp_path / "second"
+    second.mkdir()
+    first = load_split_data(world, 0, with_test=True)
+    assert cache._BANK is not None
+    monkeypatch.setattr(cache, "_BANK", cache._BANK[: len(cache._ROWS)])
+    monkeypatch.setattr(cache, "_BANK_CAPACITY", len(cache._ROWS))
+    other = load_split_data(build_world(second, "tcga_ut"), 0, with_test=True)
+    np.testing.assert_array_equal(first.evals.test_x, other.evals.test_x)
 
 
 def test_changed_sources_stop_the_fit(world: dict, monkeypatch) -> None:

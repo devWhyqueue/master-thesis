@@ -14,6 +14,7 @@ from imbalance_benchmark.analysis.reporting.clustered_endpoints import (
     _macro_recall_mean,
 )
 from imbalance_benchmark.common import read_run_record
+from imbalance_benchmark.datasets.features.cache import reset_feature_bank
 
 from analyze.paths import run_dir
 from analyze.select import _validation_ba
@@ -67,7 +68,8 @@ def score(evals: EvalPartition, scores: np.ndarray) -> float:
 def load_split_data(
     config: dict[str, Any], split: int, with_test: bool = False
 ) -> SplitData:
-    """One split's data; the test partition is emptied unless ``with_test``."""
+    """One split's data in a fresh feature bank; the test partition is emptied unless ``with_test``."""
+    reset_feature_bank()
     train, names, evals, _ = init_shard(config, split)
     if not with_test:
         evals = replace(
