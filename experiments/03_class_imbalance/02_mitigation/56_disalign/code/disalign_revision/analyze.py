@@ -37,7 +37,7 @@ from disalign_revision.records import passed_reproduction
 from disalign_revision.report import render
 from disalign_revision.selection import load_lock, selected_gamma
 
-__all__ = ["check_references", "contrasts", "run_analyze", "study_dirs"]
+__all__ = ["check_references", "contrasts", "run_analyze", "study_dirs", "write_tables"]
 
 _EXP49_LABELS = {
     "ce:r1": "ce:r1",
@@ -154,5 +154,12 @@ def run_analyze(configs: list[dict[str, Any]], report_dir: Path = REPORT_DIR) ->
         },
     }
     write_json(report_dir / "analysis.json", analysis)
-    (report_dir / "results.tex").write_text(render(analysis), encoding="utf-8")
-    return report_dir / "analysis.json"
+    return write_tables(report_dir)
+
+
+def write_tables(report_dir: Path = REPORT_DIR) -> Path:
+    """Render ``results.tex`` from the stored ``analysis.json``."""
+    path = report_dir / "results.tex"
+    analysis = read_json(report_dir / "analysis.json")
+    path.write_text(render(analysis), encoding="utf-8", newline="\n")
+    return path

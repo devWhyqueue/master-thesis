@@ -1,0 +1,21 @@
+{
+  "datasets": {
+    "bracs": {
+      "fingerprint": "50a71d35a9760d20404a8d311268e3e0a64ca3faca6eca096e38b73689351bec",
+      "fits": 80,
+      "imbalanced_fits": 50,
+      "max_abs_difference_pp": 7.105427357601002e-15,
+      "passed": true
+    },
+    "tcga_ut": {
+      "fingerprint": "d2538fdef7dfa3a0ace2b6d417f014145be04fd4fdab975fccdd9dc5592ba1fc",
+      "fits": 63,
+      "imbalanced_fits": 33,
+      "max_abs_difference_pp": 0.0,
+      "passed": true
+    }
+  },
+  "fits": 143,
+  "passed": true,
+  "tolerance_pp": 1e-08
+}

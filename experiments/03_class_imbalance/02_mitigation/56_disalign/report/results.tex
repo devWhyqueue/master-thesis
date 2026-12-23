@@ -1,0 +1,133 @@
+\newcommand{\TableBA}{%
+\begin{tabular}{lrr}
+\toprule
+Method & $\rho=1$ & $\rho=100$ \\
+\midrule
+\multicolumn{3}{l}{\emph{BRACS}} \\
+Cross-entropy & 42.46 [39.58, 45.44] & 33.55 [31.06, 35.92] \\
+Balanced sampling & = cross-entropy & 38.72 [35.96, 41.54] \\
+Original DisAlign & 42.43 [39.53, 45.43] & 34.48 [31.97, 36.92] \\
+Higher learning rate & 42.10 [39.16, 45.11] & 36.28 [33.68, 38.95] \\
+Revised DisAlign & 42.10 [39.16, 45.11] & 36.52 [33.95, 39.14] \\
+\midrule
+\multicolumn{3}{l}{\emph{TCGA-UT}} \\
+Cross-entropy & 73.90 [72.63, 75.14] & 71.17 [69.96, 72.34] \\
+Balanced sampling & = cross-entropy & 73.33 [72.05, 74.57] \\
+Original DisAlign & 73.91 [72.64, 75.15] & 72.16 [70.95, 73.34] \\
+Higher learning rate & 73.86 [72.59, 75.10] & 72.82 [71.59, 74.00] \\
+Revised DisAlign & 73.86 [72.59, 75.10] & 72.83 [71.59, 74.01] \\
+\bottomrule
+\end{tabular}
+}
+\newcommand{\TableRecovery}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Method & $R$ & $R/D$ & $G$ & $R-G$ & $(R-G)/D$ \\
+\midrule
+\multicolumn{6}{l}{\emph{BRACS}} \\
+Balanced sampling & 5.17 [3.72, 6.75] & 0.58 [0.47, 0.70] & 0 & 5.17 [3.72, 6.75] & 0.58 [0.47, 0.70] \\
+Original DisAlign & 0.93 [0.64, 1.28] & 0.10 [0.07, 0.15] & -0.03 [-0.13, 0.04] & 0.97 [0.65, 1.34] & 0.11 [0.07, 0.15] \\
+Higher learning rate & 2.73 [1.80, 3.85] & 0.31 [0.21, 0.42] & -0.36 [-0.70, -0.03] & 3.09 [2.12, 4.20] & 0.35 [0.25, 0.46] \\
+Revised DisAlign & 2.97 [1.95, 4.14] & 0.33 [0.23, 0.45] & -0.36 [-0.70, -0.03] & 3.33 [2.24, 4.53] & 0.37 [0.27, 0.49] \\
+\midrule
+\multicolumn{6}{l}{\emph{TCGA-UT}} \\
+Balanced sampling & 2.17 [1.82, 2.53] & 0.79 [0.73, 0.86] & 0 & 2.17 [1.82, 2.53] & 0.79 [0.73, 0.86] \\
+Original DisAlign & 0.99 [0.88, 1.11] & 0.36 [0.32, 0.41] & 0.01 [-0.00, 0.03] & 0.98 [0.87, 1.09] & 0.36 [0.32, 0.41] \\
+Higher learning rate & 1.66 [1.42, 1.89] & 0.61 [0.53, 0.69] & -0.04 [-0.09, 0.01] & 1.70 [1.47, 1.93] & 0.62 [0.54, 0.71] \\
+Revised DisAlign & 1.66 [1.41, 1.90] & 0.61 [0.53, 0.70] & -0.04 [-0.09, 0.01] & 1.70 [1.45, 1.95] & 0.62 [0.54, 0.71] \\
+\bottomrule
+\end{tabular}
+}
+\newcommand{\TablePaired}{%
+\begin{tabular}{lrl}
+\toprule
+Contrast at $\rho=100$ & Difference & Material \\
+\midrule
+\multicolumn{3}{l}{\emph{BRACS}} \\
+Higher learning rate $-$ original & 1.80 [1.01, 2.74] & gain \\
+Revised grid $-$ higher learning rate & 0.23 [-0.30, 0.71] & no \\
+Revised $-$ original & 2.04 [1.14, 3.07] & gain \\
+Revised $-$ balanced sampling & -2.20 [-3.57, -0.92] & deficit \\
+Original $-$ balanced sampling & -4.24 [-5.72, -2.85] & deficit \\
+\midrule
+\multicolumn{3}{l}{\emph{TCGA-UT}} \\
+Higher learning rate $-$ original & 0.66 [0.51, 0.81] & no \\
+Revised grid $-$ higher learning rate & 0.01 [-0.05, 0.06] & no \\
+Revised $-$ original & 0.67 [0.49, 0.83] & no \\
+Revised $-$ balanced sampling & -0.50 [-0.82, -0.19] & no \\
+Original $-$ balanced sampling & -1.17 [-1.50, -0.86] & deficit \\
+\bottomrule
+\end{tabular}
+}
+\newcommand{\TableThirds}{%
+\begin{tabular}{lrrr}
+\toprule
+Method & Head & Middle & Tail \\
+\midrule
+\multicolumn{4}{l}{\emph{BRACS}} \\
+Cross-entropy & 55.52 & 27.43 & 6.72 \\
+Balanced sampling & 47.33 & 41.40 & 23.14 \\
+Original DisAlign & 54.22 & 31.21 & 8.15 \\
+Higher learning rate & 46.76 & 39.20 & 17.66 \\
+Revised DisAlign & 47.11 & 36.82 & 20.33 \\
+\midrule
+\multicolumn{4}{l}{\emph{TCGA-UT}} \\
+Cross-entropy & 79.49 & 71.70 & 62.31 \\
+Balanced sampling & 75.83 & 73.82 & 70.35 \\
+Original DisAlign & 77.74 & 72.56 & 66.17 \\
+Higher learning rate & 74.68 & 73.34 & 70.45 \\
+Revised DisAlign & 74.45 & 73.35 & 70.69 \\
+\bottomrule
+\end{tabular}
+}
+\newcommand{\TableStrengths}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Method & $\gamma=0.5$ & $\gamma=1$ & $\gamma=1.5$ & $\gamma=2$ & $\gamma=3$ & $\gamma=4$ \\
+\midrule
+\multicolumn{7}{l}{\emph{BRACS}} \\
+Original DisAlign & 2 & 11 & 8 & 9 & -- & -- \\
+Higher learning rate & 2 & 1 & 5 & 22 & -- & -- \\
+Revised DisAlign & -- & -- & 5 & 8 & 7 & 10 \\
+\midrule
+\multicolumn{7}{l}{\emph{TCGA-UT}} \\
+Original DisAlign & 0 & 5 & 15 & 10 & -- & -- \\
+Higher learning rate & 1 & 0 & 10 & 19 & -- & -- \\
+Revised DisAlign & -- & -- & 11 & 17 & 1 & 1 \\
+\bottomrule
+\end{tabular}
+}
+\newcommand{\TableValidation}{%
+\begin{tabular}{lrr}
+\toprule
+Method & BRACS & TCGA-UT \\
+\midrule
+Cross-entropy & 35.04 & 71.35 \\
+Original DisAlign & 36.18 & 72.29 \\
+L-BFGS, original grid & 36.86 & 71.97 \\
+Higher learning rate & 38.74 & 72.88 \\
+Revised DisAlign & 39.39 & 72.88 \\
+Balanced sampling & 42.59 & 73.73 \\
+\bottomrule
+\end{tabular}
+}
+\newcommand{\TablePenalty}{%
+\begin{tabular}{lrrrrr}
+\toprule
+$\lambda$ & Draws & Loss & Original & Revised & Balanced sampling \\
+\midrule
+\multicolumn{6}{l}{\emph{BRACS}} \\
+$10^{-6}$ & 5 & 0.0001 & 0.92 & 2.82 & 6.71 \\
+$10^{-4}$ & 1 & 0.0064 & 1.72 & 6.55 & 14.64 \\
+$10^{-3}$ & 2 & 0.0447 & 0.84 & 3.43 & 8.13 \\
+$10^{-2}$ & 15 & 0.2259 & 1.23 & 3.60 & 7.55 \\
+$10^{-1}$ & 7 & 0.9323 & 1.10 & 6.96 & 6.94 \\
+\midrule
+\multicolumn{6}{l}{\emph{TCGA-UT}} \\
+$10^{-6}$ & 1 & 0.0002 & 0.95 & 1.88 & 3.06 \\
+$10^{-5}$ & 4 & 0.0014 & 0.94 & 1.71 & 2.50 \\
+$10^{-4}$ & 18 & 0.0087 & 0.88 & 1.36 & 2.24 \\
+$10^{-3}$ & 7 & 0.0527 & 1.06 & 1.80 & 2.55 \\
+\bottomrule
+\end{tabular}
+}

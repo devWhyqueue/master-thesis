@@ -14,7 +14,7 @@ from analyze.paths import shard_keys
 from gcl_bracs.analyze import alignment
 
 from disalign_revision.analyze import check_references, contrasts, study_dirs
-from disalign_revision.report import render
+from disalign_revision.report import render, validation_summary
 
 VALUES = {
     "ce:r1": 42.0,
@@ -113,8 +113,15 @@ def test_render_writes_every_table_for_both_datasets() -> None:
     counts = {"1.5": 10, "2": 20, "3": 0, "4": 0}
     data["selection_frequency"] = {m: counts for m in ("original", "ablation", "revised")}
     text = render({"datasets": {"bracs": data, "tcga_ut": data}})
-    for name in ("BA", "Recovery", "Paired", "Thirds", "Strengths"):
+    for name in ("BA", "Recovery", "Paired", "Thirds", "Strengths", "Validation", "Penalty"):
         assert f"{{\\Table{name}}}" in text
-    assert text.count("\\emph{BRACS}") == text.count("\\emph{TCGA-UT}") == 5
-    assert "Revised $-$ balanced sampling & -2.00 [-2.00, -2.00] & no" in text
+    assert text.count("\\emph{BRACS}") == text.count("\\emph{TCGA-UT}") == 6
+    assert "Revised $-$ balanced sampling & -2.00 [-2.00, -2.00] & deficit" in text
     assert "Revised DisAlign & -- & -- & 10 & 20 & 0 & 0" in text
+
+
+def test_validation_summary_matches_the_diagnostic_means() -> None:
+    expected = {"ce": 35.04, "original": 36.18, "lbfgs": 36.86, "ablation": 38.74, "bs": 42.59}
+    means = validation_summary("bracs").mean()
+    assert {k: round(means[k], 2) for k in expected} == expected
+    assert round(means["revised"], 3) == 39.386

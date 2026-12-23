@@ -11,7 +11,7 @@ import torch
 from centre import N_DRAWS, N_SPLITS
 
 from disalign_revision import load_study_config
-from disalign_revision.analyze import run_analyze
+from disalign_revision.analyze import run_analyze, write_tables
 from disalign_revision.calibrators import fit_split
 from disalign_revision.records import check_reproduction, write_records
 from disalign_revision.selection import lock_selection
@@ -37,6 +37,7 @@ def _parser() -> argparse.ArgumentParser:
     commands.add_parser("reproduce", help="validation reproduction gate over all fits")
     commands.add_parser("record", help="run records with test logits, after the gate")
     commands.add_parser("analyze", help="paired bootstrap, checks and tables")
+    commands.add_parser("tables", help="render the tables from the stored analysis")
     return parser
 
 
@@ -60,6 +61,8 @@ def main(argv: list[str] | None = None) -> None:
             raise SystemExit(1)
     elif args.command == "record":
         logger.info("%d new records", write_records(configs))
+    elif args.command == "tables":
+        logger.info("tables: %s", write_tables())
     else:
         logger.info("analysis: %s", run_analyze(configs))
 
