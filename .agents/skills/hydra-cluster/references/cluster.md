@@ -120,7 +120,7 @@ CPU partitions over 2h use gang scheduling: jobs can be suspended and resumed in
 
 `/home` = shared BeeGFS across heads. Avoid many small files; each lookup creates network filesystem traffic. Prefer single large image files for environments and datasets.
 
-Each user may store at most 500 GB in their home directory; exceeding it lowers SLURM priority. Put project data under `/home/projects` instead.
+Each user may store at most 500 GB in their home directory; exceeding it lowers SLURM priority (every home over the limit from 2027-01-01, measured at the weekly backup). Put project data under `/home/projects` instead.
 
 | Path | Use |
 | --- | --- |
@@ -128,13 +128,13 @@ Each user may store at most 500 GB in their home directory; exceeding it lowers 
 | `/home/projects/UMBRELLA/PROJECT` | Shared project data; access via project Unix group |
 | `/tmp` | Per-job fast local storage; removed when job ends |
 | `/temp` | Fast local storage, persists briefly; deleted after 7 days unless refreshed with `touch /temp/<path>` on head |
-| `/archive/YEAR/PROJECT` | Long-term project storage; optimized for capacity, not speed |
+| `/archive/YEAR/PROJECT` | Long-term storage: kept 10 years by TU Berlin. Past years are removed from the filesystem (only the JSON stays); restore via admin |
 
 Archive data: essential, project-scoped, with sibling metadata JSON file under `/archive/YEAR/`.
 
 ### Projects (HyMa)
 
-Shared project directories under `/home/projects/UMBRELLA/PROJECT`, managed with `hyma -p` on the main node. Umbrella = research group or category (e.g. `ml`); each project has Unix group `UMBRELLA-PROJECT`, only members read/write. Projects not written to for six months move to `/archive/YEAR/PROJECT`. Max 25 projects and 3 umbrella projects owned per user.
+Shared project directories under `/home/projects/UMBRELLA/PROJECT`, managed with `hyma -p` on the main node. Umbrella = research group or category (e.g. `ml`); each project has Unix group `UMBRELLA-PROJECT`, only members read/write. Projects not written to for six months move to `/archive/projects/UMBRELLA/PROJECT` (old path becomes a link; `hyma -p unarchive` moves back). Max 25 projects and 3 umbrella projects owned per user.
 
 ```bash
 hyma -p list [--me]                                     # check for existing umbrella first
@@ -144,6 +144,14 @@ hyma -p fix-perms ml/<project>                          # after cp -p / rsync -a
 ```
 
 New memberships take effect at next login (check with `id`). `hyma -p --help` for full command list.
+
+#### Thesis Outputs
+
+Experiment outputs live in `/home/projects/queisler/master-thesis/experiments/<group>/<name>/outputs`, mirroring the repo. In `~/master-thesis`, each `<experiment>/outputs` is a symlink there; exp-37 and exp-38 keep a real directory because git tracks files inside it.
+
+- Containers mount `$HOME` but not `/home/projects`, so the symlinks dangle inside them. `~/.profile` exports `APPTAINER_BIND=/home/projects`; submit from a login shell so jobs inherit it, or pass `-B /home/projects`.
+- New experiment: `mkdir -p` its project directory and symlink `outputs` to it before the first submit.
+- The old group directories and `experiments/NN_name` links on Hydra stay: stored manifests and records embed absolute paths through them.
 
 ## Environments
 

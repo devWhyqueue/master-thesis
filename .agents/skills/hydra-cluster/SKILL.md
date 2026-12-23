@@ -45,13 +45,13 @@ from pathlib import Path
 
 SIF = "/home/yannik.qu/master-thesis/experiments/environment.sif"
 PYPATH = "/home/yannik.qu/master-thesis/experiments/01_benchmark/02_benchmark_patch/code"
-RESULTS = "/home/yannik.qu/master-thesis/experiments/01_benchmark/02_benchmark_patch/outputs"
+RESULTS = "/home/yannik.qu/master-thesis/experiments/01_benchmark/02_benchmark_patch/outputs"  # symlink into /home/projects
 
 # Verify paths before submitting — a missing path gives an immediate failure
 for p in [SIF, RESULTS]:
     assert Path(p).exists(), f"missing: {p}"
 
-cmd = ["/usr/bin/apptainer", "run", "-B", "/home/space:/home/space:rw",
+cmd = ["/usr/bin/apptainer", "run", "-B", "/home/space:/home/space:rw", "-B", "/home/projects",
        SIF, "python3", "-m", "mymodule", f"--results-dir={RESULTS}"]
 
 script = "\n".join([
@@ -106,7 +106,7 @@ Pass Python paths into the container via `APPTAINERENV_PYTHONPATH` (Apptainer st
 
 ```bash
 export APPTAINERENV_PYTHONPATH="/path/to/shared:/path/to/code"
-apptainer run -B /home/space:/home/space:rw environment.sif python3 -m mymodule
+apptainer run -B /home/space:/home/space:rw -B /home/projects environment.sif python3 -m mymodule
 ```
 
 ## Inspection
@@ -135,7 +135,7 @@ It polls every 30 s. It cancels jobs stuck on `DependencyNeverSatisfied`, prints
 - **Manual `srun` smoke test**: `mkdir -p` the output and log dirs first (the sbatch template does this, a manual `srun` does not). `cpu-test` caps runtime at 15 min. A smoke test cut off by the cap without an error has passed the path and import stage. It is not a bug.
 - **Stray modules in login-node `/tmp`**: other users' files such as `/tmp/bisect.py` shadow the stdlib (`cannot import name 'bisect' from partially initialized module`). Run driver scripts with `python3 -P` from `~`, not with `cd /tmp`.
 - **Imports resolve to the wrong package**: stale `code/` dirs that hold only `__pycache__` can shadow shared packages through `_bootstrap.py`. Delete dirs with no `.py` files.
-- **Results files**: experiment outputs land in `<experiment>/outputs/<dataset>/patch/` on Hydra. `ls` that path before `scp`. Do not guess `~/<name>.json`.
+- **Results files**: experiment outputs land in `<experiment>/outputs/<dataset>/patch/` on Hydra; `outputs` is a symlink into the HyMa project (see `references/cluster.md`, "Thesis Outputs"). `ls` that path before `scp`. Do not guess `~/<name>.json`.
 
 ### Git Sync
 

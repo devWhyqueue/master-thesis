@@ -1,5 +1,6 @@
 # 2026-11-20 (issue #7 refit): arms r50 and N dropped from the grid; only r1 and r100 are refit on the larger design.
-# The summary quotes only r1/r100; the old r50/N records stay in patch_pre_issue7/ (earlier design).
+# The summary quotes only r1/r100; the old records stay in patch_pre_issue7/ (earlier design).
+# 2026-12-23 (issue #13): eval_arrays.npz of the old r50/N runs deleted, run.json kept; r1/r100 kept in full.
 # Mitigation recovery on BRACS (exp-41): reuses exp-40's code (`slurm.code_dir` below) and exp-26's
 # design (G=10, DEPTH=160, BALANCED=32, same patient draws/class permutation via prevalence.fit).
 # Arms: r1 CE (damage anchor, undamaged) + every exp-40 method at r50, r100, and N (native class
