@@ -20,9 +20,9 @@
             "upper": 35.91775457369662
           },
           "ce_matched:r1": {
-            "lower": 39.19673110713794,
-            "point": 42.002016275294906,
-            "upper": 44.939926228184206
+            "lower": 38.87730965102999,
+            "point": 41.69932913813506,
+            "upper": 44.653218709363166
           },
           "ce_matched:r100": {
             "lower": 31.007539078200338,
@@ -44,23 +44,23 @@
       "cuda_exposure": {
         "devices_selected_runs": {
           "NVIDIA A100 80GB PCIe": 61,
-          "NVIDIA A100-PCIE-40GB": 38,
+          "NVIDIA A100-PCIE-40GB": 34,
           "NVIDIA H100 PCIe": 10,
-          "NVIDIA H200 NVL": 2,
-          "NVIDIA RTX PRO 6000 Blackwell Server Edition": 9
+          "NVIDIA H200 NVL": 5,
+          "NVIDIA RTX PRO 6000 Blackwell Server Edition": 10
         },
         "r1": {
-          "augmented_fraction": 0.16376627604166663,
-          "augmented_head": 0.15757044330875083,
-          "augmented_middle": 0.1763166130350444,
-          "augmented_tail": 0.16047617665432792,
-          "final_head": 3.9666666666666672,
-          "final_middle": 4.55,
-          "final_tail": 3.533333333333333,
-          "level_head": 2.979905437352246,
-          "level_middle": 3.4762411347517728,
-          "level_tail": 2.855673758865248,
-          "seconds": 597.5540705453294
+          "augmented_fraction": 0.15324305555555554,
+          "augmented_head": 0.14726097406735703,
+          "augmented_middle": 0.16525349692008479,
+          "augmented_tail": 0.1501390548330429,
+          "final_head": 3.5888888888888895,
+          "final_middle": 4.5,
+          "final_tail": 3.283333333333333,
+          "level_head": 2.7241134751773046,
+          "level_middle": 3.3163120567375888,
+          "level_tail": 2.575177304964539,
+          "seconds": 584.0459749484745
         },
         "r100": {
           "augmented_fraction": 0.8113526475694445,
@@ -78,9 +78,9 @@
       },
       "cuda_secondary": {
         "D_matched": {
-          "lower": 6.70168093673778,
-          "point": 8.398336265158882,
-          "upper": 10.213667834906751,
+          "lower": 6.399796929056244,
+          "point": 8.095649127999039,
+          "upper": 9.956048707845724,
           "verdict": "material"
         },
         "D_sgd_original": {
@@ -90,9 +90,9 @@
           "verdict": "material"
         },
         "augmentation_r1": {
-          "lower": -0.8413216345984195,
-          "point": -0.44406031136311697,
-          "upper": -0.08537782253300748,
+          "lower": -0.754771529013951,
+          "point": -0.3751207933147356,
+          "upper": -0.03372272831847793,
           "verdict": "not_material"
         },
         "augmentation_r100": {
@@ -102,9 +102,9 @@
           "verdict": "material"
         },
         "implementation_r1": {
-          "lower": -0.6286611399464401,
-          "point": -0.1400552974777014,
-          "upper": 0.26823909467763174,
+          "lower": -0.8902615383795383,
+          "point": -0.3738029165891632,
+          "upper": 0.045281845930082526,
           "verdict": "not_material"
         },
         "implementation_r100": {
@@ -120,9 +120,9 @@
           "verdict": "not_material"
         },
         "optimizer_r1": {
-          "lower": -1.4600000539963645,
-          "point": -0.45958500538197455,
-          "upper": 0.5083371968416424,
+          "lower": -1.6413986437956651,
+          "point": -0.7622721425418177,
+          "upper": 0.11279864737854481,
           "verdict": "not_material"
         },
         "optimizer_r100": {
@@ -135,14 +135,16 @@
       "cuda_selection": {
         "r1": {
           "joint": {
-            "lr=0.0001,p=0.25": 24,
-            "lr=0.0003,p=0.25": 6
+            "lr=0.0001,p=0.25": 18,
+            "lr=0.0003,p=0.25": 6,
+            "lr=3e-05,p=0.25": 6
           },
           "lr": {
-            "0.0001": 24,
-            "0.0003": 6
+            "0.0001": 18,
+            "0.0003": 6,
+            "3e-05": 6
           },
-          "lr_at_boundary": 24,
+          "lr_at_boundary": 6,
           "p": {
             "0.25": 30
           },
@@ -230,9 +232,9 @@
         },
         "cuda": {
           "G": {
-            "lower": -1.996586775374432,
-            "point": -0.9036453167450915,
-            "upper": 0.14220407272172705,
+            "lower": -2.140744877894077,
+            "point": -1.1373929358565533,
+            "upper": -0.1808035700390293,
             "verdict": "not_material"
           },
           "R": {
@@ -242,9 +244,9 @@
             "verdict": "material"
           },
           "R_minus_G": {
-            "lower": 1.3880377531281674,
-            "point": 2.990846919559317,
-            "upper": 4.552014646665457,
+            "lower": 1.8072290171368355,
+            "point": 3.224594538670779,
+            "upper": 4.6757741750142,
             "verdict": "material"
           },
           "share": {
@@ -591,9 +593,9 @@
             "upper": 72.3423637342773
           },
           "ce_matched:r1": {
-            "lower": 72.15403291488188,
-            "point": 73.4317261712867,
-            "upper": 74.66277085568358
+            "lower": 72.14416801149758,
+            "point": 73.42043346009342,
+            "upper": 74.65697381318583
           },
           "ce_matched:r100": {
             "lower": 69.25956215098371,
@@ -621,17 +623,17 @@
           "NVIDIA RTX PRO 6000 Blackwell Server Edition": 7
         },
         "r1": {
-          "augmented_fraction": 0.23047216796875,
-          "augmented_head": 0.23064468540419653,
-          "augmented_middle": 0.23048515552285076,
-          "augmented_tail": 0.23028837954999087,
-          "final_head": 6.953333333333333,
-          "final_middle": 7.086666666666667,
-          "final_tail": 7.076666666666665,
-          "level_head": 5.230526315789473,
-          "level_middle": 5.283157894736841,
-          "level_tail": 5.252105263157896,
-          "seconds": 2404.378599729513
+          "augmented_fraction": 0.22971582031249999,
+          "augmented_head": 0.22995717858530787,
+          "augmented_middle": 0.22911144474821832,
+          "augmented_tail": 0.23008183192512568,
+          "final_head": 6.933333333333334,
+          "final_middle": 7.006666666666667,
+          "final_tail": 7.0666666666666655,
+          "level_head": 5.198947368421051,
+          "level_middle": 5.228421052631577,
+          "level_tail": 5.233508771929825,
+          "seconds": 2399.5508758688966
         },
         "r100": {
           "augmented_fraction": 0.4629262152777777,
@@ -649,9 +651,9 @@
       },
       "cuda_secondary": {
         "D_matched": {
-          "lower": 2.572667942117602,
-          "point": 2.9643028652628374,
-          "upper": 3.3530331287922652,
+          "lower": 2.560513614371488,
+          "point": 2.9530101540695597,
+          "upper": 3.338165475743481,
           "verdict": "material"
         },
         "D_sgd_original": {
@@ -661,9 +663,9 @@
           "verdict": "material"
         },
         "augmentation_r1": {
-          "lower": -0.16528201288709105,
-          "point": -0.050308126462951464,
-          "upper": 0.06389291183944996,
+          "lower": -0.16835789414635796,
+          "point": -0.053077992599313006,
+          "upper": 0.06058831114442711,
           "verdict": "not_material"
         },
         "augmentation_r100": {
@@ -673,9 +675,9 @@
           "verdict": "not_material"
         },
         "implementation_r1": {
-          "lower": -0.06615278516318561,
-          "point": 0.011106129525245478,
-          "upper": 0.0849991177899589,
+          "lower": -0.08862545710100989,
+          "point": -0.002956447804393747,
+          "upper": 0.07709832987004747,
           "verdict": "not_material"
         },
         "implementation_r100": {
@@ -691,9 +693,9 @@
           "verdict": "not_material"
         },
         "optimizer_r1": {
-          "lower": -0.5922450373543409,
-          "point": -0.46478899407729557,
-          "upper": -0.33665752710132685,
+          "lower": -0.6046985685248618,
+          "point": -0.47608170527057325,
+          "upper": -0.3477223884691718,
           "verdict": "not_material"
         },
         "optimizer_r100": {
@@ -706,14 +708,16 @@
       "cuda_selection": {
         "r1": {
           "joint": {
-            "lr=0.0001,p=0.25": 24,
-            "lr=0.0003,p=0.25": 6
+            "lr=0.0001,p=0.25": 23,
+            "lr=0.0003,p=0.25": 6,
+            "lr=3e-05,p=0.25": 1
           },
           "lr": {
-            "0.0001": 24,
-            "0.0003": 6
+            "0.0001": 23,
+            "0.0003": 6,
+            "3e-05": 1
           },
-          "lr_at_boundary": 24,
+          "lr_at_boundary": 1,
           "p": {
             "0.25": 30
           },
@@ -802,9 +806,9 @@
         },
         "cuda": {
           "G": {
-            "lower": -0.6824800139115947,
-            "point": -0.515097120540247,
-            "upper": -0.348993487666768,
+            "lower": -0.704211112280533,
+            "point": -0.5291596978698863,
+            "upper": -0.3618474149459621,
             "verdict": "not_material"
           },
           "R": {
@@ -814,9 +818,9 @@
             "verdict": "not_material"
           },
           "R_minus_G": {
-            "lower": -0.05717657138623089,
-            "point": 0.19710594888753974,
-            "upper": 0.46041011401904974,
+            "lower": -0.04566541403273767,
+            "point": 0.21116852621717896,
+            "upper": 0.4741264547236123,
             "verdict": "not_material"
           },
           "share": {
