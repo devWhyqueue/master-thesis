@@ -36,7 +36,9 @@
     "experiments/03_class_imbalance/02_mitigation/52_efficient_lora/code",
     "experiments/03_class_imbalance/02_mitigation/53_efficient_lora_tcga_ut/code",
     "experiments/03_class_imbalance/02_mitigation/55_gcl_bracs/code",
-    "experiments/03_class_imbalance/02_mitigation/56_disalign/code"
+    "experiments/03_class_imbalance/02_mitigation/56_disalign/code",
+    "experiments/03_class_imbalance/02_mitigation/46_ts_noninferiority/code",
+    "experiments/03_class_imbalance/02_mitigation/57_oko/code"
   ],
   "extraPaths": [
     "experiments/01_benchmark/02_benchmark_patch/code",
@@ -78,7 +80,9 @@
     "experiments/03_class_imbalance/02_mitigation/52_efficient_lora/code",
     "experiments/03_class_imbalance/02_mitigation/53_efficient_lora_tcga_ut/code",
     "experiments/03_class_imbalance/02_mitigation/55_gcl_bracs/code",
-    "experiments/03_class_imbalance/02_mitigation/56_disalign/code"
+    "experiments/03_class_imbalance/02_mitigation/56_disalign/code",
+    "experiments/03_class_imbalance/02_mitigation/46_ts_noninferiority/code",
+    "experiments/03_class_imbalance/02_mitigation/57_oko/code"
   ],
   "venvPath": ".",
   "venv": ".venv_win"

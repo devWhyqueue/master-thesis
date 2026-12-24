@@ -1,0 +1,29 @@
+# OKO set learning on BRACS (exp-57, protocol oko-readout-v1, issue #11). Fixed before any fit.
+# Method: Muttenthaler et al. (ICLR 2024), Algorithm 1 with the hard loss on the summed logits of each set: a uniform pair
+#   class with two distinct examples and k distinct odd classes with one example each. No patient constraint on the pair.
+# Readout: exp-49's frozen Virchow2 features, allocations, solver and nine-lambda grid. Summed set logits are a logistic
+#   regression on the set mean, so the fit is exact on M * N sampled sets (N = training patches of the run); the
+#   single-example classifier is (W', b') / (k + 2). The penalty acts on W', i.e. (k + 2)^2 times the penalty on W.
+# Auxiliary odd-class head: omitted. On frozen features it shares no parameter with the classifier and cannot change it.
+# Tuned knobs: lambda per k, then k in {1, 2, 4, 8} capped at K - 1 = 6; validation patient-macro BA, separately at r1
+#   and r100 (exp-49 rules; ties to the larger lambda and the smaller k). Test scores never enter a selection.
+# Seeds: set sampling uses default_rng([init_seed(split, draw), k]).
+# Set-count check (validation only): draw 0 x 3 splits, r100, smallest and largest k, M in {1, 2, 4}. Lock the smallest M
+#   whose mean validation BA is at most 0.25 pp below M = 4 for both k. If M = 4 beats M = 2 by more, stop and discuss.
+# Main fits: 3 splits x 10 draws x {r1, r100} x 4 k = 240 lambda paths, CPU only.
+# Gates: class counts and test labels equal exp-49's CE records; every selected fit converged; exp-49's D and R_BS
+#   reproduce within 0.01 pp before any contrast.
+# Primary: R, R/D, G, R - G, (R - G)/D against the frozen logistic CE; 10,000 paired replicates, 95 % intervals.
+#   Material iff point >= 1 pp and lower bound > 0.
+# Secondary: OKO - balanced sampling at r100 (total and R - G); head/middle/tail recall; temperature-scaled NLL against
+#   scaled CE with exp-46's 0.05-nat margin (95 % interval); raw NLL and ECE; frequencies of k and lambda.
+# Reported regardless of outcome; no grid is extended without discussion.
+intended_config: experiments/03_class_imbalance/02_mitigation/49_intended_mitigation/configs/bracs.yaml
+
+paths:
+  outputs: experiments/03_class_imbalance/02_mitigation/57_oko/outputs/bracs
+
+protocol:
+  id: oko-readout-v1
+  odd_counts: [1, 2, 4, 6]
+  screen: {draw: 0, multipliers: [1, 2, 4], tolerance_pp: 0.25}

@@ -1,0 +1,12 @@
+# OKO set learning on TCGA-UT (exp-57, protocol oko-readout-v1, issue #11). Fixed before any fit.
+# Same method, selection, set-count check, gates and analysis as configs/bracs.yaml, whose header holds the full rules.
+# Only the odd-class grid differs: k in {1, 2, 4, 8}, not capped (K - 1 = 29).
+intended_config: experiments/03_class_imbalance/02_mitigation/49_intended_mitigation/configs/tcga_ut.yaml
+
+paths:
+  outputs: experiments/03_class_imbalance/02_mitigation/57_oko/outputs/tcga_ut
+
+protocol:
+  id: oko-readout-v1
+  odd_counts: [1, 2, 4, 8]
+  screen: {draw: 0, multipliers: [1, 2, 4], tolerance_pp: 0.25}
