@@ -32,9 +32,10 @@ from oko_readout.analyze import (
 )
 
 from ldam_readout import CONTROL, METHOD, REPORT_DIR
+from ldam_readout.report import render
 from ldam_readout.screen import load_lock
 
-__all__ = ["control_contrasts", "fit_summary", "run_analyze"]
+__all__ = ["control_contrasts", "fit_summary", "run_analyze", "write_tables"]
 
 
 def control_contrasts(dists: dict[str, np.ndarray]) -> dict[str, Any]:
@@ -94,10 +95,17 @@ def _analyze_dataset(config: dict[str, Any], report_dir: Path) -> dict[str, Any]
 
 
 def run_analyze(configs: list[dict[str, Any]], report_dir: Path = REPORT_DIR) -> Path:
-    """Write ``analysis.json`` for exactly both datasets."""
+    """Write ``analysis.json`` and ``results.tex`` for exactly both datasets."""
     if sorted(c["dataset"]["name"] for c in configs) != sorted(DATASETS):
         raise ValueError("analysis needs both datasets: bracs and tcga_ut")
     datasets = {c["dataset"]["name"]: _analyze_dataset(c, report_dir) for c in configs}
-    path = report_dir / "analysis.json"
-    write_json(path, {"datasets": datasets})
+    write_json(report_dir / "analysis.json", {"datasets": datasets})
+    return write_tables(report_dir)
+
+
+def write_tables(report_dir: Path = REPORT_DIR) -> Path:
+    """Render ``results.tex`` from the stored ``analysis.json``."""
+    path = report_dir / "results.tex"
+    text = render(read_json(report_dir / "analysis.json"))
+    path.write_text(text, encoding="utf-8", newline="\n")
     return path

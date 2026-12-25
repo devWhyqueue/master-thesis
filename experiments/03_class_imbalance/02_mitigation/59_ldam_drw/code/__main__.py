@@ -10,7 +10,7 @@ import _bootstrap  # noqa: F401
 from centre import N_DRAWS, N_SPLITS
 
 from ldam_readout import load_study_config
-from ldam_readout.analyze import run_analyze
+from ldam_readout.analyze import run_analyze, write_tables
 from ldam_readout.fit import fit_shard
 from ldam_readout.screen import lock_start, run_screen
 
@@ -35,7 +35,8 @@ def _parser() -> argparse.ArgumentParser:
         )
         command.add_argument("--draw", type=int, required=True, choices=range(N_DRAWS))
     commands.add_parser("lock", help="lock the reweighting start")
-    commands.add_parser("analyze", help="paired bootstrap and checks")
+    commands.add_parser("analyze", help="paired bootstrap, checks and tables")
+    commands.add_parser("tables", help="render the tables from the stored analysis")
     return parser
 
 
@@ -46,6 +47,9 @@ def main(argv: list[str] | None = None) -> None:
     configs = [load_study_config(path) for path in args.config]
     if args.command == "analyze":
         logger.info("analysis: %s", run_analyze(configs))
+        return
+    if args.command == "tables":
+        logger.info("tables: %s", write_tables())
         return
     for config in configs:
         if args.command == "screen":

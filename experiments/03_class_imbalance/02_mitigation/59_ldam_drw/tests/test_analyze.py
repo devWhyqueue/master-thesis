@@ -15,6 +15,7 @@ from intended.fit_lr import LAMBDA_NAME
 
 from ldam_readout import CONTROL, METHOD, PROTOCOL
 from ldam_readout.analyze import control_contrasts, fit_summary, run_analyze
+from ldam_readout.report import render
 
 from oko_readout import intended_config
 from oko_readout.analyze import _study_dirs, contrasts, quality_summary
@@ -107,3 +108,32 @@ def test_fit_summary_counts_edges_and_refuses_another_start(tmp_path: Path) -> N
 def test_analysis_needs_both_datasets(tmp_path: Path) -> None:
     with pytest.raises(ValueError, match="both datasets"):
         run_analyze([{"dataset": {"name": "bracs"}}], tmp_path)
+
+
+def _dataset() -> dict:
+    dists = {label: np.full(11, value) for label, value in VALUES.items()}
+    interval = {"point": 1.0, "lower": 0.5, "upper": 1.5}
+    metrics = dict.fromkeys(("nll", "nll_ts", "ece", "ece_ts"), interval)
+    levels = {f"{m}:r100": metrics for m in ("ce", "bs", METHOD)}
+    counts = {"lr": {"counts": {"0.0003": 30}}, "max_m": {"counts": {"0.3": 30}}}
+    scores = {f"start{s}_x1": [[50.0], [51.0], [52.0]] for s in ("0", "0.4", "0.6")}
+    scores |= {f"start{s}_x1": [[50.0]] * 3 for s in ("0.8", "1")}
+    scores |= {f"start{s}_x4": [[53.0]] * 3 for s in ("0.4", "0.6", "0.8")}
+    return {
+        **contrasts(dists, METHOD),
+        "control": control_contrasts(dists),
+        "ba": dict.fromkeys(VALUES, interval),
+        "thirds": dict.fromkeys(VALUES, {"head": 50.0, "body": 40.0, "tail": 30.0}),
+        "quality": {"levels": levels, f"{METHOD}_minus_ce": metrics},
+        "fits": {f"{METHOD}:{a}": counts for a in ("r1", "r100")},
+        "screen": {"validation_ba": scores},
+    }
+
+
+def test_render_writes_the_stored_numbers() -> None:
+    text = render({"datasets": {"bracs": _dataset(), "tcga_ut": _dataset()}})
+    assert text.count("\\newcommand") == 7
+    assert "LDAM-DRW $-$ balanced sampling & -- & -1.00 [-1.00, -1.00]" in text
+    assert "$\\rho=100$ & 0 & 30 & 0 & 0 & 30 & 0 & 0 & 0" in text
+    assert "$1\\times$ & 51.00 & 51.00 & 51.00 & 50.00 & 50.00" in text
+    assert "$4\\times$ & -- & 53.00 & 53.00 & 53.00 & --" in text
