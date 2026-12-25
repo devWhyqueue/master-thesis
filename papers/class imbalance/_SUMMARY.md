@@ -9,7 +9,7 @@ This folder groups the papers according to the local taxonomy in `_TAXONOMY.md`.
 | Reviews and taxonomy | Krawczyk; Saini and Susan; Zhang et al. | Broad class-imbalance and long-tailed-learning taxonomies |
 | Data-level sampling and augmentation | Chen and Lu; Majeed et al.; Shen et al.; Zhang et al. (mixup) | Resampling, SMOTE-style methods, undersampling, feature-level WSI augmentation |
 | Synthetic data generation | Mueller and Hein; Ruiz-Casado et al.; Ryspayeva et al.; Yuan et al. | GAN/diffusion-based minority or tail-class generation |
-| Algorithm-level losses | Huynh et al.; Mahbub et al.; Scholz et al.; Zhang et al. (DisAlign) | Loss functions that reshape optimization toward minority classes |
+| Algorithm-level losses | Cao et al. (LDAM-DRW); Huynh et al.; Mahbub et al.; Scholz et al.; Zhang et al. (DisAlign) | Loss functions that reshape optimization toward minority classes |
 | Hybrid approaches | Guerrero et al.; Li et al. (GCL); Ling et al. | Data-level plus loss weighting; ensemble/MIL plus rebalancing and distillation |
 | Representation and architecture | Cong et al.; Juyal et al.; Nouyed et al. | Graph attention, MIL, contrastive representation learning, partitioning, and cluster-based patch sampling |
 | Evaluation practices | Mosquera et al. | Metrics and calibration under class imbalance |
@@ -72,6 +72,8 @@ Scholz et al. evaluate imbalance-aware loss functions derived from MCC and F1 sc
 Huynh et al. address the intersection of class imbalance and limited labels in semi-supervised medical image classification. Their Adaptive Blended Consistency Loss (ABCL) replaces standard consistency loss in perturbation-based SSL and adapts the target distribution according to class frequency. This is an algorithm-level method because it changes the training objective rather than the dataset.
 
 Zhang et al. propose DisAlign, a second-stage calibration of a CE-trained classifier. The backbone and original classifier stay frozen; each class score is rescaled and shifted by learned per-class parameters, blended in by an input-dependent confidence gate, and trained against a reference distribution defined by generalized re-weighting with weights proportional to (1/r_c)^rho.
+
+Cao et al. propose LDAM-DRW. The LDAM loss subtracts a class-dependent margin proportional to n_j^(-1/4) from the true-class logit during training, so rare classes get larger margins. Deferred re-weighting (DRW) trains without class weights first and re-weights by inverse class frequency only in the last part of training.
 
 Practical takeaway: loss-based methods are attractive because they do not require generating or deleting data. They are especially relevant when deleting majority samples would discard useful pathology variation or when synthetic images are hard to validate. They should be evaluated with minority-aware metrics, not only accuracy or macro averages, because loss changes can shift calibration and class trade-offs. For fine-grained histology, the most interesting loss designs are not just class weights; they also explicitly shape the embedding space through margins, prototypes, affinities, consistency terms, or metric-derived objectives.
 
