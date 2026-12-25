@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import json
 import runpy
+from itertools import product
 
 import numpy as np
 import pytest
@@ -36,6 +37,7 @@ from oko_readout import intended_config
 
 from intended_world import build_world, patch_freeze_loader, write_damage_records
 
+SCREENED = {**PROTOCOL, "screen": {**PROTOCOL["screen"], "draws": [0]}}
 STUDY = REPO_ROOT / "experiments/03_class_imbalance/02_mitigation/59_ldam_drw"
 
 
@@ -49,7 +51,7 @@ def world(tmp_path, monkeypatch) -> dict:
     config = copy.deepcopy(exp49)
     config["intended_outputs"] = exp49["paths"]["outputs"]
     config["paths"] = {"outputs": str(tmp_path / "exp59")}
-    config["ldam"] = {**copy.deepcopy(PROTOCOL), "max_m": [0.1, 0.5], "lr": [0.001, 0.01]}
+    config["ldam"] = {**copy.deepcopy(SCREENED), "max_m": [0.1, 0.5], "lr": [0.001, 0.01]}
     return config
 
 
@@ -57,6 +59,8 @@ def world(tmp_path, monkeypatch) -> dict:
 def test_study_config_keeps_the_exp49_recipe(dataset: str, steps: int) -> None:
     config = load_study_config(STUDY / f"configs/{dataset}.yaml")
     assert config["mitigation"]["train"]["stage1"]["steps"] == steps
+    draws = {"bracs": [0, 1, 2], "tcga_ut": [0]}[dataset]
+    assert config["ldam"]["screen"]["draws"] == draws
     assert f"59_ldam_drw/outputs/{dataset}" in config["paths"]["outputs"]
     assert f"49_intended_mitigation/outputs/{dataset}" in config["intended_outputs"]
 
@@ -90,11 +94,11 @@ def test_budget_gain_counts_positive_splits() -> None:
 
 def _write_screen(config: dict, longer: list[float]) -> None:
     for start, factor in screen._candidates(config):
-        for split in range(3):
-            path = screen._path(config, split, start, factor)
+        for split, draw in product(range(3), config["ldam"]["screen"]["draws"]):
+            path = screen._path(config, (split, draw), start, factor)
             path.parent.mkdir(parents=True, exist_ok=True)
             # Start 0 is best but only described, so it must not influence the lock.
-            score = 50.0 + longer[split] * (factor > 1) + 9 * (start == 0)
+            score = 50.0 + draw + longer[split] * (factor > 1) + 9 * (start == 0)
             path.write_text(json.dumps({"validation_ba": score}), encoding="utf-8")
 
 
@@ -108,8 +112,9 @@ def test_lock_stops_without_a_file_if_longer_training_helps(
     config = {
         "dataset": {"name": "bracs"},
         "paths": {"outputs": str(tmp_path / "out")},
-        "ldam": PROTOCOL,
+        "ldam": copy.deepcopy(SCREENED),
     }
+    config["ldam"]["screen"]["draws"] = [0, 1, 2]
     _write_screen(config, longer)
     if stops:
         with pytest.raises(ValueError, match="longer training"):
@@ -117,14 +122,16 @@ def test_lock_stops_without_a_file_if_longer_training_helps(
         assert not list(tmp_path.glob("start_*.json"))
     else:
         lock_start(config, tmp_path)
-        assert load_lock(config, tmp_path)["start"] == 0.8
+        lock = load_lock(config, tmp_path)
+        assert lock["start"] == 0.8
+        assert lock["validation_ba"]["start0.8_x1"] == [[50.0, 51.0, 52.0]] * 3
 
 
 def test_lock_of_other_scores_or_protocol_is_refused(tmp_path) -> None:
     config = {
         "dataset": {"name": "bracs"},
         "paths": {"outputs": str(tmp_path / "out")},
-        "ldam": PROTOCOL,
+        "ldam": copy.deepcopy(SCREENED),
     }
     with pytest.raises(ValueError, match="lock"):
         load_lock(config, tmp_path)
@@ -134,19 +141,21 @@ def test_lock_of_other_scores_or_protocol_is_refused(tmp_path) -> None:
     path = lock_start(config, tmp_path)
     assert lock_start(config, tmp_path) == path
     with pytest.raises(ValueError, match="lock"):
-        load_lock({**config, "ldam": {**PROTOCOL, "id": "other"}}, tmp_path)
+        load_lock({**config, "ldam": {**SCREENED, "id": "other"}}, tmp_path)
     _write_screen(config, [0.5] * 3)
     with pytest.raises(ValueError, match="differs"):
         lock_start(config, tmp_path)
 
 
 def test_screen_fits_the_full_grid_on_validation_only(world: dict, tmp_path) -> None:
-    assert run_screen(world, 0) == 8
-    assert run_screen(world, 0) == 0
+    with pytest.raises(ValueError, match="draw 1"):
+        run_screen(world, 0, 1)
+    assert run_screen(world, 0, 0) == 8
+    assert run_screen(world, 0, 0) == 0
     written = [p for p in (tmp_path / "exp59").rglob("*") if p.is_file()]
     assert len(written) == 8
     assert not any("test" in p.read_text(encoding="utf-8") for p in written)
-    row = json.loads(screen._path(world, 0, 0.4, 4).read_text(encoding="utf-8"))
+    row = json.loads(screen._path(world, (0, 0), 0.4, 4).read_text(encoding="utf-8"))
     assert row["steps"] == 40
     scores = [s for c in row["candidates"] for s in c["val_scores"]]
     assert len(scores) == 4 and row["validation_ba"] == max(scores)
@@ -201,7 +210,7 @@ def test_cli_runs_screen_lock_and_fit(world: dict, tmp_path, monkeypatch) -> Non
     world["ldam"]["screen"]["budget_gain_pp"] = 100.0
     main = runpy.run_path(str(STUDY / "code/__main__.py"))["main"]
     config = ["--config", "unused"]
-    main([*config, "screen", "--split", "0"])
+    main([*config, "screen", "--split", "0", "--draw", "0"])
     main([*config, "lock"])
     assert (tmp_path / "start_bracs.json").is_file()
     main([*config, "fit", "--split", "0", "--draw", "0"])

@@ -14,10 +14,10 @@
 # Matched control: same head, budget, seeds and learning-rate grid with plain cross-entropy (no margin, no reweighting).
 # At r1 all margins equal max_m and all weights are equal: a uniform-margin cosine classifier, so G is measured.
 # Seeds: row sampling uses the draw, the head init_seed(split, draw), as in frozen CUDA.
-# Screen (validation only): draw 0 x 3 splits, r100, full max_m x learning-rate grid; each cell scores its best grid point.
+# Screen (validation only): draws 0-2 x 3 splits (exp-57 found one draw per split too noisy on BRACS), r100, full max_m x learning-rate grid; each cell scores its best grid point.
 #   T0: lock the latest of 0.4, 0.6, 0.8 whose mean validation BA is within 0.25 pp of the best of these three. Starts 0
 #   (always reweighted) and 1 (LDAM only) are fitted for description and cannot be locked.
-#   Budget: if 4x updates at the locked T0 gain >= 1 pp on average and in >= 2 of 3 splits, no lock; stop and discuss.
+#   Budget: if 4x updates at the locked T0 gain >= 1 pp on average and the split mean is positive in >= 2 of 3 splits, no lock; stop and discuss.
 # Main fits: 3 splits x 10 draws x {r1, r100} x (16 LDAM-DRW + 4 control), CPU only.
 # Gates: class counts and test labels equal exp-49's CE records; exp-49's D and R_BS reproduce within 0.01 pp before any
 #   contrast; every main fit uses the locked T0.
@@ -38,7 +38,7 @@ protocol:
   max_m: [0.1, 0.3, 0.5, 0.7]
   lr: [0.0003, 0.001, 0.003, 0.01]
   screen:
-    draw: 0
+    draws: [0, 1, 2]
     starts: [0.4, 0.6, 0.8]
     described_starts: [0.0, 1.0]
     tolerance_pp: 0.25

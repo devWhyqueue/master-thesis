@@ -1,6 +1,6 @@
 """Validation-only screen of the reweighting start and the update budget, and the start's lock.
 
-One draw per split at ratio 100 with the full margin and learning-rate grid. The lock keeps the
+A few draws per split at ratio 100 with the full margin and learning-rate grid. The lock keeps the
 latest start close to the best one; if a larger budget still helps there, no lock is written.
 """
 
@@ -32,17 +32,23 @@ def _candidates(config: dict[str, Any]) -> list[tuple[float, int]]:
     return base + [(start, screen["budget_factor"]) for start in lockable]
 
 
-def _path(config: dict[str, Any], split: int, start: float, factor: int) -> Path:
-    root = output_root(config) / "screen" / f"split={split}"
+def _path(
+    config: dict[str, Any], shard: tuple[int, int], start: float, factor: int
+) -> Path:
+    split, draw = shard
+    root = output_root(config) / "screen" / f"split={split}" / f"draw={draw}"
     return root / f"start{start:g}_x{factor}.json"
 
 
-def run_screen(config: dict[str, Any], split: int) -> int:
-    """Fit the split's missing (start, budget) candidates and store their validation BA."""
-    pending = [c for c in _candidates(config) if not _path(config, split, *c).is_file()]
+def run_screen(config: dict[str, Any], split: int, draw: int) -> int:
+    """Fit the shard's missing (start, budget) candidates and store their validation BA."""
+    if draw not in config["ldam"]["screen"]["draws"]:
+        raise ValueError(f"draw {draw} is not part of the screen")
+    where = (split, draw)
+    pending = [c for c in _candidates(config) if not _path(config, where, *c).is_file()]
     if not pending:
         return 0
-    ctx, shard = load_shard(config, split, config["ldam"]["screen"]["draw"])
+    ctx, shard = load_shard(config, split, draw)
     arm = load_arm(ctx, shard, "r100")
     val_x = torch.from_numpy(np.asarray(ctx.evals.val_x)).float()
     for start, factor in pending:
@@ -53,7 +59,7 @@ def run_screen(config: dict[str, Any], split: int) -> int:
         ]
         best = max(rows, key=lambda row: row["validation_ba"])
         seconds = time.perf_counter() - clock
-        path = _path(config, split, start, factor)
+        path = _path(config, where, start, factor)
         path.parent.mkdir(parents=True, exist_ok=True)
         write_json(path, {**best, "candidates": rows, "seconds": seconds})
     return len(pending)
@@ -74,20 +80,26 @@ def budget_gain(base: list[float], longer: list[float]) -> dict[str, float]:
     }
 
 
-def _scores(config: dict[str, Any]) -> dict[tuple[float, int], list[float]]:
-    scores = {}
+def _runs(config: dict[str, Any]) -> dict[tuple[float, int], list[list[float]]]:
+    """Validation BA per candidate, split and draw."""
+    draws = config["ldam"]["screen"]["draws"]
+    runs = {}
     for candidate in _candidates(config):
-        paths = [_path(config, split, *candidate) for split in range(N_SPLITS)]
+        paths = [
+            _path(config, (s, d), *candidate) for s in range(N_SPLITS) for d in draws
+        ]
         missing = [str(path) for path in paths if not path.is_file()]
         if missing:
             raise ValueError(f"missing screen fits: {', '.join(missing)}")
         rows = [json.loads(path.read_text(encoding="utf-8")) for path in paths]
-        scores[candidate] = [row["validation_ba"] for row in rows]
-    return scores
+        values = np.array([row["validation_ba"] for row in rows])
+        runs[candidate] = values.reshape(N_SPLITS, len(draws)).tolist()
+    return runs
 
 
 def _screen_result(config: dict[str, Any]) -> dict[str, Any]:
-    screen, scores = config["ldam"]["screen"], _scores(config)
+    screen, runs = config["ldam"]["screen"], _runs(config)
+    scores = {key: np.mean(by_split, axis=1).tolist() for key, by_split in runs.items()}
     lockable = {start: float(np.mean(scores[start, 1])) for start in screen["starts"]}
     start = choose_start(lockable, screen["tolerance_pp"])
     budget = budget_gain(scores[start, 1], scores[start, screen["budget_factor"]])
@@ -100,7 +112,7 @@ def _screen_result(config: dict[str, Any]) -> dict[str, Any]:
         "protocol": config["ldam"],
         "start": start,
         "budget": budget,
-        "validation_ba": {f"start{s:g}_x{f}": ba for (s, f), ba in scores.items()},
+        "validation_ba": {f"start{s:g}_x{f}": ba for (s, f), ba in runs.items()},
     }
 
 

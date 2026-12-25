@@ -25,13 +25,15 @@ def _parser() -> argparse.ArgumentParser:
         "--config", action="append", required=True, help="repeat for analyze"
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    screen = commands.add_parser("screen", help="start and budget screen of one split")
+    screen = commands.add_parser(
+        "screen", help="start and budget screen of one (split, draw)"
+    )
     fit = commands.add_parser("fit", help="fit one (split, draw)")
     for command in (screen, fit):
         command.add_argument(
             "--split", type=int, required=True, choices=range(N_SPLITS)
         )
-    fit.add_argument("--draw", type=int, required=True, choices=range(N_DRAWS))
+        command.add_argument("--draw", type=int, required=True, choices=range(N_DRAWS))
     commands.add_parser("lock", help="lock the reweighting start")
     commands.add_parser("analyze", help="paired bootstrap and checks")
     return parser
@@ -47,7 +49,8 @@ def main(argv: list[str] | None = None) -> None:
         return
     for config in configs:
         if args.command == "screen":
-            logger.info("%d new screen candidates", run_screen(config, args.split))
+            fitted = run_screen(config, args.split, args.draw)
+            logger.info("%d new screen candidates", fitted)
         elif args.command == "lock":
             logger.info("start locked in %s", lock_start(config))
         else:
