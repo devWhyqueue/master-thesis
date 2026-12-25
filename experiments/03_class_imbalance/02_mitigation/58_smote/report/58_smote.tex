@@ -1,0 +1,157 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[authoryear,round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\title{SMOTE on Frozen Features under Class Imbalance\\on BRACS and TCGA-UT}
+\author{Yannik Queisler}
+\date{December 26, 2026}
+\input{results}
+
+\begin{document}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlength{\emergencystretch}{2em}
+\maketitle
+\begin{abstract}
+\noindent The synthetic minority over-sampling technique (SMOTE) fills up rare classes with artificial examples, placed between real examples of the same class. This study tests whether such examples improve a linear classifier on frozen Virchow2 features. At a class ratio of 100, imbalance costs the classifier 8.91 points of balanced accuracy on BRACS and 2.73 points on TCGA-UT. SMOTE recovers 5.02 points (95\% interval [3.53, 6.64]) and 1.84 points ([1.52, 2.18]), which is 56\% and 67\% of the damage. Balanced sampling, which only gives the existing examples of rare classes more weight, recovers 5.17 and 2.17 points. SMOTE is therefore no better than balanced sampling: the difference is $-0.15$ points on BRACS ([$-0.48$, 0.17]) and $-0.33$ points on TCGA-UT ([$-0.41$, $-0.24$]). On both datasets, the intervals exclude a gain of even a quarter of a point. SMOTE mitigates imbalance because it balances the classes, and the interpolated examples add no measurable benefit.
+\end{abstract}
+
+\section{Motivation}
+\label{sec:motivation}
+A linear classifier on frozen Virchow2 features \citep{zimmermann2024virchow2} loses balanced accuracy (BA) when some training classes become rare. When the ratio between the largest and smallest class rises from $\rho=1$ to $\rho=100$, the loss is 8.91 percentage points on BRACS \citep{brancati2022bracs,queisler2026prevalenceBracs} and 2.73 points on TCGA-UT \citep{komura2022universalEncoding,queisler2026prevalenceTcga}. In an earlier comparison, balanced sampling (BS), implemented as inverse-frequency class weights, recovered more of this loss than the other methods that keep the features frozen: 5.17 and 2.17 points \citep{queisler2026intendedMitigation}.
+
+BS gives rare classes more influence, but it adds no new examples. The classifier still sees the same few patches of a rare class, only with a larger weight. The synthetic minority over-sampling technique (SMOTE) of \citet{chawla2002smote} was proposed to overcome this limit. It creates new examples between existing ones, so that a rare class covers a region of the feature space instead of a few isolated points.
+
+This study asks how much of the imbalance damage SMOTE recovers on frozen features, and whether its synthetic examples add anything to balanced sampling. The two methods are closely related, which makes the second question precise. Both give every class the same total weight, and they differ only in whether the added weight falls on real patches or on interpolated ones.
+
+\section{Method}
+\label{sec:method}
+\paragraph{Synthetic examples.}
+SMOTE operates on the feature vectors of the training patches. For a patch $x$ of a rare class, it draws one of the $k$ nearest patches of the same class, $x'$, and places a new example at a random position on the line between them:
+\begin{equation}
+\tilde x = x + u\,(x'-x),\qquad u\sim\mathcal U(0,1).
+\label{eq:smote}
+\end{equation}
+The new example receives the label of $x$. Neighbours are determined by Euclidean distance. Every class is filled up in this way to the size of the largest class, and all real patches of a class serve as starting points equally often, up to rounding. The classifier is then trained on real and synthetic examples together. Validation and test data contain real patches only.
+
+At $\rho=100$, the largest class has about 1,730 patches on BRACS and 4,800 on TCGA-UT, and the smallest has 17 and 48. Roughly three quarters of the resulting training examples are therefore synthetic.
+
+\paragraph{Relation to balanced sampling.}
+If $u$ were always zero, every synthetic example would be a copy of a real one. Each class would then have the same total weight, spread evenly over its real patches, which is what inverse-frequency class weights do. The difference between SMOTE and BS thus isolates the effect of interpolation.
+
+\paragraph{Differences from the published method.}
+\citet{chawla2002smote} combine SMOTE with under-sampling of the largest class. This step is omitted, so that all methods are trained on the same real patches. The paper describes synthetic examples as points on the line segment between two examples, whereas its pseudocode draws a separate $u$ for every feature. The present study follows the description. The authors use five neighbours; here, $k$ is selected on validation data.
+
+\section{Design}
+\label{sec:design}
+The study keeps the data and evaluation of the earlier comparison \citep{queisler2026intendedMitigation}. It uses three patient-disjoint splits with ten draws of training patients each. A draw has 17 training patients per class and 3,213 patches on BRACS (7 classes), and 30 patients per class and 32,400 patches on TCGA-UT (30 classes). The patches are allocated either equally ($\rho=1$) or with a class ratio of 100. The assignment of classes to frequency ranks changes between draws.
+
+\paragraph{Reference methods.}
+The main reference is a logistic regression trained with cross-entropy (CE) on the same features. BS is the same regression with class weights $n_j^{-s}$, where $n_j$ is the number of patches of class $j$. Validation chose between $s=0.5$ and $s=1$ and selected $s=1$, inverse-frequency weighting, in every draw. SMOTE uses the same regression without class weights. The three methods therefore share the classifier, the optimizer and the real training patches.
+
+\paragraph{Selection.}
+The number of neighbours $k$ (1, 3, 5 or 10) and the L2 penalty (nine values, as for CE and BS) are selected by validation BA, separately for each draw. Ties go to the larger penalty and the smaller $k$. These rules were set before any test prediction was computed.
+
+\paragraph{Estimates.}
+The damage is $D=\mathrm{CE}(1)-\mathrm{CE}(100)$, where $\mathrm{CE}(\rho)$ is the test BA of CE at ratio $\rho$. The recovery of a method $M$ is $R=M(100)-\mathrm{CE}(100)$. On balanced data, SMOTE has no class to fill up and equals CE. It therefore has no cost or benefit there, and its whole recovery is specific to imbalance. The same holds for BS. BA is the patient-macro BA of the earlier studies. Recall is also reported for the most frequent, middle and rarest third of the classes.
+
+The 95\% intervals come from 10,000 paired bootstrap replicates over test patients (Bayesian bootstrap; \citealp{rubin1981bayesian}) and training draws. An effect is \emph{resolved} if its interval excludes zero. A gain is \emph{material} if it is resolved and at least 1 percentage point. Probability quality is measured by the negative log-likelihood (NLL) and the expected calibration error (ECE), before and after temperature scaling on validation data. A method improves on CE in scaled NLL if the whole interval lies beyond a margin of 0.05 nats.
+
+\section{Results}
+\label{sec:results}
+SMOTE recovers more than half of the damage on both datasets, but it does not surpass BS. Table~\ref{tab:ba} gives the accuracies, Table~\ref{tab:recovery} the recoveries and Table~\ref{tab:paired} the paired differences.
+
+\begin{table}[htbp]
+\centering
+\small
+\TableBA
+\caption{Test BA (\%) with 95\% intervals. SMOTE is clearly better than cross-entropy at $\rho=100$ and close to balanced sampling. At $\rho=1$, both methods are identical to cross-entropy.}
+\label{tab:ba}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\TableRecovery
+\caption{Recovery of the imbalance damage at $\rho=100$ with 95\% intervals, as percentage points ($R$) and as a share of the damage ($R/D$). The damage $D$ is 8.91 [7.10, 10.83] points on BRACS and 2.73 [2.35, 3.10] on TCGA-UT. SMOTE recovers a smaller share than balanced sampling on both datasets.}
+\label{tab:recovery}
+\end{table}
+
+\paragraph{Recovery.}
+SMOTE gains 5.02 points over CE on BRACS and 1.84 points on TCGA-UT. Both gains are material. They correspond to 56\% [44\%, 68\%] and 67\% [61\%, 74\%] of the damage, so recovery is incomplete on both datasets.
+
+\paragraph{Comparison with balanced sampling.}
+SMOTE is 0.15 points below BS on BRACS, which is not resolved, and 0.33 points below it on TCGA-UT, which is resolved. The second difference is small in absolute terms, but it corresponds to about one eighth of the damage on that dataset. More important than the exact deficit is what the intervals exclude. Their upper limits are 0.17 and $-0.24$ points, so a material advantage of SMOTE is ruled out on both datasets.
+
+\begin{table}[htbp]
+\centering
+\small
+\TablePaired
+\caption{Paired difference in test BA (percentage points) with 95\% intervals. Interpolated examples do not improve on weighting the real ones, and on TCGA-UT they are slightly worse.}
+\label{tab:paired}
+\end{table}
+
+\paragraph{Frequent and rare classes.}
+SMOTE moves accuracy from frequent to rare classes, much as BS does (Table~\ref{tab:thirds}). On TCGA-UT the shift is slightly weaker: recall in the rarest third is 1.0 point lower than with BS, and recall in the most frequent third is 0.3 points higher. On BRACS, the rarest third has nearly the same recall under both methods (23.2\% and 23.1\%), and the largest gap is in the middle third (40.5\% against 41.4\%). The synthetic examples thus do not help the rare classes, for which they were designed. These recalls are point estimates without intervals.
+
+\begin{table}[htbp]
+\centering
+\small
+\TableThirds
+\caption{Test recall (\%) at $\rho=100$ by thirds of the class frequency ranks. SMOTE raises the recall of rare classes far above cross-entropy, but not above the level of balanced sampling.}
+\label{tab:thirds}
+\end{table}
+
+\paragraph{Selected settings.}
+Validation shows no clear preference for a number of neighbours (Table~\ref{tab:neighbours}). All four values are chosen on both datasets, and none in more than 13 of 30 draws. The selected L2 penalties all lie well inside the tested range (Table~\ref{tab:penalties}), so the range does not limit the method.
+
+\begin{table}[htbp]
+\centering
+\small
+\TableNeighbours
+\caption{Number of draws (of 30) in which validation selected each number of neighbours $k$. No value is clearly preferred.}
+\label{tab:neighbours}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\TablePenalties
+\caption{Number of draws (of 30) in which validation selected each L2 penalty for SMOTE. No choice falls on the edge of the range.}
+\label{tab:penalties}
+\end{table}
+
+\paragraph{Probability quality.}
+SMOTE gives better probabilities than CE (Table~\ref{tab:quality}). After temperature scaling, its NLL is lower by 0.122 nats [0.082, 0.166] on BRACS and by 0.091 nats [0.080, 0.104] on TCGA-UT, both beyond the margin of 0.05 nats. The scaled ECE is lower on TCGA-UT, by 0.3 points, but shows no resolved change on BRACS. As with accuracy, this is not a particular strength of SMOTE: BS reaches a similar and slightly lower scaled NLL on both datasets.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\TableQuality
+\caption{Probability quality at $\rho=100$ with 95\% intervals; NLL in nats, ECE in percentage points. SMOTE clearly improves on cross-entropy, but not beyond balanced sampling.}
+\label{tab:quality}
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+Two properties of the setting can explain why interpolation does not help. First, a synthetic example contains no information beyond the two patches from which it was made. If the few patches of a rare class miss part of its variation, for example because they come from few patients, points between them miss it as well.
+
+Second, interpolated examples are easy for a linear classifier. For a fixed classifier, the cross-entropy loss is a convex function of the features. The loss of a point between two patches is therefore never larger than the corresponding weighted average of their losses. Hard patches at the edge of a class are partly replaced by milder points closer to its centre, and the classifier has less reason to move the decision boundary towards the frequent classes. This fits the slightly weaker shift towards rare classes on TCGA-UT. The study did not test either explanation directly.
+
+\section{Limitations}
+\label{sec:limitations}
+The conclusions apply to a linear classifier on frozen features. A more flexible classifier can overfit to a few heavily weighted patches, and synthetic examples might help it more. Variants of SMOTE that place examples near the class boundary were not tested, and neither was the under-sampling that the authors recommend.
+
+SMOTE was tuned over 36 combinations, compared with 18 for BS and nine for CE. The larger search favours SMOTE if it finds better settings, but it also makes the choice on the small validation sets noisier. Finally, the test patients are those of the earlier studies, and the conclusions are limited to one encoder and a class ratio of 100.
+
+\section{Conclusion}
+\label{sec:conclusion}
+On frozen features, SMOTE recovers 56\% of the imbalance damage on BRACS and 67\% on TCGA-UT. This is no more than balanced sampling achieves without creating any examples, and on TCGA-UT it is slightly less. The benefit of SMOTE thus comes from giving all classes the same weight, not from interpolation. In this setting, balanced sampling is preferable, because it is at least as accurate and trains on about a quarter of the examples.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}

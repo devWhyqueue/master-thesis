@@ -1,0 +1,107 @@
+\newcommand{\TableBA}{%
+\begin{tabular}{lrr}
+\toprule
+Method & $\rho=1$ & $\rho=100$ \\
+\midrule
+\multicolumn{3}{l}{\emph{BRACS}} \\
+Cross-entropy & 42.46 [39.58, 45.44] & 33.55 [31.06, 35.92] \\
+Balanced sampling & = cross-entropy & 38.72 [35.96, 41.54] \\
+SMOTE & = cross-entropy & 38.58 [35.82, 41.35] \\
+\midrule
+\multicolumn{3}{l}{\emph{TCGA-UT}} \\
+Cross-entropy & 73.90 [72.63, 75.14] & 71.17 [69.96, 72.34] \\
+Balanced sampling & = cross-entropy & 73.33 [72.05, 74.57] \\
+SMOTE & = cross-entropy & 73.01 [71.74, 74.23] \\
+\bottomrule
+\end{tabular}
+}
+\newcommand{\TableRecovery}{%
+\begin{tabular}{lrr}
+\toprule
+Method & $R$ & $R/D$ \\
+\midrule
+\multicolumn{3}{l}{\emph{BRACS}} \\
+Balanced sampling & 5.17 [3.72, 6.75] & 0.58 [0.47, 0.70] \\
+SMOTE & 5.02 [3.53, 6.64] & 0.56 [0.44, 0.68] \\
+\midrule
+\multicolumn{3}{l}{\emph{TCGA-UT}} \\
+Balanced sampling & 2.17 [1.82, 2.53] & 0.79 [0.73, 0.86] \\
+SMOTE & 1.84 [1.52, 2.18] & 0.67 [0.61, 0.74] \\
+\bottomrule
+\end{tabular}
+}
+\newcommand{\TablePaired}{%
+\begin{tabular}{lr}
+\toprule
+Contrast & $\rho=100$ \\
+\midrule
+\multicolumn{2}{l}{\emph{BRACS}} \\
+SMOTE $-$ balanced sampling & $-$0.15 [$-$0.48, 0.17] \\
+\midrule
+\multicolumn{2}{l}{\emph{TCGA-UT}} \\
+SMOTE $-$ balanced sampling & $-$0.33 [$-$0.41, $-$0.24] \\
+\bottomrule
+\end{tabular}
+}
+\newcommand{\TableThirds}{%
+\begin{tabular}{lrrr}
+\toprule
+Method & Frequent & Middle & Rare \\
+\midrule
+\multicolumn{4}{l}{\emph{BRACS}} \\
+Cross-entropy & 55.52 & 27.43 & 6.72 \\
+Balanced sampling & 47.33 & 41.40 & 23.14 \\
+SMOTE & 47.57 & 40.46 & 23.20 \\
+\midrule
+\multicolumn{4}{l}{\emph{TCGA-UT}} \\
+Cross-entropy & 79.49 & 71.70 & 62.31 \\
+Balanced sampling & 75.83 & 73.82 & 70.35 \\
+SMOTE & 76.13 & 73.56 & 69.33 \\
+\bottomrule
+\end{tabular}
+}
+\newcommand{\TableQuality}{%
+\begin{tabular}{lrrrr}
+\toprule
+Method & NLL & Scaled NLL & ECE & Scaled ECE \\
+\midrule
+\multicolumn{5}{l}{\emph{BRACS}} \\
+Cross-entropy & 3.993 [3.197, 4.866] & 1.749 [1.694, 1.808] & 30.4 [24.8, 37.3] & 8.9 [7.0, 13.3] \\
+Balanced sampling & 1.598 [1.541, 1.657] & 1.614 [1.539, 1.691] & 10.6 [7.3, 15.5] & 6.5 [5.6, 10.2] \\
+SMOTE & 1.614 [1.557, 1.674] & 1.627 [1.552, 1.703] & 9.8 [7.0, 14.7] & 6.7 [5.7, 10.5] \\
+SMOTE $-$ cross-entropy & $-$2.378 [$-$3.238, $-$1.598] & $-$0.122 [$-$0.166, $-$0.082] & $-$20.6 [$-$29.3, $-$11.2] & $-$2.1 [$-$4.7, 0.8] \\
+\midrule
+\multicolumn{5}{l}{\emph{TCGA-UT}} \\
+Cross-entropy & 1.383 [1.271, 1.504] & 0.978 [0.935, 1.025] & 16.9 [15.5, 18.2] & 1.7 [1.4, 2.5] \\
+Balanced sampling & 0.898 [0.856, 0.944] & 0.870 [0.826, 0.919] & 6.2 [5.6, 6.8] & 1.3 [1.0, 2.2] \\
+SMOTE & 0.912 [0.868, 0.960] & 0.886 [0.842, 0.935] & 6.0 [5.5, 6.4] & 1.4 [1.0, 2.2] \\
+SMOTE $-$ cross-entropy & $-$0.471 [$-$0.568, $-$0.384] & $-$0.091 [$-$0.104, $-$0.080] & $-$10.9 [$-$12.3, $-$9.6] & $-$0.3 [$-$0.6, $-$0.0] \\
+\bottomrule
+\end{tabular}
+}
+\newcommand{\TableNeighbours}{%
+\begin{tabular}{lrrrr}
+\toprule
+Selected & $k=1$ & $k=3$ & $k=5$ & $k=10$ \\
+\midrule
+\multicolumn{5}{l}{\emph{BRACS}} \\
+Draws & 8 & 13 & 4 & 5 \\
+\midrule
+\multicolumn{5}{l}{\emph{TCGA-UT}} \\
+Draws & 7 & 9 & 11 & 3 \\
+\bottomrule
+\end{tabular}
+}
+\newcommand{\TablePenalties}{%
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Selected & $10^{-6}$ & $10^{-5}$ & $10^{-4}$ & $10^{-3}$ & $10^{-2}$ & $10^{-1}$ & $10^{0}$ & $10^{1}$ & $10^{2}$ \\
+\midrule
+\multicolumn{10}{l}{\emph{BRACS}} \\
+Draws & 0 & 0 & 0 & 0 & 0 & 0 & 20 & 10 & 0 \\
+\midrule
+\multicolumn{10}{l}{\emph{TCGA-UT}} \\
+Draws & 0 & 0 & 0 & 0 & 13 & 17 & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+}

@@ -134,5 +134,6 @@ def test_render_writes_every_table_for_both_datasets() -> None:
     for name in names:
         assert f"{{\\Table{name}}}" in text
     assert text.count("\\emph{BRACS}") == text.count("\\emph{TCGA-UT}") == len(names)
-    assert "SMOTE $-$ balanced sampling & -1.00 [-1.00, -1.00]" in text
-    assert "Shards & 0 & 0 & 30 & 0" in text
+    assert "SMOTE $-$ balanced sampling & $-$1.00 [$-$1.00, $-$1.00]" in text
+    assert "Draws & 0 & 0 & 30 & 0" in text
+    assert "$10^{-6}$ & $10^{-5}$" in text

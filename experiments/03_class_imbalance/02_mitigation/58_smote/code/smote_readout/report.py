@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+from math import log10
 from typing import Any
 
 from breadth import LAMBDAS
@@ -15,7 +17,7 @@ from smote_readout import NEIGHBOURS
 __all__ = ["render"]
 
 _METHODS = {"ce": "Cross-entropy", "bs": "Balanced sampling", "smote": "SMOTE"}
-_METRICS = ("nll", "nll_ts", "ece", "ece_ts")
+_METRICS = {"nll": 3, "nll_ts": 3, "ece": 1, "ece_ts": 1}
 
 
 def _ba(_: str, data: dict[str, Any]) -> list[str]:
@@ -51,35 +53,39 @@ def _quality(_: str, data: dict[str, Any]) -> list[str]:
     blocks = {name: quality["levels"][f"{m}:r100"] for m, name in _METHODS.items()}
     blocks["SMOTE $-$ cross-entropy"] = quality["smote_minus_ce"]
     return [
-        _row(name, *(_ci(block[metric], 3) for metric in _METRICS))
+        _row(name, *(_ci(block[m], digits) for m, digits in _METRICS.items()))
         for name, block in blocks.items()
     ]
 
 
 def _neighbours(_: str, data: dict[str, Any]) -> list[str]:
     chosen = data["fits"]["k"]
-    return [_row("Shards", *(str(chosen.get(str(k), 0)) for k in NEIGHBOURS))]
+    return [_row("Draws", *(str(chosen.get(str(k), 0)) for k in NEIGHBOURS))]
 
 
 def _penalties(_: str, data: dict[str, Any]) -> list[str]:
     chosen = data["fits"]["lambda"]
-    return [_row("Shards", *(str(chosen.get(f"{v:g}", 0)) for v in LAMBDAS))]
+    return [_row("Draws", *(str(chosen.get(f"{v:g}", 0)) for v in LAMBDAS))]
 
 
 _TABLES: dict[str, tuple[list[str], Rows]] = {
     "BA": (["Method", "$\\rho=1$", "$\\rho=100$"], _ba),
     "Recovery": (["Method", "$R$", "$R/D$"], _recovery),
     "Paired": (["Contrast", "$\\rho=100$"], _paired),
-    "Thirds": (["Method", "Head", "Middle", "Tail"], _thirds),
+    "Thirds": (["Method", "Frequent", "Middle", "Rare"], _thirds),
     "Quality": (["Method", "NLL", "Scaled NLL", "ECE", "Scaled ECE"], _quality),
     "Neighbours": (["Selected", *(f"$k={k}$" for k in NEIGHBOURS)], _neighbours),
-    "Penalties": (["Selected", *(f"${v:g}$" for v in LAMBDAS)], _penalties),
+    "Penalties": (
+        ["Selected", *(f"$10^{{{log10(v):.0f}}}$" for v in LAMBDAS)],
+        _penalties,
+    ),
 }
 
 
 def render(analysis: dict[str, Any]) -> str:
     """One LaTeX macro per table, named after its content (for example ``TableBA``)."""
-    return "".join(
+    text = "".join(
         f"\\newcommand{{\\Table{name}}}{{%\n{_table(analysis, header, rows)}}}\n"
         for name, (header, rows) in _TABLES.items()
     )
+    return re.sub(r"(?<=[ \[])-(?=\d)", "$-$", text)
