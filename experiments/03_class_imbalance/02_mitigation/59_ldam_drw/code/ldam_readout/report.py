@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 import numpy as np
@@ -21,7 +22,7 @@ _METHODS = {
     METHOD: "LDAM-DRW",
 }
 _ARMS = {"r1": "$\\rho=1$", "r100": "$\\rho=100$"}
-_METRICS = ("nll", "nll_ts", "ece", "ece_ts")
+_METRICS = {"nll": 3, "nll_ts": 3, "ece": 1, "ece_ts": 1}
 _STARTS = sorted(PROTOCOL["screen"]["starts"] + PROTOCOL["screen"]["described_starts"])
 
 
@@ -68,9 +69,9 @@ def _thirds(_: str, data: dict[str, Any]) -> list[str]:
 def _quality(_: str, data: dict[str, Any]) -> list[str]:
     levels = data["quality"]["levels"]
     blocks = {_METHODS[m]: levels[f"{m}:r100"] for m in ("ce", "bs", METHOD)}
-    blocks["LDAM-DRW $-$ cross-entropy"] = data["quality"][f"{METHOD}_minus_ce"]
+    blocks["LDAM-DRW $-$ CE"] = data["quality"][f"{METHOD}_minus_ce"]
     return [
-        _row(name, *(_ci(block[metric], 3) for metric in _METRICS))
+        _row(name, *(_ci(block[m], digits) for m, digits in _METRICS.items()))
         for name, block in blocks.items()
     ]
 
@@ -110,9 +111,20 @@ _TABLES: dict[str, tuple[list[str], Rows]] = {
 }
 
 
+_KNOB_SPAN = (
+    "\\toprule\n & \\multicolumn{4}{c}{Largest margin} & \\multicolumn{4}{c}{Learning rate} \\\\\n"
+    "\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}\n"
+)
+
+
 def render(analysis: dict[str, Any]) -> str:
     """One LaTeX macro per table, named after its content (for example ``TableBA``)."""
-    return "".join(
-        f"\\newcommand{{\\Table{name}}}{{%\n{_table(analysis, header, rows)}}}\n"
-        for name, (header, rows) in _TABLES.items()
+    tables = {
+        name: _table(analysis, header, rows) for name, (header, rows) in _TABLES.items()
+    }
+    tables["Knobs"] = tables["Knobs"].replace("\\toprule\n", _KNOB_SPAN)
+    text = "".join(
+        f"\\newcommand{{\\Table{name}}}{{%\n{table}}}\n"
+        for name, table in tables.items()
     )
+    return re.sub(r"(?<=[ \[])-(?=\d)", "$-$", text)

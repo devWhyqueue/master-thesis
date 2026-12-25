@@ -133,7 +133,8 @@ def _dataset() -> dict:
 def test_render_writes_the_stored_numbers() -> None:
     text = render({"datasets": {"bracs": _dataset(), "tcga_ut": _dataset()}})
     assert text.count("\\newcommand") == 7
-    assert "LDAM-DRW $-$ balanced sampling & -- & -1.00 [-1.00, -1.00]" in text
+    assert "LDAM-DRW $-$ balanced sampling & -- & $-$1.00 [$-$1.00, $-$1.00]" in text
     assert "$\\rho=100$ & 0 & 30 & 0 & 0 & 30 & 0 & 0 & 0" in text
+    assert "\\multicolumn{4}{c}{Largest margin}" in text
     assert "$1\\times$ & 51.00 & 51.00 & 51.00 & 50.00 & 50.00" in text
     assert "$4\\times$ & -- & 53.00 & 53.00 & 53.00 & --" in text
