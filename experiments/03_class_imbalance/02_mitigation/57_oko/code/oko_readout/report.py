@@ -11,7 +11,7 @@ from efficient_lora.report.tables import _ci
 
 from gcl_bracs.report import _tabular
 
-from oko_readout import ODD_COUNTS, SCREEN
+from oko_readout import ODD_COUNTS, SCREENS
 
 __all__ = ["render"]
 
@@ -19,6 +19,7 @@ _DATASETS = {"bracs": "BRACS", "tcga_ut": "TCGA-UT"}
 _METHODS = {"ce": "Cross-entropy", "bs": "Balanced sampling", "oko": "OKO"}
 _ARMS = {"r1": "$\\rho=1$", "r100": "$\\rho=100$"}
 _METRICS = ("nll", "nll_ts", "ece", "ece_ts")
+_MULTIPLIERS = sorted({m for s in SCREENS.values() for m in s["multipliers"]})
 _ALL_ODD_COUNTS = sorted(set().union(*ODD_COUNTS.values()))
 
 Rows = Callable[[str, dict[str, Any]], list[str]]
@@ -90,7 +91,7 @@ def _penalties(_: str, data: dict[str, Any]) -> list[str]:
 
 def _set_count(_: str, data: dict[str, Any]) -> list[str]:
     return [
-        _row(k, *(f"{by[str(m)]:.2f}" for m in SCREEN["multipliers"]))
+        _row(k, *(f"{by[str(m)]:.2f}" if str(m) in by else "--" for m in _MULTIPLIERS))
         for k, by in data["set_count"]["validation_ba"].items()
     ]
 
@@ -103,7 +104,7 @@ _TABLES: dict[str, tuple[list[str], Rows]] = {
     "Quality": (["Method", "NLL", "Scaled NLL", "ECE", "Scaled ECE"], _quality),
     "OddCounts": (["Ratio", *(f"$k={k}$" for k in _ALL_ODD_COUNTS)], _odd_counts),
     "Penalties": (["Ratio", *(f"${v:g}$" for v in LAMBDAS)], _penalties),
-    "SetCount": (["$k$", *(f"$M={m}$" for m in SCREEN["multipliers"])], _set_count),
+    "SetCount": (["$k$", *(f"$M={m}$" for m in _MULTIPLIERS)], _set_count),
 }
 
 

@@ -188,4 +188,4 @@ def test_render_writes_every_table_for_both_datasets() -> None:
     assert "OKO $-$ balanced sampling & -1.00 [-1.00, -1.00]" in text
     assert "$\\rho=100$ & 0 & 0 & 30 & 0 & --" in text
     assert "$\\rho=100$ & 0 & 0 & 30 & -- & 0" in text
-    assert "1 & 50.00 & 50.10 & 50.20" in text
+    assert "1 & 50.00 & 50.10 & 50.20 & --" in text

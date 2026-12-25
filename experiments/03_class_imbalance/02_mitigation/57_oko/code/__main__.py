@@ -28,13 +28,13 @@ def _parser() -> argparse.ArgumentParser:
         help="study config (repeat for analyze)",
     )
     commands = parser.add_subparsers(dest="command", required=True)
-    screen = commands.add_parser("screen", help="set-count check of one split")
+    screen = commands.add_parser("screen", help="set-count check of one (split, draw)")
     fit = commands.add_parser("fit", help="fit one (split, draw)")
     for command in (screen, fit):
         command.add_argument(
             "--split", type=int, required=True, choices=range(N_SPLITS)
         )
-    fit.add_argument("--draw", type=int, required=True, choices=range(N_DRAWS))
+        command.add_argument("--draw", type=int, required=True, choices=range(N_DRAWS))
     commands.add_parser("lock", help="lock the number of sampled sets")
     commands.add_parser("analyze", help="paired bootstrap, checks and tables")
     commands.add_parser("tables", help="render the tables from the stored analysis")
@@ -52,7 +52,9 @@ def main(argv: list[str] | None = None) -> None:
         logger.info("tables: %s", write_tables())
     for config in configs:
         if args.command == "screen":
-            logger.info("%d new set-count fits", run_screen(config, args.split))
+            logger.info(
+                "%d new set-count fits", run_screen(config, args.split, args.draw)
+            )
         elif args.command == "lock":
             logger.info("set count locked in %s", lock_multiplier(config))
         elif args.command == "fit":

@@ -53,14 +53,17 @@ NLL_MARGIN = 0.05
 _EXP49_LABELS = ("ce:r1", "ce:r100", "bs:r100")
 
 
-def _study_dirs(config: dict[str, Any]) -> Dirs:
-    """Validation-selected record per label and shard: exp-49's CE and BS, and OKO."""
+def _study_dirs(
+    config: dict[str, Any], grids: dict[str, list[float | None]] | None = None
+) -> Dirs:
+    """Validation-selected record per label and shard: exp-49's CE and BS, and OKO or ``grids``."""
     exp49 = _specs(intended_config(config))
     specs = {label: exp49[label] for label in _EXP49_LABELS}
-    stage = {"lr": {METHOD: config["oko"]["odd_counts"]}}
-    grid = {"mitigation": {"grid": {arm: stage for arm in ARMS}}}
+    grids = grids or {METHOD: config["oko"]["odd_counts"]}
+    grid = {"mitigation": {"grid": {arm: {"lr": grids} for arm in ARMS}}}
     for arm in ARMS:
-        specs[f"{METHOD}:{arm}"] = (grid, lr_paths(config), arm, "lr", METHOD)
+        for method in grids:
+            specs[f"{method}:{arm}"] = (grid, lr_paths(config), arm, "lr", method)
     return _selected_dirs(specs)[1]
 
 
@@ -79,33 +82,35 @@ def check_references(
     return {key: float(value) for key, (value, _) in found.items()}
 
 
-def contrasts(dists: dict[str, np.ndarray]) -> dict[str, Any]:
-    """D, the recovery blocks of OKO and balanced sampling, and their paired differences."""
+def contrasts(dists: dict[str, np.ndarray], method: str = METHOD) -> dict[str, Any]:
+    """D, the recovery blocks of ``method`` and balanced sampling, and their paired differences."""
     d = dists["ce:r1"] - dists["ce:r100"]
     r_bs = dists["bs:r100"] - dists["ce:r100"]
-    difference = dists["oko:r100"] - dists["bs:r100"]
-    gain = dists["oko:r1"] - dists["ce:r1"]
+    difference = dists[f"{method}:r100"] - dists["bs:r100"]
+    gain = dists[f"{method}:r1"] - dists["ce:r1"]
     return {
         "D": summarize(d),
-        "oko": _block(dists, METHOD),
+        method: _block(dists, method),
         "bs": {"R": summarize(r_bs), "share": share_summary(r_bs / d)},
         "paired": {
-            "oko_minus_bs": summarize(difference),
-            "oko_minus_bs_specific": summarize(difference - gain),
+            f"{method}_minus_bs": summarize(difference),
+            f"{method}_minus_bs_specific": summarize(difference - gain),
         },
     }
 
 
-def quality_summary(quality: dict[str, dict[str, np.ndarray]]) -> dict[str, Any]:
-    """Raw and temperature-scaled NLL and ECE at ratio 100, and OKO's differences to CE."""
-    oko, ce = quality["oko:r100"], quality["ce:r100"]
-    delta = {metric: oko[metric] - ce[metric] for metric in oko}
+def quality_summary(
+    quality: dict[str, dict[str, np.ndarray]], method: str = METHOD
+) -> dict[str, Any]:
+    """Raw and temperature-scaled NLL and ECE at ratio 100, and the differences to CE."""
+    own, ce = quality[f"{method}:r100"], quality["ce:r100"]
+    delta = {metric: own[metric] - ce[metric] for metric in own}
     return {
         "levels": {
             label: {metric: _interval(v) for metric, v in by.items()}
             for label, by in quality.items()
         },
-        "oko_minus_ce": {metric: _interval(v) for metric, v in delta.items()},
+        f"{method}_minus_ce": {metric: _interval(v) for metric, v in delta.items()},
         "nll_ts_verdict": verdict(delta["nll_ts"], NLL_MARGIN, 0.05),
     }
 
@@ -125,7 +130,9 @@ def fit_summary(dirs: Dirs, multiplier: int) -> dict[str, Any]:
     return summary
 
 
-def _quality(config: dict[str, Any], dirs: Dirs) -> dict[str, dict[str, np.ndarray]]:
+def _quality(
+    config: dict[str, Any], dirs: Dirs, method: str = METHOD
+) -> dict[str, dict[str, np.ndarray]]:
     design = _Design(config)
     return {
         label: {
@@ -134,7 +141,7 @@ def _quality(config: dict[str, Any], dirs: Dirs) -> dict[str, dict[str, np.ndarr
                 dirs[label], design.ctxs, len(design.names)
             ).items()
         }
-        for label in ("ce:r100", "bs:r100", "oko:r100")
+        for label in ("ce:r100", "bs:r100", f"{method}:r100")
     }
 
 

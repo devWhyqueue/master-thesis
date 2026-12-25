@@ -10,6 +10,10 @@
 # Seeds: set sampling uses default_rng([init_seed(split, draw), k]).
 # Set-count check (validation only): draw 0 x 3 splits, r100, smallest and largest k, M in {1, 2, 4}. Lock the smallest M
 #   whose mean validation BA is at most 0.25 pp below M = 4 for both k. If M = 4 beats M = 2 by more, stop and discuss.
+#   Extension (2026-12-24, after that check, before any main fit; no test score existed): on draw 0, M = 4 beat M = 2 by
+#   0.73 pp (k = 1) and 0.59 pp (k = 6), so the rule stopped. Standard errors of the paired gaps over the three splits
+#   reached 0.9 pp. The check now covers draws 0-2 and adds M = 8; same rule, with M = 8 as reference and the stop if
+#   M = 8 beats M = 4 by more than 0.25 pp. TCGA-UT keeps the original check.
 # Main fits: 3 splits x 10 draws x {r1, r100} x 4 k = 240 lambda paths, CPU only.
 # Gates: class counts and test labels equal exp-49's CE records; every selected fit converged; exp-49's D and R_BS
 #   reproduce within 0.01 pp before any contrast.
@@ -26,4 +30,4 @@ paths:
 protocol:
   id: oko-readout-v1
   odd_counts: [1, 2, 4, 6]
-  screen: {draw: 0, multipliers: [1, 2, 4], tolerance_pp: 0.25}
+  screen: {draws: [0, 1, 2], multipliers: [1, 2, 4, 8], tolerance_pp: 0.25}

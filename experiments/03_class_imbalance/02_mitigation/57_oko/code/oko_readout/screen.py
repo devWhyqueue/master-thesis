@@ -1,6 +1,6 @@
 """Validation-only check of the number of sampled sets, and its lock.
 
-Candidates are fitted on one draw per split at ratio 100 with the smallest and largest k. The lock
+Candidates are fitted on a few draws per split at ratio 100 with the smallest and largest k. The lock
 keeps the smallest multiplier close to the largest one, or none if the set count still matters.
 """
 
@@ -28,24 +28,30 @@ def _candidates(config: dict[str, Any]) -> list[tuple[int, int]]:
     return [(k, m) for k in (odd_counts[0], odd_counts[-1]) for m in multipliers]
 
 
-def _path(config: dict[str, Any], split: int, k: int, multiplier: int) -> Path:
-    root = output_root(config) / "screen" / f"split={split}"
+def _path(
+    config: dict[str, Any], shard: tuple[int, int], k: int, multiplier: int
+) -> Path:
+    split, draw = shard
+    root = output_root(config) / "screen" / f"split={split}" / f"draw={draw}"
     return root / f"k{k}_m{multiplier}.json"
 
 
-def run_screen(config: dict[str, Any], split: int) -> int:
-    """Fit the split's missing set-count candidates and store their validation BA."""
-    pending = [c for c in _candidates(config) if not _path(config, split, *c).is_file()]
+def run_screen(config: dict[str, Any], split: int, draw: int) -> int:
+    """Fit the shard's missing set-count candidates and store their validation BA."""
+    if draw not in config["oko"]["screen"]["draws"]:
+        raise ValueError(f"draw {draw} is not part of the set-count check")
+    where = (split, draw)
+    pending = [c for c in _candidates(config) if not _path(config, where, *c).is_file()]
     if not pending:
         return 0
-    ctx, shard = load_shard(config, split, config["oko"]["screen"]["draw"])
+    ctx, shard = load_shard(config, split, draw)
     arm = load_arm(ctx, shard, "r100")
     for k, multiplier in pending:
         start = time.perf_counter()
         _, selection = fit_candidate(ctx, arm, k, multiplier)
         validation_ba = 100.0 * selection["val_scores"][selection["selected_index"]]
         seconds = time.perf_counter() - start
-        path = _path(config, split, k, multiplier)
+        path = _path(config, where, k, multiplier)
         path.parent.mkdir(parents=True, exist_ok=True)
         write_json(
             path, {**selection, "validation_ba": validation_ba, "seconds": seconds}
@@ -70,22 +76,26 @@ def choose_multiplier(
 
 
 def _screen_result(config: dict[str, Any]) -> dict[str, Any]:
-    scores: dict[int, dict[int, float]] = {}
+    screen = config["oko"]["screen"]
+    shards = [(s, d) for s in range(N_SPLITS) for d in screen["draws"]]
+    runs: dict[int, dict[int, list[float]]] = {}
     for k, multiplier in _candidates(config):
-        paths = [_path(config, s, k, multiplier) for s in range(N_SPLITS)]
+        paths = [_path(config, shard, k, multiplier) for shard in shards]
         missing = [str(path) for path in paths if not path.is_file()]
         if missing:
             raise ValueError(f"missing set-count fits: {', '.join(missing)}")
         stored = [json.loads(path.read_text(encoding="utf-8")) for path in paths]
-        mean = float(np.mean([row["validation_ba"] for row in stored]))
-        scores.setdefault(k, {})[multiplier] = mean
-    tolerance = config["oko"]["screen"]["tolerance_pp"]
+        runs.setdefault(k, {})[multiplier] = [row["validation_ba"] for row in stored]
+    scores = {
+        k: {m: float(np.mean(v)) for m, v in by.items()} for k, by in runs.items()
+    }
     return {
         "protocol": config["oko"],
-        "multiplier": choose_multiplier(scores, tolerance),
+        "multiplier": choose_multiplier(scores, screen["tolerance_pp"]),
         "validation_ba": {
             str(k): {str(m): v for m, v in by.items()} for k, by in scores.items()
         },
+        "runs": {str(k): {str(m): v for m, v in by.items()} for k, by in runs.items()},
     }
 
 

@@ -32,6 +32,10 @@ from oko_readout.screen import (
 from intended_world import build_world, patch_freeze_loader, write_damage_records
 
 CONFIGS = REPO_ROOT / "experiments/03_class_imbalance/02_mitigation/57_oko/configs"
+SCREENS = {
+    "bracs": {"draws": [0, 1, 2], "multipliers": [1, 2, 4, 8], "tolerance_pp": 0.25},
+    "tcga_ut": {"draws": [0], "multipliers": [1, 2, 4], "tolerance_pp": 0.25},
+}
 FLAT = {1: 50.0, 2: 50.0, 4: 50.0}
 
 
@@ -47,7 +51,7 @@ def world(tmp_path, monkeypatch) -> dict:
     config["oko"] = {
         "id": "synthetic",
         "odd_counts": [1, 2],
-        "screen": {"draw": 0, "multipliers": [1, 2, 4], "tolerance_pp": 0.25},
+        "screen": {"draws": [0], "multipliers": [1, 2, 4], "tolerance_pp": 0.25},
     }
     return config
 
@@ -58,6 +62,7 @@ def world(tmp_path, monkeypatch) -> dict:
 def test_study_config_keeps_the_exp49_design(dataset: str, grid: list[int]) -> None:
     config = load_study_config(CONFIGS / f"{dataset}.yaml")
     assert config["oko"]["odd_counts"] == grid
+    assert config["oko"]["screen"] == SCREENS[dataset]
     assert "57_oko" in config["paths"]["outputs"]
     assert "49_intended" in intended_config(config)["paths"]["outputs"]
 
@@ -88,17 +93,23 @@ def test_smallest_sufficient_set_count_or_stop(low, high, expected) -> None:
 def test_screen_reads_validation_only_and_locks_once(
     world: dict, tmp_path, monkeypatch
 ) -> None:
-    assert run_screen(world, 0) == 6
-    assert run_screen(world, 0) == 0
+    with pytest.raises(ValueError, match="draw 1"):
+        run_screen(world, 0, 1)
+    assert run_screen(world, 0, 0) == 6
+    assert run_screen(world, 0, 0) == 0
     written = [p for p in (tmp_path / "exp57").rglob("*") if p.is_file()]
     assert len(written) == 6
     assert not any("test" in p.read_text(encoding="utf-8") for p in written)
     with pytest.raises(ValueError, match="missing"):
         lock_multiplier(world, tmp_path)
     monkeypatch.setattr(screen, "N_SPLITS", 1)
+    more = {**world, "oko": {**world["oko"], "screen": {**world["oko"]["screen"], "draws": [0, 1]}}}
+    with pytest.raises(ValueError, match="draw=1"):
+        lock_multiplier(more, tmp_path)
     path = lock_multiplier(world, tmp_path)
     assert lock_multiplier(world, tmp_path) == path
     locked = json.loads(path.read_text(encoding="utf-8"))
+    assert len(locked["runs"]["2"]["4"]) == 1
     path.write_text(json.dumps({**locked, "multiplier": 3}), encoding="utf-8")
     with pytest.raises(ValueError, match="differs"):
         lock_multiplier(world, tmp_path)
