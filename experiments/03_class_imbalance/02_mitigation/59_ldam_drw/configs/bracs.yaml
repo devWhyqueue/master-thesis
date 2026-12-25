@@ -1,0 +1,47 @@
+# LDAM-DRW on BRACS (exp-59, protocol ldam-drw-readout-v1, issue #11). Fixed before any fit.
+# Method: Cao et al. (NeurIPS 2019). Cross-entropy on 30 * (cos - Delta_y), the margin on the true class in training only,
+#   Delta_j = max_m * (n_min / n_j)^(1/4), so the rarest class gets max_m as in the authors' code. Deferred reweighting:
+#   unweighted up to a start T0, then a weighted mean with weights 1/n_y (Algorithm 1).
+# Readout: exp-49's frozen Virchow2 features and allocations; exp-40's cosine head (no bias, unit-norm features and weights).
+#   Test logits are 30 * cos without margin.
+# Deviations from the authors' code: weights 1/n_y (paper) instead of the effective number (beta = 0.9999); AdamW with
+#   exp-49's stage-one recipe (batch 256, weight decay 1e-4, cosine schedule, 600 updates) instead of SGD with a step
+#   schedule; T0 is a share of the updates. No representation learning: features are frozen.
+# Why gradient training: LDAM without weight normalization is convex on frozen features, so a converged second stage
+#   would forget the first and DRW would reduce to plain reweighting.
+# Tuned knobs: max_m and learning rate; validation patient-macro BA, separately at r1 and r100 and per shard; ties to the
+#   smaller value. Test scores never enter a selection. T0 is locked per dataset and not tuned per shard.
+# Matched control: same head, budget, seeds and learning-rate grid with plain cross-entropy (no margin, no reweighting).
+# At r1 all margins equal max_m and all weights are equal: a uniform-margin cosine classifier, so G is measured.
+# Seeds: row sampling uses the draw, the head init_seed(split, draw), as in frozen CUDA.
+# Screen (validation only): draw 0 x 3 splits, r100, full max_m x learning-rate grid; each cell scores its best grid point.
+#   T0: lock the latest of 0.4, 0.6, 0.8 whose mean validation BA is within 0.25 pp of the best of these three. Starts 0
+#   (always reweighted) and 1 (LDAM only) are fitted for description and cannot be locked.
+#   Budget: if 4x updates at the locked T0 gain >= 1 pp on average and in >= 2 of 3 splits, no lock; stop and discuss.
+# Main fits: 3 splits x 10 draws x {r1, r100} x (16 LDAM-DRW + 4 control), CPU only.
+# Gates: class counts and test labels equal exp-49's CE records; exp-49's D and R_BS reproduce within 0.01 pp before any
+#   contrast; every main fit uses the locked T0.
+# Primary: R, R/D, G, R - G, (R - G)/D against the frozen logistic CE; 10,000 paired replicates, 95 % intervals.
+#   Material iff point >= 1 pp and lower bound > 0.
+# Secondary: LDAM-DRW - balanced sampling at r100 (total and R - G); LDAM-DRW - control and control - logistic CE at both
+#   ratios; head/middle/tail recall; temperature-scaled NLL against scaled CE with exp-46's 0.05-nat margin (95 %
+#   interval); raw NLL and ECE; frequencies of the selected knobs with grid-edge hits.
+# Reported regardless of outcome; no grid is extended without discussion.
+intended_config: experiments/03_class_imbalance/02_mitigation/49_intended_mitigation/configs/bracs.yaml
+
+paths:
+  outputs: experiments/03_class_imbalance/02_mitigation/59_ldam_drw/outputs/bracs
+
+protocol:
+  id: ldam-drw-readout-v1
+  scale: 30.0
+  max_m: [0.1, 0.3, 0.5, 0.7]
+  lr: [0.0003, 0.001, 0.003, 0.01]
+  screen:
+    draw: 0
+    starts: [0.4, 0.6, 0.8]
+    described_starts: [0.0, 1.0]
+    tolerance_pp: 0.25
+    budget_factor: 4
+    budget_gain_pp: 1.0
+    budget_splits: 2

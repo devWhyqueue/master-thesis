@@ -39,7 +39,8 @@
     "experiments/03_class_imbalance/02_mitigation/56_disalign/code",
     "experiments/03_class_imbalance/02_mitigation/46_ts_noninferiority/code",
     "experiments/03_class_imbalance/02_mitigation/57_oko/code",
-    "experiments/03_class_imbalance/02_mitigation/58_smote/code"
+    "experiments/03_class_imbalance/02_mitigation/58_smote/code",
+    "experiments/03_class_imbalance/02_mitigation/59_ldam_drw/code"
   ],
   "extraPaths": [
     "experiments/01_benchmark/02_benchmark_patch/code",
@@ -84,7 +85,8 @@
     "experiments/03_class_imbalance/02_mitigation/56_disalign/code",
     "experiments/03_class_imbalance/02_mitigation/46_ts_noninferiority/code",
     "experiments/03_class_imbalance/02_mitigation/57_oko/code",
-    "experiments/03_class_imbalance/02_mitigation/58_smote/code"
+    "experiments/03_class_imbalance/02_mitigation/58_smote/code",
+    "experiments/03_class_imbalance/02_mitigation/59_ldam_drw/code"
   ],
   "venvPath": ".",
   "venv": ".venv_win"

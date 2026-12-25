@@ -1,0 +1,21 @@
+# LDAM-DRW on TCGA-UT (exp-59, protocol ldam-drw-readout-v1, issue #11). Fixed before any fit.
+# Same method, grids, selection, screen, gates and analysis as configs/bracs.yaml, whose header holds the full rules.
+# Only exp-49's training budget differs: 2,400 updates.
+intended_config: experiments/03_class_imbalance/02_mitigation/49_intended_mitigation/configs/tcga_ut.yaml
+
+paths:
+  outputs: experiments/03_class_imbalance/02_mitigation/59_ldam_drw/outputs/tcga_ut
+
+protocol:
+  id: ldam-drw-readout-v1
+  scale: 30.0
+  max_m: [0.1, 0.3, 0.5, 0.7]
+  lr: [0.0003, 0.001, 0.003, 0.01]
+  screen:
+    draw: 0
+    starts: [0.4, 0.6, 0.8]
+    described_starts: [0.0, 1.0]
+    tolerance_pp: 0.25
+    budget_factor: 4
+    budget_gain_pp: 1.0
+    budget_splits: 2
