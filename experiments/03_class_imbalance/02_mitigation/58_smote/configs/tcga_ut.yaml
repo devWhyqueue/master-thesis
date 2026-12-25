@@ -1,0 +1,10 @@
+# SMOTE on TCGA-UT (exp-58, protocol smote-readout-v1, issue #11). Fixed before any fit.
+# Same method, grid, selection, gates and analysis as configs/bracs.yaml, whose header holds the full rules.
+intended_config: experiments/03_class_imbalance/02_mitigation/49_intended_mitigation/configs/tcga_ut.yaml
+
+paths:
+  outputs: experiments/03_class_imbalance/02_mitigation/58_smote/outputs/tcga_ut
+
+protocol:
+  id: smote-readout-v1
+  neighbours: [1, 3, 5, 10]
