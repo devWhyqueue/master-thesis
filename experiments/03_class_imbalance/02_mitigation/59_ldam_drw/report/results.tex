@@ -6,14 +6,14 @@ Method & $\rho=1$ & $\rho=100$ \\
 \multicolumn{3}{l}{\emph{BRACS}} \\
 Cross-entropy & 42.46 [39.58, 45.44] & 33.55 [31.06, 35.92] \\
 Balanced sampling & 42.46 [39.58, 45.44] & 38.72 [35.96, 41.54] \\
-Cosine cross-entropy & 41.67 [38.84, 44.58] & 33.69 [31.12, 36.22] \\
-LDAM-DRW & 43.21 [40.28, 46.16] & 39.51 [36.82, 42.19] \\
+Cosine cross-entropy & 41.46 [38.69, 44.35] & 33.71 [31.15, 36.24] \\
+LDAM-DRW & 42.76 [39.88, 45.67] & 39.48 [36.80, 42.13] \\
 \midrule
 \multicolumn{3}{l}{\emph{TCGA-UT}} \\
 Cross-entropy & 73.90 [72.63, 75.14] & 71.17 [69.96, 72.34] \\
 Balanced sampling & 73.90 [72.63, 75.14] & 73.33 [72.05, 74.57] \\
 Cosine cross-entropy & 73.90 [72.62, 75.15] & 68.63 [67.41, 69.84] \\
-LDAM-DRW & 74.03 [72.73, 75.29] & 73.50 [72.24, 74.73] \\
+LDAM-DRW & 74.03 [72.74, 75.28] & 73.48 [72.21, 74.71] \\
 \bottomrule
 \end{tabular}
 }
@@ -24,11 +24,11 @@ Method & $R$ & $R/D$ & $G$ & $R-G$ & $(R-G)/D$ \\
 \midrule
 \multicolumn{6}{l}{\emph{BRACS}} \\
 Balanced sampling & 5.17 [3.72, 6.75] & 0.58 [0.47, 0.70] & 0 & 5.17 [3.72, 6.75] & 0.58 [0.47, 0.70] \\
-LDAM-DRW & 5.96 [4.45, 7.60] & 0.67 [0.54, 0.81] & 0.75 [$-$0.24, 1.95] & 5.21 [3.63, 6.83] & 0.58 [0.44, 0.72] \\
+LDAM-DRW & 5.93 [4.42, 7.57] & 0.67 [0.54, 0.80] & 0.29 [$-$0.64, 1.32] & 5.64 [4.17, 7.17] & 0.63 [0.50, 0.77] \\
 \midrule
 \multicolumn{6}{l}{\emph{TCGA-UT}} \\
 Balanced sampling & 2.17 [1.82, 2.53] & 0.79 [0.73, 0.86] & 0 & 2.17 [1.82, 2.53] & 0.79 [0.73, 0.86] \\
-LDAM-DRW & 2.33 [1.93, 2.75] & 0.85 [0.77, 0.94] & 0.13 [$-$0.09, 0.35] & 2.20 [1.84, 2.55] & 0.81 [0.74, 0.87] \\
+LDAM-DRW & 2.31 [1.91, 2.72] & 0.85 [0.76, 0.92] & 0.14 [$-$0.05, 0.32] & 2.17 [1.82, 2.53] & 0.80 [0.73, 0.86] \\
 \bottomrule
 \end{tabular}
 }
@@ -38,14 +38,14 @@ LDAM-DRW & 2.33 [1.93, 2.75] & 0.85 [0.77, 0.94] & 0.13 [$-$0.09, 0.35] & 2.20 [
 Contrast & $\rho=1$ & $\rho=100$ \\
 \midrule
 \multicolumn{3}{l}{\emph{BRACS}} \\
-LDAM-DRW $-$ balanced sampling & -- & 0.79 [$-$0.02, 1.68] \\
-LDAM-DRW $-$ cosine cross-entropy & 1.54 [0.16, 2.92] & 5.82 [4.21, 7.49] \\
-Cosine cross-entropy $-$ cross-entropy & $-$0.79 [$-$1.86, 0.30] & 0.14 [$-$0.65, 1.00] \\
+LDAM-DRW $-$ balanced sampling & -- & 0.76 [$-$0.07, 1.71] \\
+LDAM-DRW $-$ cosine cross-entropy & 1.29 [0.10, 2.55] & 5.77 [4.16, 7.44] \\
+Cosine cross-entropy $-$ cross-entropy & $-$1.00 [$-$1.90, $-$0.14] & 0.16 [$-$0.62, 1.03] \\
 \midrule
 \multicolumn{3}{l}{\emph{TCGA-UT}} \\
-LDAM-DRW $-$ balanced sampling & -- & 0.17 [$-$0.00, 0.32] \\
-LDAM-DRW $-$ cosine cross-entropy & 0.13 [$-$0.08, 0.32] & 4.87 [4.37, 5.39] \\
-Cosine cross-entropy $-$ cross-entropy & 0.01 [$-$0.10, 0.10] & $-$2.53 [$-$2.93, $-$2.13] \\
+LDAM-DRW $-$ balanced sampling & -- & 0.14 [$-$0.02, 0.30] \\
+LDAM-DRW $-$ cosine cross-entropy & 0.13 [$-$0.04, 0.30] & 4.85 [4.34, 5.37] \\
+Cosine cross-entropy $-$ cross-entropy & 0.00 [$-$0.10, 0.10] & $-$2.54 [$-$2.93, $-$2.13] \\
 \bottomrule
 \end{tabular}
 }
@@ -57,14 +57,14 @@ Method & Frequent & Middle & Rare \\
 \multicolumn{4}{l}{\emph{BRACS}} \\
 Cross-entropy & 55.52 & 27.43 & 6.72 \\
 Balanced sampling & 47.33 & 41.40 & 23.14 \\
-Cosine cross-entropy & 58.90 & 23.95 & 5.63 \\
-LDAM-DRW & 47.16 & 42.28 & 25.27 \\
+Cosine cross-entropy & 58.86 & 24.08 & 5.62 \\
+LDAM-DRW & 47.30 & 42.06 & 25.18 \\
 \midrule
 \multicolumn{4}{l}{\emph{TCGA-UT}} \\
 Cross-entropy & 79.49 & 71.70 & 62.31 \\
 Balanced sampling & 75.83 & 73.82 & 70.35 \\
 Cosine cross-entropy & 82.39 & 69.18 & 54.32 \\
-LDAM-DRW & 73.98 & 73.63 & 72.89 \\
+LDAM-DRW & 74.37 & 73.58 & 72.48 \\
 \bottomrule
 \end{tabular}
 }
@@ -76,31 +76,31 @@ Method & NLL & Scaled NLL & ECE & Scaled ECE \\
 \multicolumn{5}{l}{\emph{BRACS}} \\
 Cross-entropy & 3.993 [3.197, 4.866] & 1.749 [1.694, 1.808] & 30.4 [24.8, 37.3] & 8.9 [7.0, 13.3] \\
 Balanced sampling & 1.598 [1.541, 1.657] & 1.614 [1.539, 1.691] & 10.6 [7.3, 15.5] & 6.5 [5.6, 10.2] \\
-LDAM-DRW & 2.073 [1.945, 2.203] & 1.603 [1.535, 1.674] & 19.0 [14.7, 24.6] & 5.4 [4.7, 9.0] \\
-LDAM-DRW $-$ CE & $-$1.920 [$-$2.768, $-$1.153] & $-$0.146 [$-$0.183, $-$0.110] & $-$11.5 [$-$15.6, $-$7.6] & $-$3.5 [$-$6.1, $-$0.3] \\
+LDAM-DRW & 2.085 [1.956, 2.218] & 1.601 [1.534, 1.671] & 19.2 [15.0, 24.9] & 5.4 [4.8, 9.0] \\
+LDAM-DRW $-$ CE & $-$1.907 [$-$2.751, $-$1.140] & $-$0.148 [$-$0.185, $-$0.111] & $-$11.2 [$-$15.3, $-$7.4] & $-$3.4 [$-$6.0, $-$0.2] \\
 \midrule
 \multicolumn{5}{l}{\emph{TCGA-UT}} \\
 Cross-entropy & 1.383 [1.271, 1.504] & 0.978 [0.935, 1.025] & 16.9 [15.5, 18.2] & 1.7 [1.4, 2.5] \\
 Balanced sampling & 0.898 [0.856, 0.944] & 0.870 [0.826, 0.919] & 6.2 [5.6, 6.8] & 1.3 [1.0, 2.2] \\
-LDAM-DRW & 0.869 [0.823, 0.919] & 0.865 [0.821, 0.912] & 3.2 [2.4, 4.1] & 1.9 [1.5, 2.7] \\
-LDAM-DRW $-$ CE & $-$0.514 [$-$0.611, $-$0.427] & $-$0.113 [$-$0.127, $-$0.099] & $-$13.7 [$-$14.8, $-$12.6] & 0.2 [$-$0.2, 0.6] \\
+LDAM-DRW & 0.869 [0.824, 0.919] & 0.865 [0.821, 0.912] & 2.9 [2.1, 3.9] & 1.8 [1.4, 2.7] \\
+LDAM-DRW $-$ CE & $-$0.514 [$-$0.611, $-$0.427] & $-$0.113 [$-$0.127, $-$0.099] & $-$14.0 [$-$15.2, $-$12.7] & 0.1 [$-$0.3, 0.5] \\
 \bottomrule
 \end{tabular}
 }
 \newcommand{\TableKnobs}{%
-\begin{tabular}{lrrrrrrrr}
+\begin{tabular}{lrrrrrrrrrrrrrr}
 \toprule
- & \multicolumn{4}{c}{Largest margin} & \multicolumn{4}{c}{Learning rate} \\
-\cmidrule(lr){2-5}\cmidrule(lr){6-9}
-Ratio & $0.1$ & $0.3$ & $0.5$ & $0.7$ & $0.0003$ & $0.001$ & $0.003$ & $0.01$ \\
+ & \multicolumn{7}{c}{Largest margin $m$} & \multicolumn{7}{c}{Learning rate ($\times 10^{-3}$)} \\
+\cmidrule(lr){2-8}\cmidrule(lr){9-15}
+Ratio & $0$ & $0.05$ & $0.1$ & $0.3$ & $0.5$ & $0.7$ & $1$ & $0.03$ & $0.1$ & $0.3$ & $1$ & $3$ & $10$ & $30$ \\
 \midrule
-\multicolumn{9}{l}{\emph{BRACS}} \\
-$\rho=1$ & 5 & 17 & 2 & 6 & 14 & 6 & 3 & 7 \\
-$\rho=100$ & 5 & 5 & 7 & 13 & 2 & 4 & 7 & 17 \\
+\multicolumn{15}{l}{\emph{BRACS}} \\
+$\rho=1$ & 2 & 2 & 2 & 14 & 5 & 3 & 2 & 0 & 10 & 6 & 5 & 3 & 1 & 5 \\
+$\rho=100$ & 0 & 0 & 5 & 6 & 6 & 4 & 9 & 0 & 0 & 2 & 4 & 4 & 11 & 9 \\
 \midrule
-\multicolumn{9}{l}{\emph{TCGA-UT}} \\
-$\rho=1$ & 30 & 0 & 0 & 0 & 15 & 5 & 1 & 9 \\
-$\rho=100$ & 28 & 2 & 0 & 0 & 0 & 8 & 4 & 18 \\
+\multicolumn{15}{l}{\emph{TCGA-UT}} \\
+$\rho=1$ & 2 & 9 & 19 & 0 & 0 & 0 & 0 & 0 & 0 & 10 & 11 & 1 & 6 & 2 \\
+$\rho=100$ & 1 & 10 & 16 & 3 & 0 & 0 & 0 & 0 & 0 & 1 & 9 & 2 & 7 & 11 \\
 \bottomrule
 \end{tabular}
 }
@@ -110,12 +110,12 @@ $\rho=100$ & 28 & 2 & 0 & 0 & 0 & 8 & 4 & 18 \\
 Updates & $T_0=0$ & $T_0=0.4$ & $T_0=0.6$ & $T_0=0.8$ & $T_0=1$ \\
 \midrule
 \multicolumn{6}{l}{\emph{BRACS}} \\
-$1\times$ & 43.61 & 43.65 & 43.45 & 42.81 & 35.62 \\
-$4\times$ & -- & 43.42 & 43.48 & 43.35 & -- \\
+$1\times$ & 43.70 & 43.74 & 43.62 & 42.92 & 35.70 \\
+$4\times$ & -- & 43.72 & 43.57 & 43.41 & -- \\
 \midrule
 \multicolumn{6}{l}{\emph{TCGA-UT}} \\
-$1\times$ & 73.69 & 73.72 & 73.68 & 73.67 & 68.55 \\
-$4\times$ & -- & 73.80 & 73.80 & 73.85 & -- \\
+$1\times$ & 73.76 & 73.75 & 73.76 & 73.73 & 68.59 \\
+$4\times$ & -- & 73.84 & 73.86 & 73.87 & -- \\
 \bottomrule
 \end{tabular}
 }

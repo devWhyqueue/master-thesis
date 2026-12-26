@@ -6,7 +6,7 @@
 \usepackage[hidelinks]{hyperref}
 \title{LDAM-DRW on Frozen Features under Class Imbalance\\on BRACS and TCGA-UT}
 \author{Yannik Queisler}
-\date{December 25, 2026}
+\date{December 26, 2026}
 \input{results}
 
 \begin{document}
@@ -16,7 +16,7 @@
 \setlength{\emergencystretch}{2em}
 \maketitle
 \begin{abstract}
-\noindent LDAM-DRW combines two ideas against class imbalance: a classification margin that is larger for rare classes (LDAM), and class weights that are switched on only late in training (DRW). This study tests the method as a classifier on frozen Virchow2 features. At a class ratio of 100, imbalance costs an ordinary classifier 8.91 points of balanced accuracy on BRACS and 2.73 points on TCGA-UT. LDAM-DRW recovers 5.96 points (95\% interval [4.45, 7.60]) and 2.33 points ([1.93, 2.75]), which is 67\% and 85\% of the damage. Inverse-frequency class weights alone recover 5.17 and 2.17 points. The advantage of LDAM-DRW over them is 0.79 points on BRACS ([$-0.02$, 1.68]) and 0.17 points on TCGA-UT ([$-0.0003$, 0.32]), and neither is resolved. It shrinks to 0.04 and 0.03 points once the gain that LDAM-DRW also shows on balanced data is subtracted. On validation data, switching the weights on late is no better than using them from the start. LDAM-DRW is therefore an effective mitigation, but the study finds no resolved benefit over simple class weights when the features are fixed.
+\noindent LDAM-DRW combines two ideas against class imbalance: a classification margin that is larger for rare classes (LDAM), and class weights that are switched on only late in training (DRW). This study tests the method as a classifier on frozen Virchow2 features. At a class ratio of 100, imbalance costs an ordinary classifier 8.91 points of balanced accuracy on BRACS and 2.73 points on TCGA-UT. LDAM-DRW recovers 5.93 points (95\% interval [4.42, 7.57]) and 2.31 points ([1.91, 2.72]), which is 67\% and 85\% of the damage. Inverse-frequency class weights alone recover 5.17 and 2.17 points. The advantage of LDAM-DRW over them is 0.76 points on BRACS ([$-0.07$, 1.71]) and 0.14 points on TCGA-UT ([$-0.02$, 0.30]), and neither is resolved. It shrinks to 0.46 and 0.00 points once the gain that LDAM-DRW also shows on balanced data is subtracted. On validation data, switching the weights on late is no better than using them from the start. LDAM-DRW is therefore an effective mitigation, but the study finds no resolved benefit over simple class weights when the features are fixed.
 \end{abstract}
 
 \section{Motivation}
@@ -53,7 +53,7 @@ The study keeps the data and evaluation of the earlier comparison \citep{queisle
 The main reference is a logistic regression trained with cross-entropy (CE) on the same features. BS is the same regression with class weights $n_j^{-s}$. Validation chose between $s=0.5$ and $s=1$ and selected $s=1$, inverse-frequency weighting, in every draw. The L2 penalty of both regressions was selected from nine values. LDAM-DRW differs from both in its type of classifier as well as in its loss. A third reference separates these two changes: \emph{cosine cross-entropy} uses the cosine classifier, training procedure and learning rates of LDAM-DRW, but has neither margins nor class weights.
 
 \paragraph{Selection.}
-The largest margin $m$ (0.1, 0.3, 0.5 or 0.7) and the learning rate (0.0003, 0.001, 0.003 or 0.01) are selected by validation BA, separately for each draw and class ratio. Ties go to the smaller value. Cosine cross-entropy selects only its learning rate, from the same four values. The start $T_0$ is fixed once per dataset on validation data. The rule takes the latest start among 0.4, 0.6 and 0.8 whose mean validation BA lies within 0.25 points of the best of the three. All these rules were set before any test prediction was computed.
+The largest margin $m$ (0, 0.05, 0.1, 0.3, 0.5, 0.7 or 1) and the learning rate (0.00003, 0.0001, 0.0003, 0.001, 0.003, 0.01 or 0.03) are selected by validation BA, separately for each draw and class ratio. Ties go to the smaller value. With $m=0$, the method has no margin and reduces to deferred reweighting. Cosine cross-entropy selects only its learning rate, from the same seven values. The start $T_0$ is fixed once per dataset on validation data. The rule takes the latest start among 0.4, 0.6 and 0.8 whose mean validation BA lies within 0.25 points of the best of the three. These rules were set before any test prediction was computed. The ranges of $m$ and the learning rate were not: they were widened once after a first test analysis, for reasons found in the validation data (Section~\ref{sec:limitations}).
 
 \paragraph{Estimates.}
 The damage is $D=\mathrm{CE}(1)-\mathrm{CE}(100)$, where $\mathrm{CE}(\rho)$ is the test BA of CE at ratio $\rho$. The recovery of a method $M$ is $R=M(100)-\mathrm{CE}(100)$. Its gain on balanced data, $G=M(1)-\mathrm{CE}(1)$, shows effects that have nothing to do with imbalance, so $R-G$ is the imbalance-specific recovery. For BS, $G=0$ because its weights are uniform at $\rho=1$. For LDAM-DRW, $G$ must be measured: on balanced data all weights are equal, but every class still receives the margin $m$. BA is the patient-macro BA of the earlier studies. Recall is also reported for the most frequent, middle and rarest third of the classes.
@@ -72,9 +72,9 @@ Table~\ref{tab:screen} compares the starts on validation data at $\rho=100$. The
 \label{tab:screen}
 \end{table}
 
-Class weights are necessary: without them ($T_0=1$), validation BA is 7.8 points lower on BRACS and 5.1 points lower on TCGA-UT than at the chosen start. Delaying them brings no visible advantage. Using the weights from the first update is as good as the chosen start on both datasets, with differences of 0.16 and 0.02 points. This fits the authors' explanation that DRW works by protecting the features, which are fixed here.
+Class weights are necessary: without them ($T_0=1$), validation BA is 7.9 points lower on BRACS and 5.1 points lower on TCGA-UT than at the chosen start. Delaying them brings no visible advantage. Using the weights from the first update is as good as the chosen start on both datasets, with differences of 0.08 and 0.03 points. This fits the authors' explanation that DRW works by protecting the features, which are fixed here.
 
-Training four times longer at the chosen start changes mean validation BA by only 0.03 points on BRACS and 0.18 points on TCGA-UT. The number of updates therefore does not limit the method noticeably.
+Training four times longer at the chosen start hardly changes mean validation BA ($-0.04$ points on BRACS and 0.15 points on TCGA-UT). The number of updates therefore does not limit the method noticeably.
 
 \section{Results}
 \label{sec:results}
@@ -93,15 +93,15 @@ LDAM-DRW recovers most of the damage on both datasets, but its lead over BS is n
 \footnotesize
 \setlength{\tabcolsep}{3.5pt}
 \TableRecovery
-\caption{Recovery of the imbalance damage at $\rho=100$ with 95\% intervals; $R$, $G$ and $R-G$ in percentage points. The damage $D$ is 8.91 [7.10, 10.83] points on BRACS and 2.73 [2.35, 3.10] on TCGA-UT. The imbalance-specific recovery $R-G$ of the two methods is nearly identical.}
+\caption{Recovery of the imbalance damage at $\rho=100$ with 95\% intervals; $R$, $G$ and $R-G$ in percentage points. The damage $D$ is 8.91 [7.10, 10.83] points on BRACS and 2.73 [2.35, 3.10] on TCGA-UT. The imbalance-specific recovery $R-G$ of the two methods is the same on TCGA-UT and similar on BRACS.}
 \label{tab:recovery}
 \end{table}
 
 \paragraph{Recovery.}
-LDAM-DRW gains 5.96 points over CE on BRACS and 2.33 points on TCGA-UT. Both gains are material. They correspond to 67\% [54\%, 81\%] and 85\% [77\%, 94\%] of the damage, so recovery is incomplete on both datasets. On balanced data, LDAM-DRW is 0.75 points above CE on BRACS and 0.13 points above it on TCGA-UT, and neither difference is resolved. Most of the recovery is therefore specific to imbalance.
+LDAM-DRW gains 5.93 points over CE on BRACS and 2.31 points on TCGA-UT. Both gains are material. They correspond to 67\% [54\%, 80\%] and 85\% [76\%, 92\%] of the damage, so recovery is incomplete on both datasets. On balanced data, LDAM-DRW is 0.29 points above CE on BRACS and 0.14 points above it on TCGA-UT, and neither difference is resolved. Most of the recovery is therefore specific to imbalance.
 
 \paragraph{Comparison with balanced sampling.}
-LDAM-DRW is 0.79 points above BS on BRACS and 0.17 points above it on TCGA-UT. Both intervals just include zero; on TCGA-UT, the lower limit is $-0.0003$. The data are thus compatible with no advantage. On TCGA-UT they rule out an advantage of 1 point, whereas on BRACS the upper limit is 1.68 points. The imbalance-specific recoveries are even closer: they differ by 0.04 points [$-0.91$, 0.86] on BRACS and 0.03 points [$-0.16$, 0.22] on TCGA-UT. In the point estimates, the small lead of LDAM-DRW comes almost entirely from its gain on balanced data, not from a better treatment of imbalance.
+LDAM-DRW is 0.76 points above BS on BRACS and 0.14 points above it on TCGA-UT. Both intervals include zero, although only just. The data are thus compatible with no advantage. On TCGA-UT they rule out an advantage of 1 point, whereas on BRACS the upper limit is 1.71 points. The imbalance-specific recoveries are closer: they differ by 0.46 points [$-0.47$, 1.36] on BRACS and 0.00 points [$-0.18$, 0.19] on TCGA-UT. In the point estimates, the small lead of LDAM-DRW on TCGA-UT thus comes entirely from its gain on balanced data, not from a better treatment of imbalance. On BRACS, this gain explains a little more than a third of the lead.
 
 \begin{table}[htbp]
 \centering
@@ -112,12 +112,12 @@ LDAM-DRW is 0.79 points above BS on BRACS and 0.17 points above it on TCGA-UT. B
 \end{table}
 
 \paragraph{Classifier and loss.}
-The comparison with cosine cross-entropy shows where the gain arises. At $\rho=100$, the margins and weights together add 5.82 points on BRACS and 4.87 points on TCGA-UT to the same cosine classifier. The classifier itself does not help. It matches logistic CE on BRACS (0.14 points [$-0.65$, 1.00]) and is 2.53 points [2.13, 2.93] worse on TCGA-UT. There, part of the effect of LDAM-DRW only repairs a weakness of the cosine classifier under imbalance, and the gain over cosine cross-entropy would overstate its benefit.
+The comparison with cosine cross-entropy shows where the gain arises. At $\rho=100$, the margins and weights together add 5.77 points on BRACS and 4.85 points on TCGA-UT to the same cosine classifier. The classifier itself does not help. It matches logistic CE on BRACS (0.16 points [$-0.62$, 1.03]) and is 2.54 points [2.13, 2.93] worse on TCGA-UT. There, part of the effect of LDAM-DRW only repairs a weakness of the cosine classifier under imbalance, and the gain over cosine cross-entropy would overstate its benefit.
 
-On balanced data, where all margins are equal and the weights have no effect, the margin alone adds 1.54 points [0.16, 2.92] to the cosine classifier on BRACS. This is a material gain that has nothing to do with imbalance. On TCGA-UT, the corresponding difference of 0.13 points is not resolved.
+On balanced data, where all margins are equal and the weights have no effect, the margin alone adds 1.29 points [0.10, 2.55] to the cosine classifier on BRACS. This is a material gain that has nothing to do with imbalance. It mostly makes up for the cosine classifier itself, which is 1.00 points [0.14, 1.90] worse than logistic CE there. On TCGA-UT, the corresponding difference of 0.13 points is not resolved.
 
 \paragraph{Frequent and rare classes.}
-LDAM-DRW moves accuracy from frequent to rare classes, as BS does (Table~\ref{tab:thirds}). On BRACS, its recall in the frequent third is about that of BS, and it is higher in the middle third (42.3\% against 41.4\%) and in the rarest third (25.3\% against 23.1\%). On TCGA-UT, it reaches nearly equal recall in all three thirds. It gains 2.5 points on rare classes relative to BS and loses 1.9 points on frequent ones, so little remains on average. These recalls are point estimates without intervals.
+LDAM-DRW moves accuracy from frequent to rare classes, as BS does (Table~\ref{tab:thirds}). On BRACS, its recall in the frequent third is about that of BS, and it is higher in the middle third (42.1\% against 41.4\%) and in the rarest third (25.2\% against 23.1\%). On TCGA-UT, it reaches nearly equal recall in all three thirds. It gains 2.1 points on rare classes relative to BS and loses 1.5 points on frequent ones, so little remains on average. These recalls are point estimates without intervals.
 
 \begin{table}[htbp]
 \centering
@@ -128,18 +128,21 @@ LDAM-DRW moves accuracy from frequent to rare classes, as BS does (Table~\ref{ta
 \end{table}
 
 \paragraph{Selected settings.}
-The two datasets prefer different margins (Table~\ref{tab:knobs}). On TCGA-UT, validation selects the smallest margin, 0.1, in 28 of 30 draws at $\rho=100$ and in all draws at $\rho=1$. The best margin may therefore lie below the tested range, and the data do not show that a margin is needed there at all. On BRACS at $\rho=100$, the choices spread over the whole range, with the largest margin, 0.7, chosen most often (13 of 30 draws). The largest learning rate is also chosen in more than half of the draws at $\rho=100$ on both datasets. The tested ranges thus limit the selection, and other values could improve the method.
+The two datasets prefer different margins (Table~\ref{tab:knobs}). On TCGA-UT, validation selects a small margin of 0.05 or 0.1 in 26 of 30 draws at $\rho=100$. On BRACS, the choices at $\rho=100$ spread from 0.1 to 1. Averaged over draws, validation BA at $\rho=100$ peaks at $m=0.1$ on TCGA-UT (73.9\%). On BRACS it is nearly constant between $m=0.5$ and $m=1$ (43.3\% to 43.4\%). Compared with $m=0$, that is, deferred reweighting without a margin, the best margin adds 2.0 points on BRACS and 0.3 points on TCGA-UT. The margin therefore helps the cosine classifier mainly on BRACS.
+
+Some choices still fall on the edge of the tested ranges: the largest margin in 9 draws on BRACS, and the largest learning rate in 9 draws on BRACS and 11 on TCGA-UT, all at $\rho=100$. They matter little. At the best margin, mean validation BA changes by less than 0.2 points between learning rates of 0.003 and 0.03.
 
 \begin{table}[htbp]
 \centering
-\small
+\footnotesize
+\setlength{\tabcolsep}{5.5pt}
 \TableKnobs
-\caption{Number of draws (of 30) in which validation selected each setting of LDAM-DRW. Many choices fall on the smallest or largest value offered, most clearly the smallest margin on TCGA-UT.}
+\caption{Number of draws (of 30) in which validation selected each setting of LDAM-DRW. TCGA-UT prefers small margins, whereas the choices on BRACS are widely spread.}
 \label{tab:knobs}
 \end{table}
 
 \paragraph{Probability quality.}
-LDAM-DRW also gives better probabilities than CE (Table~\ref{tab:quality}). After temperature scaling, its NLL is lower by 0.146 nats [0.110, 0.183] on BRACS and by 0.113 nats [0.099, 0.127] on TCGA-UT, both beyond the margin of 0.05 nats. The scaled ECE is lower on BRACS but shows no resolved change on TCGA-UT. The gain in NLL is not a particular strength of the method, because BS reaches almost the same scaled NLL. Without temperature scaling, LDAM-DRW has a higher NLL and ECE than BS on BRACS, so its probabilities should be scaled before use.
+LDAM-DRW also gives better probabilities than CE (Table~\ref{tab:quality}). After temperature scaling, its NLL is lower by 0.148 nats [0.111, 0.185] on BRACS and by 0.113 nats [0.099, 0.127] on TCGA-UT, both beyond the margin of 0.05 nats. The scaled ECE is lower on BRACS but shows no resolved change on TCGA-UT. The gain in NLL is not a particular strength of the method, because BS reaches almost the same scaled NLL. Without temperature scaling, LDAM-DRW has a higher NLL and ECE than BS on BRACS, so its probabilities should be scaled before use.
 
 \begin{table}[htbp]
 \centering
@@ -154,13 +157,15 @@ LDAM-DRW also gives better probabilities than CE (Table~\ref{tab:quality}). Afte
 \label{sec:limitations}
 The features are frozen, so the study cannot show the benefit for feature learning that motivates DRW. The result does not contradict the published gains, which were obtained by training whole networks.
 
-The margin and the class weights were not separated on test data. The gain over cosine cross-entropy belongs to both together, and the comparison with BS also changes the type of classifier and its training. The importance of the weights and the irrelevance of their start rest on validation data, on few draws and without intervals. Those validation scores are slightly optimistic because the margin and learning rate were selected on the same data.
+The margin and the class weights were not separated on test data. The gain over cosine cross-entropy belongs to both together, and the comparison with BS also changes the type of classifier and its training. The importance of the weights, the irrelevance of their start and the separate benefit of the margin rest on validation data without intervals, the first two also on few draws. Those validation scores are slightly optimistic because the margin and learning rate were selected on the same data.
 
-Many selected settings lie at the edge of the tested ranges, so LDAM-DRW may be slightly underestimated. The tuning effort is comparable to that of BS (16 against 18 combinations), but larger than that of CE (nine) and cosine cross-entropy (four), which may favour LDAM-DRW in the comparisons with these two. Finally, the test patients are those of the earlier studies, and the conclusions are limited to one encoder and a class ratio of 100.
+The ranges of the margin and the learning rate were widened once, after test results for narrower ranges ($m$ from 0.1 to 0.7, learning rate from 0.0003 to 0.01) were known. The reason was that validation often selected the edge of these ranges. The results reported here are therefore exploratory. The widening did not change the conclusions: with the narrower ranges, LDAM-DRW recovered 5.96 points on BRACS and 2.33 points on TCGA-UT, and its lead over BS was 0.79 [$-0.02$, 1.68] and 0.17 [$-0.0003$, 0.32] points.
+
+LDAM-DRW was also tuned more than the references. It chooses among 49 combinations, against 18 for BS, nine for CE and seven for cosine cross-entropy. This may favour LDAM-DRW in all comparisons. Finally, the test patients are those of the earlier studies, and the conclusions are limited to one encoder and a class ratio of 100.
 
 \section{Conclusion}
 \label{sec:conclusion}
-On frozen features, LDAM-DRW recovers about two thirds of the imbalance damage on BRACS and 85\% on TCGA-UT. This matches or slightly exceeds inverse-frequency class weights, but the difference is not resolved on either dataset, and the imbalance-specific recoveries are nearly identical. Deferring the weights brings no visible advantage when the features cannot change. Since class weights reach a similar accuracy with a simpler method, they remain the preferable choice in this setting.
+On frozen features, LDAM-DRW recovers about two thirds of the imbalance damage on BRACS and 85\% on TCGA-UT. This matches or slightly exceeds inverse-frequency class weights, but the difference is not resolved on either dataset, even though LDAM-DRW was tuned more. The imbalance-specific recoveries do not differ measurably either. Deferring the weights brings no visible advantage when the features cannot change. Since class weights reach a similar accuracy with a simpler method, they remain the preferable choice in this setting.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
