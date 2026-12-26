@@ -51,7 +51,7 @@ def world(tmp_path, monkeypatch) -> dict:
     config = copy.deepcopy(exp49)
     config["intended_outputs"] = exp49["paths"]["outputs"]
     config["paths"] = {"outputs": str(tmp_path / "exp59")}
-    config["ldam"] = {**copy.deepcopy(SCREENED), "max_m": [0.1, 0.5], "lr": [0.001, 0.01]}
+    config["ldam"] = {**copy.deepcopy(SCREENED), "max_m": [0.0, 0.5], "lr": [0.001, 0.01]}
     return config
 
 

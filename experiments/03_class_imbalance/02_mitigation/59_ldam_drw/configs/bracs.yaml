@@ -1,4 +1,4 @@
-# LDAM-DRW on BRACS (exp-59, protocol ldam-drw-readout-v1, issue #11). Fixed before any fit.
+# LDAM-DRW on BRACS (exp-59, protocol ldam-drw-readout-v2, issue #11). Rules fixed before any fit; grids extended once, see v2.
 # Method: Cao et al. (NeurIPS 2019). Cross-entropy on 30 * (cos - Delta_y), the margin on the true class in training only,
 #   Delta_j = max_m * (n_min / n_j)^(1/4), so the rarest class gets max_m as in the authors' code. Deferred reweighting:
 #   unweighted up to a start T0, then a weighted mean with weights 1/n_y (Algorithm 1).
@@ -18,7 +18,7 @@
 #   T0: lock the latest of 0.4, 0.6, 0.8 whose mean validation BA is within 0.25 pp of the best of these three. Starts 0
 #   (always reweighted) and 1 (LDAM only) are fitted for description and cannot be locked.
 #   Budget: if 4x updates at the locked T0 gain >= 1 pp on average and the split mean is positive in >= 2 of 3 splits, no lock; stop and discuss.
-# Main fits: 3 splits x 10 draws x {r1, r100} x (16 LDAM-DRW + 4 control), CPU only.
+# Main fits: 3 splits x 10 draws x {r1, r100} x (49 LDAM-DRW + 7 control), CPU only.
 # Gates: class counts and test labels equal exp-49's CE records; exp-49's D and R_BS reproduce within 0.01 pp before any
 #   contrast; every main fit uses the locked T0.
 # Primary: R, R/D, G, R - G, (R - G)/D against the frozen logistic CE; 10,000 paired replicates, 95 % intervals.
@@ -27,16 +27,22 @@
 #   ratios; head/middle/tail recall; temperature-scaled NLL against scaled CE with exp-46's 0.05-nat margin (95 %
 #   interval); raw NLL and ECE; frequencies of the selected knobs with grid-edge hits.
 # Reported regardless of outcome; no grid is extended without discussion.
+# Extension v2 (2026-12-26, after the first test analysis; motivated and sized by validation data only): the v1 grids
+#   max_m {0.1, 0.3, 0.5, 0.7} x lr {3e-4, 1e-3, 3e-3, 1e-2} were often chosen at an edge (max_m 0.1 in 58 of 60 TCGA-UT
+#   shards, 0.7 in 13 of 30 BRACS shards at r100, lr at an edge in 82 of 120 arm-shards). v2 adds max_m 0 (natural
+#   endpoint: deferred reweighting without margin), 0.05 and 1.0, and lr 3e-5, 1e-4 and 3e-2, for both datasets, both
+#   ratios and the control. Everything else is unchanged; the T0 screen, lock and main fits are repeated on the v2 grid
+#   in outputs/<dataset>_v2. One extension only: remaining edge picks are reported, and both analyses are disclosed.
 intended_config: experiments/03_class_imbalance/02_mitigation/49_intended_mitigation/configs/bracs.yaml
 
 paths:
-  outputs: experiments/03_class_imbalance/02_mitigation/59_ldam_drw/outputs/bracs
+  outputs: experiments/03_class_imbalance/02_mitigation/59_ldam_drw/outputs/bracs_v2
 
 protocol:
-  id: ldam-drw-readout-v1
+  id: ldam-drw-readout-v2
   scale: 30.0
-  max_m: [0.1, 0.3, 0.5, 0.7]
-  lr: [0.0003, 0.001, 0.003, 0.01]
+  max_m: [0.0, 0.05, 0.1, 0.3, 0.5, 0.7, 1.0]
+  lr: [0.00003, 0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03]
   screen:
     draws: [0, 1, 2]
     starts: [0.4, 0.6, 0.8]

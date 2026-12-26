@@ -99,7 +99,10 @@ def _screen(_: str, data: dict[str, Any]) -> list[str]:
     return rows
 
 
-_KNOB_HEADER = [f"${v:g}$" for v in (*PROTOCOL["max_m"], *PROTOCOL["lr"])]
+_KNOB_HEADER = [
+    *(f"${v:g}$" for v in PROTOCOL["max_m"]),
+    *(f"${1000 * v:g}$" for v in PROTOCOL["lr"]),
+]
 _TABLES: dict[str, tuple[list[str], Rows]] = {
     "BA": (["Method", *_ARMS.values()], _ba),
     "Recovery": (["Method", "$R$", "$R/D$", "$G$", "$R-G$", "$(R-G)/D$"], _recovery),
@@ -112,8 +115,9 @@ _TABLES: dict[str, tuple[list[str], Rows]] = {
 
 
 _KNOB_SPAN = (
-    "\\toprule\n & \\multicolumn{4}{c}{Largest margin} & \\multicolumn{4}{c}{Learning rate} \\\\\n"
-    "\\cmidrule(lr){2-5}\\cmidrule(lr){6-9}\n"
+    "\\toprule\n & \\multicolumn{7}{c}{Largest margin $m$}"
+    " & \\multicolumn{7}{c}{Learning rate ($\\times 10^{-3}$)} \\\\\n"
+    "\\cmidrule(lr){2-8}\\cmidrule(lr){9-15}\n"
 )
 
 

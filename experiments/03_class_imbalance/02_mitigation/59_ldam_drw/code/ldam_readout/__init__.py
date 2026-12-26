@@ -29,10 +29,10 @@ METHOD = "ldam_drw"
 CONTROL = "cosine_ce"
 SCALE = 30.0
 PROTOCOL = {
-    "id": "ldam-drw-readout-v1",
+    "id": "ldam-drw-readout-v2",
     "scale": SCALE,
-    "max_m": [0.1, 0.3, 0.5, 0.7],
-    "lr": [0.0003, 0.001, 0.003, 0.01],
+    "max_m": [0.0, 0.05, 0.1, 0.3, 0.5, 0.7, 1.0],
+    "lr": [3e-5, 1e-4, 3e-4, 0.001, 0.003, 0.01, 0.03],
     "screen": {
         "starts": [0.4, 0.6, 0.8],
         "described_starts": [0.0, 1.0],

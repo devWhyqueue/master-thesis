@@ -85,7 +85,7 @@ def _fits(root: Path, start: float) -> dict[tuple[int, int], Path]:
     for split, draw in shard_keys():
         directory = root / f"{start}" / f"{split}_{draw}"
         directory.mkdir(parents=True)
-        lr = 0.01 if draw == 0 else 0.001
+        lr = 0.03 if draw == 0 else 0.001
         row = {"max_m": 0.3, "selected_lr": lr, "start": start}
         (directory / LAMBDA_NAME).write_text(json.dumps(row), encoding="utf-8")
         dirs[split, draw] = directory
@@ -97,7 +97,7 @@ def test_fit_summary_counts_edges_and_refuses_another_start(tmp_path: Path) -> N
     dirs = {f"{METHOD}:{a}": own for a in ("r1", "r100")}
     dirs |= {f"{CONTROL}:{a}": control for a in ("r1", "r100")}
     found = fit_summary(dirs, PROTOCOL, 0.6)
-    lr = {"counts": {"0.01": 3, "0.001": 27}, "edge_hits": 3}
+    lr = {"counts": {"0.03": 3, "0.001": 27}, "edge_hits": 3}
     assert found["cosine_ce:r1"] == {"lr": lr}
     max_m = {"counts": {"0.3": 30}, "edge_hits": 0}
     assert found["ldam_drw:r100"] == {"lr": lr, "max_m": max_m}
@@ -134,7 +134,7 @@ def test_render_writes_the_stored_numbers() -> None:
     text = render({"datasets": {"bracs": _dataset(), "tcga_ut": _dataset()}})
     assert text.count("\\newcommand") == 7
     assert "LDAM-DRW $-$ balanced sampling & -- & $-$1.00 [$-$1.00, $-$1.00]" in text
-    assert "$\\rho=100$ & 0 & 30 & 0 & 0 & 30 & 0 & 0 & 0" in text
-    assert "\\multicolumn{4}{c}{Largest margin}" in text
+    assert "$\\rho=100$ & 0 & 0 & 0 & 30 & 0 & 0 & 0 & 0 & 0 & 30 & 0" in text
+    assert "\\multicolumn{7}{c}{Largest margin $m$}" in text
     assert "$1\\times$ & 51.00 & 51.00 & 51.00 & 50.00 & 50.00" in text
     assert "$4\\times$ & -- & 53.00 & 53.00 & 53.00 & --" in text
