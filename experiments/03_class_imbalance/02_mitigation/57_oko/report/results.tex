@@ -1,0 +1,126 @@
+\newcommand{\TableBA}{%
+\begin{tabular}{lrr}
+\toprule
+Method & $\rho=1$ & $\rho=100$ \\
+\midrule
+\multicolumn{3}{l}{\emph{BRACS}} \\
+Cross-entropy & 42.46 [39.58, 45.44] & 33.55 [31.06, 35.92] \\
+Balanced sampling & = cross-entropy & 38.72 [35.96, 41.54] \\
+OKO & 43.30 [40.41, 46.12] & 40.23 [37.57, 42.80] \\
+\midrule
+\multicolumn{3}{l}{\emph{TCGA-UT}} \\
+Cross-entropy & 73.90 [72.63, 75.14] & 71.17 [69.96, 72.34] \\
+Balanced sampling & = cross-entropy & 73.33 [72.05, 74.57] \\
+OKO & 74.76 [73.53, 75.94] & 74.45 [73.22, 75.62] \\
+\bottomrule
+\end{tabular}
+}
+\newcommand{\TableRecovery}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Method & $R$ & $R/D$ & $G$ & $R-G$ & $(R-G)/D$ \\
+\midrule
+\multicolumn{6}{l}{\emph{BRACS}} \\
+Balanced sampling & 5.17 [3.72, 6.75] & 0.58 [0.47, 0.70] & 0 & 5.17 [3.72, 6.75] & 0.58 [0.47, 0.70] \\
+OKO & 6.68 [4.94, 8.51] & 0.75 [0.60, 0.91] & 0.84 [-0.16, 2.07] & 5.84 [4.32, 7.52] & 0.66 [0.54, 0.77] \\
+\midrule
+\multicolumn{6}{l}{\emph{TCGA-UT}} \\
+Balanced sampling & 2.17 [1.82, 2.53] & 0.79 [0.73, 0.86] & 0 & 2.17 [1.82, 2.53] & 0.79 [0.73, 0.86] \\
+OKO & 3.28 [2.87, 3.69] & 1.20 [1.08, 1.35] & 0.87 [0.55, 1.20] & 2.41 [2.05, 2.78] & 0.88 [0.82, 0.94] \\
+\bottomrule
+\end{tabular}
+}
+\newcommand{\TablePaired}{%
+\begin{tabular}{lrr}
+\toprule
+Contrast & $\rho=100$ & $R-G$ \\
+\midrule
+\multicolumn{3}{l}{\emph{BRACS}} \\
+OKO $-$ balanced sampling & 1.51 [0.44, 2.81] & 0.67 [-0.11, 1.48] \\
+\midrule
+\multicolumn{3}{l}{\emph{TCGA-UT}} \\
+OKO $-$ balanced sampling & 1.11 [0.81, 1.42] & 0.25 [0.08, 0.42] \\
+\bottomrule
+\end{tabular}
+}
+\newcommand{\TableThirds}{%
+\begin{tabular}{lrrr}
+\toprule
+Method & Head & Middle & Tail \\
+\midrule
+\multicolumn{4}{l}{\emph{BRACS}} \\
+Cross-entropy & 55.52 & 27.43 & 6.72 \\
+Balanced sampling & 47.33 & 41.40 & 23.14 \\
+OKO & 45.81 & 44.88 & 27.21 \\
+\midrule
+\multicolumn{4}{l}{\emph{TCGA-UT}} \\
+Cross-entropy & 79.49 & 71.70 & 62.31 \\
+Balanced sampling & 75.83 & 73.82 & 70.35 \\
+OKO & 76.26 & 74.81 & 72.28 \\
+\bottomrule
+\end{tabular}
+}
+\newcommand{\TableQuality}{%
+\begin{tabular}{lrrrr}
+\toprule
+Method & NLL & Scaled NLL & ECE & Scaled ECE \\
+\midrule
+\multicolumn{5}{l}{\emph{BRACS}} \\
+Cross-entropy & 3.993 [3.197, 4.866] & 1.749 [1.694, 1.808] & 30.449 [24.813, 37.333] & 8.870 [6.979, 13.334] \\
+Balanced sampling & 1.598 [1.541, 1.657] & 1.614 [1.539, 1.691] & 10.582 [7.318, 15.501] & 6.478 [5.590, 10.190] \\
+OKO & 1.717 [1.685, 1.747] & 1.597 [1.530, 1.666] & 29.083 [21.972, 35.130] & 5.948 [5.056, 9.616] \\
+OKO $-$ cross-entropy & -2.276 [-3.148, -1.483] & -0.152 [-0.192, -0.114] & -1.366 [-14.382, 9.353] & -2.922 [-6.331, 0.727] \\
+\midrule
+\multicolumn{5}{l}{\emph{TCGA-UT}} \\
+Cross-entropy & 1.383 [1.271, 1.504] & 0.978 [0.935, 1.025] & 16.868 [15.528, 18.230] & 1.722 [1.363, 2.500] \\
+Balanced sampling & 0.898 [0.856, 0.944] & 0.870 [0.826, 0.919] & 6.193 [5.633, 6.770] & 1.344 [0.977, 2.188] \\
+OKO & 1.044 [1.002, 1.088] & 0.858 [0.816, 0.904] & 18.140 [16.338, 19.867] & 3.042 [2.500, 3.783] \\
+OKO $-$ cross-entropy & -0.339 [-0.449, -0.240] & -0.120 [-0.134, -0.105] & 1.272 [-1.254, 3.710] & 1.320 [0.805, 1.690] \\
+\bottomrule
+\end{tabular}
+}
+\newcommand{\TableOddCounts}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Ratio & $k=1$ & $k=2$ & $k=4$ & $k=6$ & $k=8$ \\
+\midrule
+\multicolumn{6}{l}{\emph{BRACS}} \\
+$\rho=1$ & 6 & 2 & 13 & 9 & -- \\
+$\rho=100$ & 0 & 2 & 12 & 16 & -- \\
+\midrule
+\multicolumn{6}{l}{\emph{TCGA-UT}} \\
+$\rho=1$ & 2 & 4 & 19 & -- & 5 \\
+$\rho=100$ & 1 & 7 & 21 & -- & 1 \\
+\bottomrule
+\end{tabular}
+}
+\newcommand{\TablePenalties}{%
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Ratio & $10^{-6}$ & $10^{-5}$ & $10^{-4}$ & $10^{-3}$ & $10^{-2}$ & $10^{-1}$ & $10^{0}$ & $10^{1}$ & $10^{2}$ \\
+\midrule
+\multicolumn{10}{l}{\emph{BRACS}} \\
+$\rho=1$ & 0 & 0 & 0 & 0 & 0 & 24 & 6 & 0 & 0 \\
+$\rho=100$ & 0 & 0 & 0 & 0 & 1 & 24 & 4 & 1 & 0 \\
+\midrule
+\multicolumn{10}{l}{\emph{TCGA-UT}} \\
+$\rho=1$ & 0 & 0 & 0 & 28 & 2 & 0 & 0 & 0 & 0 \\
+$\rho=100$ & 0 & 0 & 0 & 29 & 1 & 0 & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+}
+\newcommand{\TableSetCount}{%
+\begin{tabular}{lrrrr}
+\toprule
+$k$ & $M=1$ & $M=2$ & $M=4$ & $M=8$ \\
+\midrule
+\multicolumn{5}{l}{\emph{BRACS}} \\
+1 & 42.48 & 42.36 & 42.78 & 42.68 \\
+6 & 42.22 & 43.12 & 43.93 & 43.83 \\
+\midrule
+\multicolumn{5}{l}{\emph{TCGA-UT}} \\
+1 & 73.59 & 73.81 & 73.99 & -- \\
+8 & 73.70 & 74.15 & 74.24 & -- \\
+\bottomrule
+\end{tabular}
+}
