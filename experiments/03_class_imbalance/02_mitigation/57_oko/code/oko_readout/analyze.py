@@ -116,12 +116,14 @@ def quality_summary(
 
 
 def fit_summary(dirs: Dirs, multiplier: int) -> dict[str, Any]:
-    """Frequencies of the selected k and lambda per arm; refuses fits with another set count."""
+    """Selected k and lambda per arm; refuses another set count or an unconverged choice."""
     summary = {}
     for arm in ARMS:
         rows = [read_json(p / LAMBDA_NAME) for p in dirs[f"{METHOD}:{arm}"].values()]
         if {row["multiplier"] for row in rows} != {multiplier}:
             raise ValueError(f"{arm} fits do not use the locked set count {multiplier}")
+        if not all(row["converged"][row["selected_index"]] for row in rows):
+            raise ValueError(f"a selected {arm} fit did not converge")
         summary[arm] = {
             "k": dict(Counter(str(row["k"]) for row in rows)),
             "lambda": dict(Counter(f"{row['selected_lambda']:g}" for row in rows)),

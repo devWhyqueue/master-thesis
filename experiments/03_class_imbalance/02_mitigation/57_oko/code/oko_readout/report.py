@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from math import log10
 from typing import Any
 
 from breadth import LAMBDAS
@@ -103,7 +104,10 @@ _TABLES: dict[str, tuple[list[str], Rows]] = {
     "Thirds": (["Method", "Head", "Middle", "Tail"], _thirds),
     "Quality": (["Method", "NLL", "Scaled NLL", "ECE", "Scaled ECE"], _quality),
     "OddCounts": (["Ratio", *(f"$k={k}$" for k in _ALL_ODD_COUNTS)], _odd_counts),
-    "Penalties": (["Ratio", *(f"${v:g}$" for v in LAMBDAS)], _penalties),
+    "Penalties": (
+        ["Ratio", *(f"$10^{{{log10(v):.0f}}}$" for v in LAMBDAS)],
+        _penalties,
+    ),
     "SetCount": (["$k$", *(f"$M={m}$" for m in _MULTIPLIERS)], _set_count),
 }
 

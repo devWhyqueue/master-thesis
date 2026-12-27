@@ -128,8 +128,11 @@ def test_scaled_nll_uses_the_exp46_margin() -> None:
     assert out["levels"]["bs:r100"]["ece"]["point"] == pytest.approx(0.95)
 
 
-def _write_fits(root: Path, multiplier: int) -> dict[tuple[int, int], Path]:
+def _write_fits(
+    root: Path, multiplier: int, selected: int = 0
+) -> dict[tuple[int, int], Path]:
     row = {
+        "selected_index": selected,
         "selected_lambda": 0.01,
         "multiplier": multiplier,
         "k": 4,
@@ -153,6 +156,12 @@ def test_fit_summary_counts_choices_and_refuses_another_set_count(
     assert fit_summary(dirs, 2) == {"r1": expected, "r100": expected}
     with pytest.raises(ValueError, match="set count"):
         fit_summary(dirs, 1)
+
+
+def test_fit_summary_refuses_an_unconverged_selected_fit(tmp_path: Path) -> None:
+    fits = _write_fits(tmp_path, 2, selected=1)
+    with pytest.raises(ValueError, match="did not converge"):
+        fit_summary({"oko:r1": fits, "oko:r100": fits}, 2)
 
 
 def _dataset() -> dict:
@@ -188,4 +197,5 @@ def test_render_writes_every_table_for_both_datasets() -> None:
     assert "OKO $-$ balanced sampling & -1.00 [-1.00, -1.00]" in text
     assert "$\\rho=100$ & 0 & 0 & 30 & 0 & --" in text
     assert "$\\rho=100$ & 0 & 0 & 30 & -- & 0" in text
+    assert "$10^{-6}$ & $10^{-5}$" in text
     assert "1 & 50.00 & 50.10 & 50.20 & --" in text
