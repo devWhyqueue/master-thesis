@@ -62,6 +62,12 @@ def same_class_rows(
     return swapped
 
 
+def _save_head(ctx: _Context, arm: ArmData, label: str, fit: LinearFitResult) -> None:
+    path = Path(ctx.paths["results"]) / "heads" / f"{arm.name}_{label}_{ctx.draw}.npz"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez(path, coef=fit.coef, intercept=fit.intercept)
+
+
 def _save(
     ctx: _Context,
     arm: ArmData,
@@ -76,6 +82,9 @@ def _save(
         "val_scores": validation_scores(path, ctx.evals.val_x, ctx.evals.val_y, cases),
         "converged": [fit.converged for fit in path],
     }
+    _save_head(
+        ctx, arm, key[0] if key[1] is None else f"{key[0]}{key[1]:g}", path[index]
+    )
     pair = (logits(path[index], ctx.evals.val_x), logits(path[index], ctx.evals.test_x))
     _record(ctx, arm, key, pair, selection)
 
@@ -126,6 +135,7 @@ def _refit(
     lam = chosen["selected_lambda"]
     fit = logistic_path(*data, [lam])[0]
     head = fit if k is None else to_example_head(fit, k)
+    _save_head(ctx, arm, label, head)
     record = read_run_record(directory, splits=("test",), array_fields=("preds",))
     if record is None:
         raise ValueError(f"missing record {directory}")

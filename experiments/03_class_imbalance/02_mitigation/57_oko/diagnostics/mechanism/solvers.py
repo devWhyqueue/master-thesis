@@ -10,6 +10,7 @@ __all__ = ["concentration", "logistic_path", "patch_influence", "ridge_path"]
 
 GRADIENT_TOL = 1e-6
 MAX_ITER = 5000
+LOSS_SCALE = 1e6
 SHARE_GRID = np.linspace(0.0, 1.0, 21)
 
 
@@ -38,13 +39,16 @@ def _minimize(
     params: list[torch.Tensor],
     lam: float,
 ) -> bool:
-    """L-BFGS on exp-49's objective, in place; whether the gradient tolerance was reached."""
+    """L-BFGS on exp-49's objective, in place; whether the gradient tolerance was reached.
+
+    The loss is scaled up because torch drops curvature updates below an absolute 1e-10.
+    """
     x, y, weights = data
     coef, bias = params
     optimizer = torch.optim.LBFGS(
         params,
         max_iter=MAX_ITER,
-        tolerance_grad=GRADIENT_TOL,
+        tolerance_grad=GRADIENT_TOL * LOSS_SCALE,
         tolerance_change=0.0,
         history_size=20,
         line_search_fn="strong_wolfe",
@@ -56,13 +60,14 @@ def _minimize(
         scores = x @ coef.T + bias
         losses = torch.nn.functional.cross_entropy(scores, y, reduction="none")
         loss = (weights * losses).mean() + lam / 2 * coef.square().sum()
+        loss = LOSS_SCALE * loss
         loss.backward()
         return loss
 
     optimizer.step(closure)
     closure()
     largest = max(float(p.grad.abs().max()) for p in params if p.grad is not None)
-    return largest <= GRADIENT_TOL
+    return largest <= GRADIENT_TOL * LOSS_SCALE
 
 
 def logistic_path(
