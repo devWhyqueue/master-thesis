@@ -7,6 +7,7 @@ from decodability.linear import fit_multinomial_logistic
 from intended.fit_lr import ArmData, balanced_weights
 
 from oko_readout.sets import draw_sets, set_means
+from geometry import class_moments, signal_and_noise
 from run import _residual, same_class_rows
 from solvers import (
     SHARE_GRID,
@@ -78,3 +79,17 @@ def test_concentration_of_equal_and_single_patch_influence() -> None:
     np.testing.assert_allclose(equal["curve"], SHARE_GRID)
     assert equal["effective"] == 1.0
     assert single["effective"] == 1 / 20 and np.asarray(single["curve"])[1] == 1.0
+
+
+def test_signal_and_noise_equal_the_variances_of_the_class_scores() -> None:
+    """The closed form equals the score variances computed patch by patch."""
+    y = np.repeat(np.arange(3), 50)
+    x = np.eye(3, 5)[y] + np.random.default_rng(1).normal(size=(150, 5))
+    coef = torch.from_numpy(np.random.default_rng(2).normal(size=(3, 5)))
+    found = signal_and_noise(
+        coef, *class_moments(torch.from_numpy(x), torch.from_numpy(y), 3)
+    )
+    direction = (coef - coef.mean(0)).numpy()
+    scores = (x @ direction.T / np.linalg.norm(direction)).reshape(3, 50, 3)
+    np.testing.assert_allclose(found["signal"], scores.mean(1).var(0).sum())
+    np.testing.assert_allclose(found["noise"], scores.var(1).mean(0).sum())

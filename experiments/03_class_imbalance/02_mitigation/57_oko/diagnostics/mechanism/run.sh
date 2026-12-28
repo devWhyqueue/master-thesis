@@ -11,7 +11,7 @@ export APPTAINERENV_PYTHONPATH="$PWD/code"
 export APPTAINERENV_PYTHONDONTWRITEBYTECODE=1
 flags=() task=()
 if [[ -n "${SLURM_JOB_GPUS:-}" ]]; then flags+=(--nv); fi
-if [[ "$1" == run ]]; then task+=(--task "$SLURM_ARRAY_TASK_ID"); fi
+if [[ "$1" != summarize ]]; then task+=(--task "$SLURM_ARRAY_TASK_ID"); fi
 /usr/bin/apptainer exec "${flags[@]}" -B /home/space:/home/space:ro \
     "$HOME/master-thesis/experiments/environment.sif" \
     python3 -u "diagnostics/mechanism/$1.py" --config "configs/$2.yaml" "${task[@]}"
