@@ -15,9 +15,13 @@ from imbalance_benchmark.common import write_json
 from analyze.paths import run_dir
 from analyze.select import _validation_ba
 
-from intended import lr_paths
+from gcl_bracs.records import read_json
 
-from oko_readout import METHOD
+from intended import lr_paths
+from intended.fit_lr import LAMBDA_NAME, PATH_NAME
+from intended.lam import load_path
+
+from oko_readout import METHOD, intended_config, load_study_config
 from oko_readout.candidate import load_arm, load_shard
 from run import RIDGE, SAME, _tensor, mechanism_config
 
@@ -78,7 +82,17 @@ def describe(
     }
 
 
-def _describe_shard(config: dict[str, Any], split: int, draw: int) -> dict[str, Any]:
+def _plain_ce(config: dict[str, Any], split: int, draw: int) -> dict[str, np.ndarray]:
+    """exp-49's stored plain cross-entropy head at ratio 100."""
+    paths = lr_paths(intended_config(config))[split]
+    source = run_dir(paths, "r100", "ce", None, draw)
+    index = read_json(source / LAMBDA_NAME)["selected_index"]
+    fit = load_path(source / PATH_NAME)[index]
+    return {"coef": fit.coef, "intercept": fit.intercept}
+
+
+def _describe_shard(path: str, split: int, draw: int) -> dict[str, Any]:
+    config = mechanism_config(path)
     ctx, shard = load_shard(config, split, draw)
     arm, paths = load_arm(ctx, shard, "r100"), lr_paths(config)[split]
     n_classes = len(arm.counts)
@@ -91,17 +105,12 @@ def _describe_shard(config: dict[str, Any], split: int, draw: int) -> dict[str, 
         config["oko"]["odd_counts"],
         key=lambda k: _validation_ba(run_dir(paths, "r100", SAME, k, draw)),
     )
-    names = {
-        "ce": "ce",
-        "bs": "bs",
-        METHOD: METHOD,
-        SAME: f"{SAME}{best}",
-        RIDGE: RIDGE,
-    }
-    found = {}
+    names = {"bs": "bs", METHOD: METHOD, SAME: f"{SAME}{best}", RIDGE: RIDGE}
+    ce = _plain_ce(load_study_config(path), split, draw)
+    found = {"ce": describe(ce, (x, y, basis), test)}
     for label, name in names.items():
-        path = Path(paths["results"]) / "heads" / f"r100_{name}_{draw}.npz"
-        with np.load(path) as head:
+        source = Path(paths["results"]) / "heads" / f"r100_{name}_{draw}.npz"
+        with np.load(source) as head:
             found[label] = describe(head, (x, y, basis), test)
     return found
 
@@ -112,11 +121,10 @@ def main() -> None:
     parser.add_argument("--config", required=True)
     parser.add_argument("--task", type=int, required=True, help="split * 10 + draw")
     args = parser.parse_args()
-    config = mechanism_config(args.config)
     split, draw = divmod(args.task, 10)
-    root = Path(lr_paths(config)[split]["results"]) / "geometry"
+    root = Path(lr_paths(mechanism_config(args.config))[split]["results"]) / "geometry"
     root.mkdir(parents=True, exist_ok=True)
-    write_json(root / f"draw_{draw}.json", _describe_shard(config, split, draw))
+    write_json(root / f"draw_{draw}.json", _describe_shard(args.config, split, draw))
 
 
 if __name__ == "__main__":

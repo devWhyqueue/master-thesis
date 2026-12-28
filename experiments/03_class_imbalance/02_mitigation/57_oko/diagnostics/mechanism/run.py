@@ -130,7 +130,7 @@ def _refit(
         x, weights = set_means(arm.x, rows), np.ones(len(y))
     else:
         k, rows, x, y = None, np.arange(len(arm.y))[:, None], arm.x, arm.y
-        weights = balanced_weights(arm.y, arm.counts, float(label == "bs"))
+        weights = balanced_weights(arm.y, arm.counts, 1.0)
     data = (_tensor(x), _tensor(y), _tensor(weights))
     lam = chosen["selected_lambda"]
     fit = logistic_path(*data, [lam])[0]
@@ -161,9 +161,8 @@ def _write_influence(
     ctx: _Context, arm: ArmData, stored: dict[str, Any], multiplier: int
 ) -> None:
     grid = {arm.name: {"lr": {METHOD: stored["oko"]["odd_counts"]}}}
-    exp49 = _specs(intended_config(stored))
     specs = {
-        **{label: exp49[f"{label}:{arm.name}"] for label in ("ce", "bs")},
+        "bs": _specs(intended_config(stored))[f"bs:{arm.name}"],
         METHOD: (
             {"mitigation": {"grid": grid}},
             lr_paths(stored),
@@ -172,14 +171,13 @@ def _write_influence(
             METHOD,
         ),
     }
+    found = {
+        label: _refit(ctx, arm, label, dirs[(ctx.split, ctx.draw)], multiplier)
+        for label, dirs in _selected_dirs(specs)[1].items()
+    }
     path = Path(ctx.paths["results"]) / "influence" / f"draw_{ctx.draw}.json"
-    found = read_json(path) if path.is_file() else {}
-    for label, dirs in _selected_dirs(specs)[1].items():
-        if label not in found:
-            directory = dirs[(ctx.split, ctx.draw)]
-            found[label] = _refit(ctx, arm, label, directory, multiplier)
     path.parent.mkdir(parents=True, exist_ok=True)
-    write_json(path, {**found, "counts": arm.counts.tolist()})
+    write_json(path, {"counts": arm.counts.tolist(), **found})
     LOGGER.info("influence written to %s", path)
 
 
