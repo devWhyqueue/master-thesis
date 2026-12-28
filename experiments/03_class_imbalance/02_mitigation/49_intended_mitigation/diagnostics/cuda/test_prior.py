@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from prior import _counts, _label_order, prior_corrected
+from prior import _counts, _label_order, prior_corrected, tuned_strength
 
 
 def test_correction_moves_ties_to_the_rare_class_only() -> None:
@@ -25,3 +25,12 @@ def test_label_order_inverts_the_canonical_permutation() -> None:
     local = _label_order(["a", "b", "c"], canonical)
     assert local == ["b", "c", "a"]
     assert [local[i] for i in canonical] == ["a", "b", "c"]
+
+
+def test_tuning_keeps_zero_unless_the_correction_helps() -> None:
+    """Validation picks no correction on ties and the weakest sufficient one otherwise."""
+    counts, cases = np.array([99.0, 1.0]), np.array(["p", "q"])
+    solved = {"labels": np.array([0, 1]), "logits": np.array([[9.0, 0.0], [0.0, 9.0]])}
+    assert tuned_strength(solved, cases, counts) == 0.0
+    biased = {"labels": np.array([0, 1]), "logits": np.array([[9.0, 0.0], [2.0, 0.0]])}
+    assert tuned_strength(biased, cases, counts) == 0.5
