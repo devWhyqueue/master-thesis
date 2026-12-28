@@ -1,0 +1,159 @@
+"""Does CUDA lack a class-prior correction? Post-hoc test on the stored exp-49 runs, no refits.
+
+Fixed before the run: subtract log(training class share) at strength 1 from the stored test logits
+of the locked ratio-100 CUDA runs, their matched AdamW CE and the logistic CE. Nothing is tuned.
+CUDA's knobs stay those selected without the correction. Bootstrap and references are exp-49's.
+"""
+
+from __future__ import annotations
+
+import _bootstrap  # noqa: F401
+import argparse
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from analyze.paths import shard_keys
+from breadth.analyze.secondary import _patient_macro_recalls
+from centre.analyze import pooled
+from imbalance_benchmark.common import read_run_record, write_json
+from intended import load_protocol_config, validate_protocol
+from intended.analyze import _selected_dirs, _specs, share_summary, summarize
+from intended.cuda import read_sidecar
+from intended.cuda.analyze import cuda_dirs
+from lora_ablation.analyze import _Design
+from prevalence.fit import class_permutation
+
+REFERENCES = ("ce:r1", "ce:r100", "bs:r100")
+CORRECTED = ("ce:r100", "ce_matched:r100", "cuda:r100")
+THREADS = 6
+THIRDS = ("head", "middle", "tail")
+
+
+def prior_corrected(logits: np.ndarray, counts: np.ndarray) -> np.ndarray:
+    """Predictions after subtracting the log training share of each class."""
+    return (logits - np.log(counts / counts.sum())).argmax(axis=1)
+
+
+def _load(directory: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict[str, int]]:
+    record = read_run_record(
+        directory, splits=("test",), array_fields=("labels", "preds", "logits")
+    )
+    if record is None:
+        raise ValueError(f"missing run record at {directory}")
+    test = record["splits"]["test"]
+    labels, preds, logits = (np.asarray(test[k]) for k in ("labels", "preds", "logits"))
+    if (logits.argmax(axis=1) != preds).mean() > 1e-3:
+        raise ValueError(f"{directory}: stored logits do not give the predictions")
+    return labels, preds, logits, record["class_counts"]
+
+
+def _counts(names: list[str], by_name: dict[str, int], perm: np.ndarray) -> np.ndarray:
+    """Counts in label order; the draw's permutation lists classes from frequent to rare."""
+    counts = np.array([by_name[n] for n in names], dtype=np.float64)
+    if (np.diff(counts[perm]) > 0).any():
+        raise ValueError("class counts do not follow the assigned order")
+    return counts
+
+
+def _variants(
+    label: str, directory: Path, names: list[str], perm: np.ndarray
+) -> tuple[np.ndarray, dict[str, np.ndarray]]:
+    """Test labels and the stored predictions, plus the corrected ones where they apply."""
+    labels, preds, logits, by_name = _load(directory)
+    variants = {label: preds}
+    if label in CORRECTED:
+        counts = _counts(names, by_name, perm)
+        variants[f"{label}+prior"] = prior_corrected(logits, counts)
+    return labels, variants
+
+
+def _run_dirs(config: dict[str, Any]) -> dict[str, dict[tuple[int, int], Path]]:
+    specs = _specs(config)
+    dirs = _selected_dirs({k: specs[k] for k in REFERENCES})[1]
+    cuda = cuda_dirs(config)
+    return {**dirs, **{k: cuda[k] for k in ("ce_matched:r100", "cuda:r100")}}
+
+
+def _seen_share(directory: Path, groups: list[np.ndarray]) -> list[float]:
+    """Share of all CUDA training rows drawn from each frequency third."""
+    rows = np.asarray(read_sidecar(directory)["curriculum"]["seen"])
+    return [float(rows[g].sum() / rows.sum()) for g in groups]
+
+
+def _score_shard(
+    design: _Design,
+    dirs: dict[str, dict[tuple[int, int], Path]],
+    shard: tuple[int, int],
+) -> tuple[dict[str, np.ndarray], dict[str, list[float]], list[float]]:
+    """BA replicates and recall by third of every variant, and CUDA's exposure, for one shard."""
+    names = sorted(design.names)
+    perm = class_permutation(*shard, len(names))
+    groups = np.array_split(perm, 3)
+    ba, thirds = {}, {}
+    for label, by_shard in dirs.items():
+        labels, variants = _variants(label, by_shard[shard], names, perm)
+        for name, preds in variants.items():
+            context = design.ctxs[shard[0]]
+            recall = 100 * _patient_macro_recalls(context, labels, preds, len(names))
+            ba[name] = recall.mean(axis=0)
+            thirds[name] = [float(recall[g, 0].mean()) for g in groups]
+    return ba, thirds, _seen_share(dirs["cuda:r100"][shard], groups)
+
+
+def evaluate(config: dict[str, Any]) -> dict[str, Any]:
+    """BA contrasts, recall and training exposure by frequency third for one dataset."""
+    design, dirs = _Design(config), _run_dirs(config)
+    with ThreadPoolExecutor(THREADS) as pool:
+        scored = list(pool.map(partial(_score_shard, design, dirs), shard_keys()))
+    dists = {
+        name: pooled(np.stack([ba[name] for ba, _, _ in scored]), design.weights)
+        for name in scored[0][0]
+    }
+    thirds = {name: [t[name] for _, t, _ in scored] for name in dists}
+    return _summary(dists, thirds, [seen for _, _, seen in scored])
+
+
+def _summary(
+    dists: dict[str, np.ndarray],
+    thirds: dict[str, list[list[float]]],
+    seen: list[list[float]],
+) -> dict[str, Any]:
+    reference = dists["ce:r100"]
+    damage = dists["ce:r1"] - reference
+    fixed, matched = dists["cuda:r100+prior"], dists["ce_matched:r100+prior"]
+    pairs = {
+        "prior_on_cuda": fixed - dists["cuda:r100"],
+        "augmentation_without_prior": dists["cuda:r100"] - dists["ce_matched:r100"],
+        "augmentation_with_prior": fixed - matched,
+        "corrected_cuda_minus_bs": fixed - dists["bs:r100"],
+    }
+    recovered = {k: v - reference for k, v in dists.items() if k not in REFERENCES[:2]}
+    return {
+        "ba": {k: float(v[0]) for k, v in dists.items()},
+        "recovery": {k: summarize(v) for k, v in recovered.items()},
+        "share": {k: share_summary(v / damage) for k, v in recovered.items()},
+        "contrasts": {k: summarize(v) for k, v in pairs.items()},
+        "thirds": {
+            k: dict(zip(THIRDS, np.mean(v, axis=0).tolist())) for k, v in thirds.items()
+        },
+        "seen_share": dict(zip(THIRDS, np.mean(seen, axis=0).tolist())),
+    }
+
+
+def main() -> None:
+    """Evaluate one dataset and write its JSON."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", required=True)
+    parser.add_argument("--output", type=Path, required=True)
+    args = parser.parse_args()
+    config = load_protocol_config(args.config)
+    validate_protocol(config)
+    write_json(args.output, evaluate(config))
+
+
+if __name__ == "__main__":
+    main()
