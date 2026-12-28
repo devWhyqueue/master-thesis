@@ -59,6 +59,11 @@ def _counts(names: list[str], by_name: dict[str, int], perm: np.ndarray) -> np.n
     return counts
 
 
+def _label_order(names: list[str], canonical: np.ndarray) -> list[str]:
+    """Class names in one split's own label order, which differs between splits."""
+    return [names[i] for i in np.argsort(canonical)]
+
+
 def _variants(
     label: str, directory: Path, names: list[str], perm: np.ndarray
 ) -> tuple[np.ndarray, dict[str, np.ndarray]]:
@@ -90,7 +95,7 @@ def _score_shard(
     shard: tuple[int, int],
 ) -> tuple[dict[str, np.ndarray], dict[str, list[float]], list[float]]:
     """BA replicates and recall by third of every variant, and CUDA's exposure, for one shard."""
-    names = sorted(design.names)
+    names = _label_order(design.names, design.perms[shard[0]])
     perm = class_permutation(*shard, len(names))
     groups = np.array_split(perm, 3)
     ba, thirds = {}, {}

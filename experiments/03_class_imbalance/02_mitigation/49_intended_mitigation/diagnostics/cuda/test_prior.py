@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from prior import _counts, prior_corrected
+from prior import _counts, _label_order, prior_corrected
 
 
 def test_correction_moves_ties_to_the_rare_class_only() -> None:
@@ -17,3 +17,11 @@ def test_counts_must_follow_the_assigned_order() -> None:
     assert _counts(["a", "b"], by_name, np.array([0, 1])).tolist() == [10, 1]
     with pytest.raises(ValueError):
         _counts(["a", "b"], by_name, np.array([1, 0]))
+
+
+def test_label_order_inverts_the_canonical_permutation() -> None:
+    """Gathering the split's own order with the permutation gives the canonical order."""
+    canonical = np.array([2, 0, 1])
+    local = _label_order(["a", "b", "c"], canonical)
+    assert local == ["b", "c", "a"]
+    assert [local[i] for i in canonical] == ["a", "b", "c"]
