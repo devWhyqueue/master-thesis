@@ -1,39 +1,37 @@
 """Does CUDA lack a class-prior correction? Post-hoc test on the stored exp-49 runs, no refits.
 
-``+prior`` subtracts log(training class share) at strength 1, fixed before any result, from the
-stored logits of the locked ratio-100 CUDA runs, their matched AdamW CE and the logistic CE.
-``+tuned`` picks the strength per run on validation BA, 0 included. It was added after the BRACS
-test result of ``+prior`` had been seen. CUDA's own knobs stay those selected without correction.
+Subtracts strength * log(training class share) from the stored test logits of the locked ratio-100
+CUDA runs and their matched AdamW CE. Strength 1 was fixed before any result. The sweep over the
+other strengths was added after the BRACS result at 1 and is descriptive: no strength is selected,
+because exp-49 stored no validation logits, so the best point of a curve is an optimistic bound.
+CUDA's knobs stay those selected without the correction. Bootstrap and references are exp-49's.
 """
 
 from __future__ import annotations
 
 import _bootstrap  # noqa: F401
 import argparse
-from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from pathlib import Path
-from typing import Any, NamedTuple
+from typing import Any
 
 import numpy as np
 
 from analyze.paths import shard_keys
-from breadth.analyze.secondary import _patient_macro_recalls
 from centre.analyze import pooled
+from imbalance_benchmark.analysis.inference.context import BootstrapContext
 from imbalance_benchmark.common import read_run_record, write_json
 from intended import load_protocol_config, validate_protocol
 from intended.analyze import _selected_dirs, _specs, share_summary, summarize
-from intended.lam import _macro_recall_mean
 from intended.cuda import read_sidecar
 from intended.cuda.analyze import cuda_dirs
 from lora_ablation.analyze import _Design
-from mitigation.data import load_shard
 from prevalence.fit import class_permutation
 
 REFERENCES = ("ce:r1", "ce:r100", "bs:r100")
-CORRECTED = ("ce:r100", "ce_matched:r100", "cuda:r100")
-STRENGTHS = (0.0, 0.25, 0.5, 0.75, 1.0, 1.5, 2.0)
+CORRECTED = ("ce_matched:r100", "cuda:r100")
+STRENGTHS = (0.25, 0.5, 0.75, 1.0, 1.25, 1.5)
 THREADS = 6
 THIRDS = ("head", "middle", "tail")
 
@@ -45,36 +43,17 @@ def prior_corrected(
     return (logits - strength * np.log(counts / counts.sum())).argmax(axis=1)
 
 
-def tuned_strength(
-    validation: dict[str, np.ndarray], cases: np.ndarray, counts: np.ndarray
-) -> float:
-    """Strength with the best validation patient-macro BA; ties go to the weaker correction."""
-    scores = [
-        _macro_recall_mean(
-            validation["labels"],
-            prior_corrected(validation["logits"], counts, strength),
-            cases,
-        )
-        for strength in STRENGTHS
-    ]
-    return STRENGTHS[int(np.argmax(scores))]
-
-
-def _load(
-    directory: Path, splits: tuple[str, ...]
-) -> tuple[dict[str, dict[str, np.ndarray]], dict[str, int]]:
-    fields = ("labels", "preds", "logits")
-    record = read_run_record(directory, splits=splits, array_fields=fields)
+def _load(directory: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray, dict[str, int]]:
+    record = read_run_record(
+        directory, splits=("test",), array_fields=("labels", "preds", "logits")
+    )
     if record is None:
         raise ValueError(f"missing run record at {directory}")
-    arrays = {
-        split: {k: np.asarray(record["splits"][split][k]) for k in fields}
-        for split in splits
-    }
-    test = arrays["test"]
-    if (test["logits"].argmax(axis=1) != test["preds"]).mean() > 1e-3:
+    test = record["splits"]["test"]
+    labels, preds, logits = (np.asarray(test[k]) for k in ("labels", "preds", "logits"))
+    if (logits.argmax(axis=1) != preds).mean() > 1e-3:
         raise ValueError(f"{directory}: stored logits do not give the predictions")
-    return arrays, record["class_counts"]
+    return labels, preds, logits, record["class_counts"]
 
 
 def _counts(names: list[str], by_name: dict[str, int], perm: np.ndarray) -> np.ndarray:
@@ -90,30 +69,17 @@ def _label_order(names: list[str], canonical: np.ndarray) -> list[str]:
     return [names[i] for i in np.argsort(canonical)]
 
 
-class _Shard(NamedTuple):
-    """Class names in label order, frequency order and validation patients of one shard."""
-
-    names: list[str]
-    perm: np.ndarray
-    cases: np.ndarray
-
-
 def _variants(
-    label: str, directory: Path, shard: _Shard
-) -> tuple[np.ndarray, dict[str, np.ndarray], dict[str, float]]:
-    """Test labels, stored and corrected predictions, and the tuned strength if any."""
-    if label not in CORRECTED:
-        test = _load(directory, ("test",))[0]["test"]
-        return test["labels"], {label: test["preds"]}, {}
-    arrays, by_name = _load(directory, ("validation", "test"))
-    test, counts = arrays["test"], _counts(shard.names, by_name, shard.perm)
-    strength = tuned_strength(arrays["validation"], shard.cases, counts)
-    variants = {
-        label: test["preds"],
-        f"{label}+prior": prior_corrected(test["logits"], counts),
-        f"{label}+tuned": prior_corrected(test["logits"], counts, strength),
-    }
-    return test["labels"], variants, {label: strength}
+    label: str, directory: Path, names: list[str], perm: np.ndarray
+) -> tuple[np.ndarray, dict[str, np.ndarray]]:
+    """Test labels and the stored predictions, plus the corrected ones where they apply."""
+    labels, preds, logits, by_name = _load(directory)
+    variants = {label: preds}
+    if label in CORRECTED:
+        counts = _counts(names, by_name, perm)
+        for t in STRENGTHS:
+            variants[f"{label}+{t:g}"] = prior_corrected(logits, counts, t)
+    return labels, variants
 
 
 def _run_dirs(config: dict[str, Any]) -> dict[str, dict[tuple[int, int], Path]]:
@@ -129,97 +95,74 @@ def _seen_share(directory: Path, groups: list[np.ndarray]) -> list[float]:
     return [float(rows[g].sum() / rows.sum()) for g in groups]
 
 
-class _Scores(NamedTuple):
-    """BA replicates, recall by third, tuned strengths and CUDA's exposure of one shard."""
-
-    ba: dict[str, np.ndarray]
-    thirds: dict[str, list[float]]
-    strengths: dict[str, float]
-    seen: list[float]
+def _recalls(
+    context: BootstrapContext, labels: np.ndarray, preds: np.ndarray, n_classes: int
+) -> np.ndarray:
+    """Per-class patient-macro recall (%) per replicate, all classes in one pass."""
+    divisor = context.case_class_divisor
+    correct = context.weights.class_sums(divisor * (preds == labels), labels, n_classes)
+    return 100.0 * correct / context.weights.class_sums(divisor, labels, n_classes)
 
 
 def _score_shard(
     design: _Design,
     dirs: dict[str, dict[tuple[int, int], Path]],
-    cases: dict[int, np.ndarray],
-    key: tuple[int, int],
-) -> _Scores:
-    names = _label_order(design.names, design.perms[key[0]])
-    shard = _Shard(names, class_permutation(*key, len(names)), cases[key[0]])
-    groups = np.array_split(shard.perm, 3)
-    scores = _Scores({}, {}, {}, _seen_share(dirs["cuda:r100"][key], groups))
+    shard: tuple[int, int],
+) -> tuple[dict[str, np.ndarray], dict[str, list[float]], list[float]]:
+    """BA replicates and recall by third of every variant, and CUDA's exposure, for one shard."""
+    names = _label_order(design.names, design.perms[shard[0]])
+    perm = class_permutation(*shard, len(names))
+    groups = np.array_split(perm, 3)
+    ba, thirds = {}, {}
     for label, by_shard in dirs.items():
-        labels, variants, strength = _variants(label, by_shard[key], shard)
-        scores.strengths.update(strength)
+        labels, variants = _variants(label, by_shard[shard], names, perm)
         for name, preds in variants.items():
-            context = design.ctxs[key[0]]
-            recall = 100 * _patient_macro_recalls(context, labels, preds, len(names))
-            scores.ba[name] = recall.mean(axis=0)
-            scores.thirds[name] = [float(recall[g, 0].mean()) for g in groups]
-    return scores
+            context = design.ctxs[shard[0]]
+            recall = _recalls(context, labels, preds, len(names))
+            ba[name] = recall.mean(axis=0)
+            thirds[name] = [float(recall[g, 0].mean()) for g in groups]
+    return ba, thirds, _seen_share(dirs["cuda:r100"][shard], groups)
 
 
 def evaluate(config: dict[str, Any]) -> dict[str, Any]:
     """BA contrasts, recall and training exposure by frequency third for one dataset."""
     design, dirs = _Design(config), _run_dirs(config)
-    cases = {
-        s: load_shard(config, s).val_df["case_id"].astype(str).to_numpy()
-        for s in design.ctxs
-    }
     with ThreadPoolExecutor(THREADS) as pool:
-        score = partial(_score_shard, design, dirs, cases)
-        scored = list(pool.map(score, shard_keys()))
+        scored = list(pool.map(partial(_score_shard, design, dirs), shard_keys()))
     dists = {
-        name: pooled(np.stack([s.ba[name] for s in scored]), design.weights)
-        for name in scored[0].ba
+        name: pooled(np.stack([ba[name] for ba, _, _ in scored]), design.weights)
+        for name in scored[0][0]
     }
-    return {**_contrasts(dists), **_descriptives(scored)}
+    thirds = {name: [t[name] for _, t, _ in scored] for name in dists}
+    return _summary(dists, thirds, [seen for _, _, seen in scored])
 
 
-def _descriptives(scored: list[_Scores]) -> dict[str, Any]:
-    """Shard means by frequency third and the count of runs per tuned strength."""
-    return {
-        "thirds": {
-            name: dict(
-                zip(THIRDS, np.mean([s.thirds[name] for s in scored], axis=0).tolist())
-            )
-            for name in scored[0].thirds
-        },
-        "seen_share": dict(
-            zip(THIRDS, np.mean([s.seen for s in scored], axis=0).tolist())
-        ),
-        "tuned_strengths": {
-            label: {f"{t:g}": n for t, n in sorted(counted.items())}
-            for label in CORRECTED
-            for counted in [Counter(s.strengths[label] for s in scored)]
-        },
-    }
-
-
-def _pairs(suffix: str) -> dict[str, tuple[str, str]]:
-    fixed, matched = f"cuda:r100+{suffix}", f"ce_matched:r100+{suffix}"
-    return {
-        f"{suffix}_on_cuda": (fixed, "cuda:r100"),
-        f"{suffix}_on_matched_ce": (matched, "ce_matched:r100"),
-        f"augmentation_with_{suffix}": (fixed, matched),
-        f"cuda_{suffix}_minus_bs": (fixed, "bs:r100"),
-    }
-
-
-def _contrasts(dists: dict[str, np.ndarray]) -> dict[str, Any]:
+def _summary(
+    dists: dict[str, np.ndarray],
+    thirds: dict[str, list[list[float]]],
+    seen: list[list[float]],
+) -> dict[str, Any]:
     reference = dists["ce:r100"]
     damage = dists["ce:r1"] - reference
+    cuda, matched = dists["cuda:r100"], dists["ce_matched:r100"]
     pairs = {
-        "augmentation_without_prior": ("cuda:r100", "ce_matched:r100"),
-        **_pairs("prior"),
-        **_pairs("tuned"),
+        "cuda_minus_ce+0": cuda - matched,
+        "cuda_minus_bs+0": cuda - dists["bs:r100"],
     }
+    for t in STRENGTHS:
+        corrected = dists[f"cuda:r100+{t:g}"]
+        pairs[f"cuda_minus_ce+{t:g}"] = corrected - dists[f"ce_matched:r100+{t:g}"]
+        pairs[f"cuda_minus_bs+{t:g}"] = corrected - dists["bs:r100"]
     recovered = {k: v - reference for k, v in dists.items() if k not in REFERENCES[:2]}
     return {
         "ba": {k: float(v[0]) for k, v in dists.items()},
         "recovery": {k: summarize(v) for k, v in recovered.items()},
         "share": {k: share_summary(v / damage) for k, v in recovered.items()},
-        "contrasts": {k: summarize(dists[a] - dists[b]) for k, (a, b) in pairs.items()},
+        "contrasts": {k: summarize(v) for k, v in pairs.items()},
+        "thirds": {
+            k: dict(zip(THIRDS, np.mean(v, axis=0).tolist())) for k, v in thirds.items()
+        },
+        "seen_share": dict(zip(THIRDS, np.mean(seen, axis=0).tolist())),
     }
 
 
