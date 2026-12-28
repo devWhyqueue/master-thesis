@@ -91,7 +91,13 @@ def _describe_shard(config: dict[str, Any], split: int, draw: int) -> dict[str, 
         config["oko"]["odd_counts"],
         key=lambda k: _validation_ba(run_dir(paths, "r100", SAME, k, draw)),
     )
-    names = {"bs": "bs", METHOD: METHOD, SAME: f"{SAME}{best}", RIDGE: RIDGE}
+    names = {
+        "ce": "ce",
+        "bs": "bs",
+        METHOD: METHOD,
+        SAME: f"{SAME}{best}",
+        RIDGE: RIDGE,
+    }
     found = {}
     for label, name in names.items():
         path = Path(paths["results"]) / "heads" / f"r100_{name}_{draw}.npz"

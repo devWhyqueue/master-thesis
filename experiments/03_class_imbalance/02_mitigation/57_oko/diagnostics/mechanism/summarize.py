@@ -19,7 +19,7 @@ from gcl_bracs.analyze import Dirs, alignment
 from gcl_bracs.records import read_json
 
 from intended import ARMS, lr_paths
-from intended.analyze import _interval, _selected_dirs, summarize
+from intended.analyze import _interval, _selected_dirs, share_summary, summarize
 from intended.fit_lr import LAMBDA_NAME
 
 from oko_readout import METHOD, load_study_config
@@ -61,6 +61,17 @@ def contrasts(dists: dict[str, np.ndarray]) -> dict[str, Any]:
             result[f"{METHOD}_minus_{method}:{arm}"] = summarize(oko - own)
             result[f"{method}_share:{arm}"] = ratio_summary(own - base, oko - base)
     return result
+
+
+def recovery(dists: dict[str, np.ndarray]) -> dict[str, Any]:
+    """Gain over plain CE at ratio 100, in points and as a share of the imbalance damage."""
+    ce = dists["ce:r100"]
+    damage = dists["ce:r1"] - ce
+    gains = {m: dists[f"{m}:r100"] - ce for m in ("bs", SAME, METHOD, RIDGE)}
+    return {
+        method: {"R": summarize(gain), "share": share_summary(gain / damage)}
+        for method, gain in gains.items()
+    }
 
 
 def influence_summary(root: dict[int, dict[str, Path]]) -> dict[str, Any]:
@@ -118,6 +129,7 @@ def main() -> None:
         "exp49_reproduced": check_references(dists, published),
         "alignment": aligned,
         "ba": {label: _interval(value) for label, value in dists.items()},
+        "recovery": recovery(dists),
         "contrasts": contrasts(dists),
         "thirds": extra["thirds"],
         "influence": influence_summary(lr_paths(mechanism_config(path))),
