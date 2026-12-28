@@ -10,7 +10,7 @@ requires-python = ">=3.12"
 dependencies = [
     "httpx>=0.28.1,<0.29",
     "matplotlib==3.10.9",
-    "notebooklm-py[browser]>=0.7.1",
+    "notebooklm-py[browser]>=0.8.7",
     "numpy==2.2.6",
     "openslide-bin==4.0.0.6",
     "openslide-python==1.4.2",

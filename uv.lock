@@ -2100,7 +2100,7 @@ dev = [
 requires-dist = [
     { name = "httpx", specifier = ">=0.28.1,<0.29" },
     { name = "matplotlib", specifier = "==3.10.9" },
-    { name = "notebooklm-py", extras = ["browser"], specifier = ">=0.7.1" },
+    { name = "notebooklm-py", extras = ["browser"], specifier = ">=0.8.7" },
     { name = "numpy", specifier = "==2.2.6" },
     { name = "openslide-bin", specifier = "==4.0.0.6" },
     { name = "openslide-python", specifier = "==1.4.2" },
@@ -2429,17 +2429,19 @@ wheels = [
 
 [[package]]
 name = "notebooklm-py"
-version = "0.7.1"
+version = "0.8.7"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
     { name = "filelock" },
     { name = "httpx" },
+    { name = "idna" },
     { name = "rich" },
+    { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e3/ad/44b3f03c0e95a9521fd9802cf41b12595d136a932863bb8ddf84601a017f/notebooklm_py-0.7.1.tar.gz", hash = "sha256:7e9a3c842388def3d81a3a1574846fc77bb485df6811a1e3cdcc1cb5906e43f9", size = 10962378, upload-time = "2026-06-07T03:38:47.077Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0e/9d/b77271d94f1598bc2778e9c5eb5c39e9a1dcde8ab0d0e505570acc115566/notebooklm_py-0.8.7.tar.gz", hash = "sha256:59a1d26b87c6fee3ce1809ebb3ffb36435567fdab355e7e47751a88e4ebe7976", size = 9194857, upload-time = "2026-12-04T00:10:08.841Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c1/04/de3c57d075cf721b539e8f28969fe1ca567ccac82fc7696cb44f75a28776/notebooklm_py-0.7.1-py3-none-any.whl", hash = "sha256:02647efdb6a725b2a0259df78271a22723c0d304f23fe41ae1ac6a302f3d4907", size = 784212, upload-time = "2026-06-07T03:38:44.98Z" },
+    { url = "https://files.pythonhosted.org/packages/a3/69/a3e6a31bc9d29b6ecd481157489a5573c47d310a98402ba223e9b7a5d086/notebooklm_py-0.8.7-py3-none-any.whl", hash = "sha256:893ebad9087cab926a184c9300a33703f4b8114397b48a7588ca10d677fae8f0", size = 2129529, upload-time = "2026-12-04T00:10:06.282Z" },
 ]
 
 [package.optional-dependencies]
