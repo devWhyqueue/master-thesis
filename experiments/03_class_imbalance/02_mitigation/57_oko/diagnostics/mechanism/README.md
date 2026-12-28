@@ -34,3 +34,34 @@ the influence on its own weight vector.
    sampling in at least 27 of 30 draws.
 
 Results are reported whatever they show.
+
+## Results
+
+Test BA at ratio 100, difference to balanced sampling in points:
+
+| Classifier | BRACS | TCGA-UT |
+| --- | ---: | ---: |
+| Same-class sets | -0.38 [-1.12, 0.37] | -0.98 [-1.14, -0.82] |
+| Balanced least squares | 1.10 [0.34, 2.04] | 1.45 [1.08, 1.83] |
+| OKO | 1.51 [0.44, 2.81] | 1.11 [0.81, 1.42] |
+
+1. **Averaging does not explain the lead.** Same-class sets do not beat balanced sampling.
+2. **Mixing classes is needed.** OKO beats same-class sets by 1.89 [0.59, 3.46] and 2.09 [1.75, 2.44].
+3. **A different loss is sufficient.** Least squares reaches 0.73 [0.41, 1.37] and 1.30 [1.09, 1.57] of
+   OKO's lead. OKO minus least squares is 0.40 [-0.24, 1.12] on BRACS and -0.34 [-0.57, -0.11] on
+   TCGA-UT. On balanced data least squares gains 1.30 and 1.23 points, so its gain is general too.
+4. **Even influence is not the reason.** Influence is spread more evenly under OKO in only 1 and 9 of
+   30 draws. The wording "easy patches keep teaching" is therefore not supported.
+
+**Descriptive, added after a smoke run.** In OKO's test scores, the variance between classes relative
+to the variance within classes is higher than for balanced sampling in 27 and 25 of 30 draws (means
+1.02 against 0.85, and 1.77 against 1.58). Same-class sets are lower (0.67 and 1.13). Least squares is
+higher on average only on TCGA-UT (0.82 and 1.69), so this ratio does not account for every gain.
+
+**Checks.** The refits reproduce at least 99.98% of the stored test predictions. Every fit on the
+selected control paths converged. Five OKO influence refits on TCGA-UT missed the gradient tolerance
+but agree as closely. Same-class sets select the smallest penalty (1e-4) in 20 of 30 TCGA-UT draws at
+ratio 100. Validation BA is flat there (72.58 against 72.56 at 1e-3), far less than the 2.09-point
+gap. The first smoke run was discarded because the solver stalled; its loss scaling was then fixed.
+
+Files: `summary_*.json` (contrasts, choices, influence), `geometry.csv` (one row per head).
