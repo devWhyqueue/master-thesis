@@ -37,7 +37,18 @@ Results are reported whatever they show.
 
 ## Results
 
-Test BA at ratio 100, difference to balanced sampling in points:
+Plain cross-entropy (CE) is the reference, as in the exp-57 report. Test BA at ratio 100: gain over
+CE in points, and share of the damage recovered (0 = CE at ratio 100, 1 = CE on balanced data):
+
+| Classifier | BRACS gain | BRACS share | TCGA-UT gain | TCGA-UT share |
+| --- | ---: | ---: | ---: | ---: |
+| Balanced sampling | 5.17 [3.72, 6.75] | 0.58 [0.47, 0.70] | 2.17 [1.82, 2.53] | 0.79 [0.73, 0.86] |
+| Same-class sets | 4.79 [3.43, 6.27] | 0.54 [0.42, 0.66] | 1.19 [0.84, 1.54] | 0.44 [0.34, 0.52] |
+| Balanced least squares | 6.27 [4.65, 7.98] | 0.70 [0.57, 0.84] | 3.62 [3.13, 4.09] | 1.33 [1.17, 1.51] |
+| OKO | 6.68 [4.94, 8.51] | 0.75 [0.60, 0.91] | 3.28 [2.87, 3.69] | 1.20 [1.08, 1.35] |
+
+All four classifiers beat CE. The reading rules concern what OKO adds to class balancing, so they use
+paired differences to balanced sampling, in points:
 
 | Classifier | BRACS | TCGA-UT |
 | --- | ---: | ---: |
@@ -54,9 +65,11 @@ Test BA at ratio 100, difference to balanced sampling in points:
    30 draws. The wording "easy patches keep teaching" is therefore not supported.
 
 **Descriptive, added after a smoke run.** In OKO's test scores, the variance between classes relative
-to the variance within classes is higher than for balanced sampling in 27 and 25 of 30 draws (means
-1.02 against 0.85, and 1.77 against 1.58). Same-class sets are lower (0.67 and 1.13). Least squares is
-higher on average only on TCGA-UT (0.82 and 1.69), so this ratio does not account for every gain.
+to the variance within classes is higher than for CE in 28 and 30 of 30 draws (means 1.02 against
+0.70, and 1.77 against 1.21), and higher than for balanced sampling (0.85 and 1.58) in 27 and 25.
+Least squares reaches 0.82 and 1.69. Same-class sets (0.67 and 1.13) do not exceed CE on average
+although they beat it in BA, so this ratio does not account for every gain. The CE classifiers are
+the ones stored by exp-49.
 
 **Checks.** The refits reproduce at least 99.98% of the stored test predictions. Every fit on the
 selected control paths converged. Five OKO influence refits on TCGA-UT missed the gradient tolerance
