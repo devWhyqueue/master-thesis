@@ -33,6 +33,7 @@ Notebook IDs for `papers/` imports:
 | `papers/applications` | `4283f4c7-55e1-4756-bdb0-462cb1be5c33` | 1 |
 | `papers/calibration` | `aeaaa9d1-8c87-41d9-b873-47966bc82ee5` | 4 |
 | `papers/class imbalance` | `24007b80-2757-4af1-bb58-6b5bdb296748` | 20 |
+| `papers/data scarcity` | `36ca7c6f-565f-4490-8692-937aeac6b54b` | 28 |
 | `papers/datasets` | `3abadafc-3bcc-43c7-a074-e16837ff4e43` | 7 |
 | `papers/few-example` | `0815c8cd-d39e-4fa5-bf11-fed6ec03512b` | 9 |
 | `papers/foundation models` | `0316f1d3-4623-4069-ba7e-17a7c9af4688` | 15 |
