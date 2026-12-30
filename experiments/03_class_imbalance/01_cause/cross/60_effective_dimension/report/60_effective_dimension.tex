@@ -1,0 +1,144 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\usepackage[authoryear,round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\title{Effective Dimension of Frozen Features\\for Linear Classification on BRACS and TCGA-UT}
+\author{Yannik Queisler}
+\date{December 30, 2026}
+\input{results}
+
+\begin{document}
+\raggedbottom
+\widowpenalty=10000
+\clubpenalty=10000
+\setlength{\emergencystretch}{2em}
+\maketitle
+\begin{abstract}
+\noindent A linear classifier on frozen Virchow2 features uses 2,560 features per patch, although a class may have only a few hundred training patches or fewer. This study asks why the classifier still generalizes to new patients. Two explanations are tested on BRACS and TCGA-UT: the features may vary in few directions, and the L2 penalty may protect the classifier from the remaining ones. Both receive support, to different degrees. The 50 directions of largest variance are enough on BRACS, and 200 are enough on TCGA-UT, to come within 1 percentage point of the balanced accuracy reached with all features. Tuning the penalty instead of nearly removing it gains 6.74 points on BRACS (95\% interval [5.05, 8.60]) but only 1.10 points on TCGA-UT ([0.77, 1.43]). Accuracy shows no marked drop when the number of training patches passes the number of features, even with almost no penalty. Under a class ratio of 100, the rarest class can still be ranked better than chance on both datasets, but on BRACS it is almost never predicted: its recall is 4.41\%. The high dimension is therefore not the main obstacle in this setting. More patients still improve accuracy on both datasets.
+\end{abstract}
+
+\section{Motivation}
+\label{sec:motivation}
+Virchow2 \citep{zimmermann2024virchow2} describes each image patch by $d=2{,}560$ numbers. Classical results advise caution when so many features meet few examples. For linear classifiers, the number of training examples needed for a given accuracy grows in proportion to the number of features \citep{raudys1991smallSample}. Accuracy can even fall temporarily as data are added, with the worst point near $N=d$, where the number of examples $N$ equals the number of features. This effect is called \emph{peaking} \citep{viering2023learningCurves}.
+
+The balanced training sets of earlier studies are not far from this point. They hold 3,213 patches on BRACS \citep{brancati2022bracs,queisler2026prevalenceBracs} and 32,400 on TCGA-UT \citep{komura2022universalEncoding,queisler2026prevalenceTcga}, which is 1.3 and 12.7 patches per feature. Each single class has far fewer patches than features: 459 and 1,080. Under class imbalance, the rarest class has only 17 and 48. Even so, a linear classifier reaches a balanced accuracy (BA) of 42.46\% on BRACS, where chance is 14.3\%, and 73.90\% on TCGA-UT, where chance is 3.3\%.
+
+Two explanations are possible. First, the features may vary mainly in a small number of directions, so that the effective dimension is much lower than $d$. Second, the L2 penalty on the weights may keep the classifier from using directions that the data do not support. This study measures how much each explanation contributes. It also asks whether the rarest class is still recognized under strong imbalance.
+
+\section{Design}
+\label{sec:design}
+The data, classifier and evaluation are those of the two earlier studies. There are three patient-disjoint splits with ten draws of training patients each. A balanced draw has 17 patients per class with 27 patches each on BRACS (7 classes), and 30 patients per class with 36 patches each on TCGA-UT (30 classes). The classifier is a logistic regression with an L2 penalty $\lambda$. Nine values from $10^{-6}$ to $100$ are available, and validation BA selects one of them for each fit. BA is computed per patient and then averaged, so that patients with many patches do not dominate.
+
+\paragraph{Effective dimension.}
+A principal component analysis (PCA) of the training patches orders the directions in feature space by their variance. The \emph{effective rank} summarizes how many directions share the variance; it is the exponential of the entropy of the normalized eigenvalues \citep{roy2007effectiveRank}. Variance alone does not show whether a direction helps to separate the classes. The classifier is therefore also trained on only the first $k$ components, with $k$ from 2 to 1,000. The signal is called low-dimensional if some $k\le256$, a tenth of $d$, loses at most 1 point of BA in the point estimate.
+
+\paragraph{Learning curve.}
+The classifier is trained on the first 1, 2, 3 and more patients of every class, up to the full draw. All patches of a chosen patient are used, so each training set contains the smaller ones. Every size is evaluated with the tuned penalty and with $\lambda=10^{-6}$, which is almost no penalty. Regularization matters at a given size if tuning gains at least 1 point and the interval lies above zero. Peaking is present if BA with almost no penalty falls by at least 1 point, with an interval above zero, between two neighbouring sizes near $N=d$. Sizes count as near if the step between them overlaps the range from $d/2$ to $2d$.
+
+\paragraph{Rarest class.}
+The same patients are also used with a ratio of $\rho=100$ between the largest and smallest class, at an unchanged total number of patches. Two measures describe the rarest class of each draw. Recall is the share of its patches that receive the correct label. The area under the receiver operating characteristic curve (AUROC) measures whether its patches receive a higher predicted probability for this class than the patches of other classes. It is 0.5 for random ranking and does not depend on the decision threshold. The class is recognized above chance if the interval of its AUROC lies above 0.5.
+
+\paragraph{Uncertainty.}
+The 95\% intervals come from 10,000 paired bootstrap replicates over test patients (Bayesian bootstrap; \citealp{rubin1981bayesian}) and training draws. The full balanced and imbalanced fits reproduce the BA of the earlier studies to within 0.01 points.
+
+\section{Results}
+\label{sec:results}
+
+The results follow the order of the design: first the dimension of the signal, then the effect of the penalty and of more data, and finally the rarest class.
+
+\subsection{Effective dimension}
+\label{sec:dimension}
+The features vary in far fewer directions than their number suggests (Table~\ref{tab:spectrum}). The effective rank of the training patches is 64.7 on BRACS and 94.4 on TCGA-UT, about 3\% and 4\% of $d$. Within a single class it is below 40 on both datasets. The variance has a long tail, however: 745 and 847 components are needed to cover 99\% of it.
+
+\begin{table}[htbp]
+\centering
+\small
+\TableSpectrum
+\caption{Effective rank of the balanced training patches and number of principal components that cover 90\%, 95\% and 99\% of their variance; means over draws. The effective rank is far below the 2,560 features.}
+\label{tab:spectrum}
+\end{table}
+
+Most of this tail is not needed for classification (Figure~\ref{fig:components}, Table~\ref{tab:components}). On BRACS, 50 components come within 0.27 points of all features. TCGA-UT, with 30 instead of 7 classes, needs more: 100 components lose 1.31 points, and 200 lose 0.52 points. The signal is thus low-dimensional on both datasets by the criterion above. The effective rank is only a rough guide to the number of components that are needed. It is sufficient on BRACS but slightly too small on TCGA-UT.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{components.pdf}
+\caption{Test BA of the classifier trained on the first $k$ principal components, with 95\% intervals. A small fraction of the 2,560 directions gives nearly the full accuracy on both datasets.}
+\label{fig:components}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\small
+\TableComponents
+\caption{BA lost by keeping only the first $k$ principal components (percentage points) with 95\% intervals. The loss falls below 1 point at $k=50$ on BRACS and at $k=200$ on TCGA-UT.}
+\label{tab:components}
+\end{table}
+
+\subsection{Regularization}
+\label{sec:regularization}
+The penalty matters on both datasets, but much more on BRACS (Figure~\ref{fig:curve}, Table~\ref{tab:curve}). With the full training set, tuning it gains 6.74 points on BRACS and 1.10 points on TCGA-UT. On BRACS, the gain is above 1 point at every size and is larger with more patients; it starts at 2.55 points with one patient per class. On TCGA-UT, it reaches 1 point only from eight patients per class on. With one patient per class it is zero.
+
+With almost no penalty, the classifier fits its training patches perfectly on both datasets. At the full size, the tuned penalty lowers the training accuracy to 67\% on BRACS and 96\% on TCGA-UT, while test BA increases. This is the expected effect of a penalty that prevents overfitting.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{learning_curve.pdf}
+\caption{Test BA against the number of training patches, with 95\% intervals. The curves pass $N=d$ without a marked drop. The tuned penalty helps most on BRACS.}
+\label{fig:curve}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\TableCurve
+\caption{Test BA (\%) with the tuned penalty and with almost no penalty ($\lambda=10^{-6}$), and their difference in percentage points, with 95\% intervals. Patients are counted per class, patches over all classes. The benefit of tuning is large on BRACS and small on TCGA-UT.}
+\label{tab:curve}
+\end{table}
+
+\subsection{Training set size}
+\label{sec:size}
+Peaking is absent on both datasets. Even with almost no penalty, BA does not fall between any two neighbouring sizes near $N=d$. On BRACS, it changes by at most 1.43 points per step in this range, always upwards; the tuned curve falls once, by 0.18 points. On TCGA-UT, every step in this range raises it by more than 4 points.
+
+The curves have not levelled off at the full size. The last step gains 0.95 points [0.35, 1.63] on BRACS, from 14 to 17 patients per class, and 1.95 points [1.63, 2.27] on TCGA-UT, from 20 to 30 patients per class.
+
+\subsection{Rarest class}
+\label{sec:rarest}
+Under imbalance, the classifier still carries information about the rarest class on both datasets (Table~\ref{tab:rarest}). On TCGA-UT, 48 training patches are enough for an AUROC of 0.97 and a recall of 56.13\%. On BRACS, 17 patches give an AUROC of 0.64. This is above chance, but it is a weak ranking.
+
+Recall on BRACS shows how little this helps in practice. Only 4.41\% of the patches of the rarest class are recognized. This is less than the 14.3\% that guessing uniformly among the seven classes would reach. The classifier ranks these patches slightly better than random, yet it nearly always assigns them to a more frequent class.
+
+\begin{table}[htbp]
+\centering
+\small
+\TableRarest
+\caption{Recognition of the class that is rarest at $\rho=100$, for balanced and imbalanced training, with 95\% intervals. Patches are training patches of this class. At $\rho=100$, the AUROC stays above 0.5 on both datasets, but recall on BRACS falls below chance.}
+\label{tab:rarest}
+\end{table}
+
+\section{Discussion}
+\label{sec:discussion}
+The number of features overstates the difficulty of the learning problem. Virchow2 was trained on a large collection of other pathology images, and its features place most of the information needed here in some 50 to 200 directions. Compared with this number, the training sets are no longer small. BRACS has 64 patches for each of the 50 directions that are needed, and TCGA-UT has 162 for each of 200.
+
+The unneeded directions are not harmless, and this is where the penalty matters. L2 regularization mainly shrinks the weights along directions in which the features vary little. On BRACS, the classes overlap strongly, and a classifier without this restriction fits details of the training patches that do not carry over to new patients. On TCGA-UT, the classes are easier to separate, and the same overfitting costs little.
+
+The absence of peaking does not depend on the tuned penalty. A likely reason is that a perfect fit to the training patches does not determine the classifier. Many solutions remain, and even a very small penalty selects among them one that separates the classes with a wide margin. Support vector machines follow the same principle, and \citet{viering2023learningCurves} report evidence that they may not show peaking either. This study did not test this explanation.
+
+A low effective dimension does not solve the problem of rare classes. It explains why a classifier can be learned from few patches, but not why it would predict a class that it rarely saw. On BRACS, most of the recall of the rarest class is lost between balanced and imbalanced training, from 36.62\% to 4.41\%, although the features are the same.
+
+\section{Limitations}
+\label{sec:limitations}
+Patches of the same patient are similar, so the number of patches overstates the amount of independent data. The full training set of BRACS comes from only 67 different patients on average, because one patient can contribute to several classes. TCGA-UT has 900. In terms of patients, both datasets remain far below $d$, and the comparison of $N$ with $d$ should be read with this in mind.
+
+The value $\lambda=10^{-6}$ is very small but not zero, so the results do not describe a classifier without any penalty. The effective rank is limited by the number of patches. This mainly concerns the values within a class on BRACS, where 459 patches are available. PCA orders directions by variance and ignores the class labels, so an even smaller set of directions could be sufficient. Finally, all results refer to one encoder and to linear classifiers.
+
+\section{Conclusion}
+\label{sec:conclusion}
+A linear classifier works on 2,560 frozen features because the useful signal lies in few directions: 50 on BRACS and 200 on TCGA-UT give nearly the full accuracy. Regularization is essential on BRACS, where it adds 6.74 points, and a small improvement on TCGA-UT. The high dimension causes no marked drop in accuracy around $N=d$, while more patients still help. The remaining weakness is the rarest class on BRACS, which the classifier ranks above chance but almost never predicts.
+
+\bibliographystyle{plainnat}
+\bibliography{references}
+\end{document}
