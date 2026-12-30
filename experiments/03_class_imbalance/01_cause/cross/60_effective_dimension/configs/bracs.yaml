@@ -1,0 +1,33 @@
+# Effective dimension of the readout on BRACS (exp-60, protocol effective-dimension-v1). Fixed before any fit.
+# Question: why does a linear classifier on d = 2,560 frozen Virchow2 features work with few patches per class: low
+#   effective dimension, regularization, or both?
+# Rows: exp-26's patients and patches, 3 splits x 10 draws. Objective, nine-lambda grid (1e-6 to 100), gradient tolerance
+#   (1e-8), validation selection (patient-macro BA, ties to the larger lambda) and test set are exp-26's.
+# Solver: the training rows are centred and rotated onto their principal axes, which leaves the L2-penalized optimum
+#   unchanged; preconditioned Newton-CG then runs on the GPU. Unconverged fits are never selected.
+# A. Spectrum of the r1 training rows, pooled and per class (mean over classes): effective rank (exp-01, exponential of the
+#   eigenvalue entropy) and components for 90 / 95 / 99 % of the variance. The rank is capped at N - 1.
+# B. Refit on the top k principal components of the r1 training rows; no evaluation row enters the PCA.
+# C. Learning curve at r1: the first P drawn patients of every class, all 27 patches of each patient, so sizes are nested.
+# D. Rarest class of r100 at full size: recall and one-vs-rest AUROC of its predicted probability, patients weighted
+#   equally within each class, for every lambda.
+# Rules (10,000 paired patient-bootstrap replicates with draws resampled, 95 % intervals, threshold 1 pp):
+#   Regularization matters at a size if tuned lambda minus lambda = 1e-6 is >= 1 pp with lower bound > 0.
+#   Peaking is present if the lambda = 1e-6 curve drops by >= 1 pp with lower bound > 0 between two neighbouring sizes whose
+#     interval overlaps [d / 2, 2 d] patches.
+#   The signal is low-dimensional if some k <= 256 (d / 10) has a point estimate at most 1 pp below all features. The
+#     interval of that difference is reported next to it.
+#   Still learning: the BA gain over the last step of the curve, with its interval.
+#   The rarest class is above chance if the lower bound of its AUROC is > 0.50.
+# Gates: BA at r1 and r100, full size, equals exp-26 within 0.1 pp. If lambda = 1e-6 does not converge in every shard and
+#   size, the "almost no penalty" curve uses the smallest lambda that does, and the report says so.
+# Limits: patches of one patient are correlated, so N overstates the independent samples; lambda = 1e-6 is not zero.
+damage_config: experiments/03_class_imbalance/00_damage/26_damage_bracs/configs/bracs.yaml
+
+paths:
+  outputs: experiments/03_class_imbalance/01_cause/cross/60_effective_dimension/outputs/bracs
+
+protocol:
+  id: effective-dimension-v1
+  patients: [1, 2, 3, 5, 8, 12, 14, 17]
+  components: [2, 5, 10, 20, 50, 100, 200, 500, 1000]

@@ -1,0 +1,12 @@
+# Effective dimension of the readout on TCGA-UT (exp-60, protocol effective-dimension-v1). Fixed before any fit.
+# Same design, rules, gates and limits as configs/bracs.yaml, whose header holds them in full.
+# Differences: exp-25's rows (36 patches per patient) and the patient counts below.
+damage_config: experiments/03_class_imbalance/00_damage/25_damage_tcga_ut/configs/tcga_ut.yaml
+
+paths:
+  outputs: experiments/03_class_imbalance/01_cause/cross/60_effective_dimension/outputs/tcga_ut
+
+protocol:
+  id: effective-dimension-v1
+  patients: [1, 2, 3, 5, 8, 12, 20, 30]
+  components: [2, 5, 10, 20, 50, 100, 200, 500, 1000]
